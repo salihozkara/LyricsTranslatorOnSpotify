@@ -1,0 +1,13 @@
+{
+  "name": "lyrics-translator-on-spotify",
+  "version": "1.2.2",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "check": "npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
