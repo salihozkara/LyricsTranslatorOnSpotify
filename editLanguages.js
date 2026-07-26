@@ -108,9 +108,12 @@
       return element;
     }
 
-    function createButton(label, className, action) {
+    function createButton(label, className, action, accessibleName) {
       const button = createElement("button", className, label);
       button.type = "button";
+      if (accessibleName) {
+        button.setAttribute("aria-label", accessibleName);
+      }
       button.addEventListener("click", action);
       return button;
     }
@@ -162,27 +165,38 @@
       row.append(identity);
     }
 
-    function getDefaultFallback(customLanguages, disabledLanguages) {
+    function includesLanguageCode(items, code) {
+      return items.some((language) => normalizedCode(language) === code);
+    }
+
+    function getDefaultTransition(customLanguages, disabledLanguages, preferredCode) {
+      const currentCode = core.normalizeLanguageCode(
+        settings.defaultTargetLanguage
+      );
+      const availableBefore = core.getAvailableLanguages(
+        builtIn,
+        settings.customLanguages,
+        settings.disabledLanguages
+      );
       const available = core.getAvailableLanguages(
         builtIn,
         customLanguages,
         disabledLanguages
       );
-      if (!available.length) {
-        return { available, defaultTargetLanguage: null };
-      }
+      const mutationRemovedCurrentDefault =
+        includesLanguageCode(availableBefore, currentCode) &&
+        !includesLanguageCode(available, currentCode);
+      const normalizedPreferredCode = core.normalizeLanguageCode(preferredCode);
 
-      const currentCode = core.normalizeLanguageCode(
-        settings.defaultTargetLanguage
-      );
-      const currentStillAvailable = available.some(
-        (language) => normalizedCode(language) === currentCode
-      );
       return {
         available,
-        defaultTargetLanguage: currentStillAvailable
-          ? null
-          : normalizedCode(available[0]),
+        defaultTargetLanguage: mutationRemovedCurrentDefault && available.length
+          ? (
+            includesLanguageCode(available, normalizedPreferredCode)
+              ? normalizedPreferredCode
+              : normalizedCode(available[0])
+          )
+          : null,
       };
     }
 
@@ -235,16 +249,16 @@
 
       const updates = { disabledLanguages: nextDisabled };
       if (!shouldEnable) {
-        const fallback = getDefaultFallback(
+        const transition = getDefaultTransition(
           settings.customLanguages,
           nextDisabled
         );
-        if (!fallback.available.length) {
+        if (!transition.available.length) {
           showNotice("Keep at least one language enabled.", "danger");
           return false;
         }
-        if (fallback.defaultTargetLanguage) {
-          updates.defaultTargetLanguage = fallback.defaultTargetLanguage;
+        if (transition.defaultTargetLanguage) {
+          updates.defaultTargetLanguage = transition.defaultTargetLanguage;
         }
       }
 
@@ -309,8 +323,12 @@
 
       const validation = core.validateCustomLanguage(
         { name, code },
-        [...builtIn, ...settings.customLanguages],
-        original.code
+        [
+          ...builtIn,
+          ...settings.customLanguages.filter(
+            (_language, languageIndex) => languageIndex !== index
+          ),
+        ]
       );
       if (!validation.valid) {
         editError = validation.error;
@@ -324,9 +342,20 @@
         languageIndex === index ? validation.value : language
       );
       const updates = { customLanguages: nextCustom };
-      const fallback = getDefaultFallback(nextCustom, settings.disabledLanguages);
-      if (fallback.defaultTargetLanguage) {
-        updates.defaultTargetLanguage = fallback.defaultTargetLanguage;
+      const transition = getDefaultTransition(
+        nextCustom,
+        settings.disabledLanguages,
+        validation.value.code
+      );
+      if (!transition.available.length) {
+        editError = "Keep at least one language enabled.";
+        focusEditIndex = index;
+        render();
+        showNotice("Keep at least one language enabled.", "danger");
+        return false;
+      }
+      if (transition.defaultTargetLanguage) {
+        updates.defaultTargetLanguage = transition.defaultTargetLanguage;
       }
 
       return persist(
@@ -365,8 +394,11 @@
       const nextCustom = settings.customLanguages.filter(
         (_item, languageIndex) => languageIndex !== index
       );
-      const fallback = getDefaultFallback(nextCustom, settings.disabledLanguages);
-      if (!fallback.available.length) {
+      const transition = getDefaultTransition(
+        nextCustom,
+        settings.disabledLanguages
+      );
+      if (!transition.available.length) {
         clearDeleteConfirmation();
         render();
         showNotice("Keep at least one language enabled.", "danger");
@@ -374,8 +406,8 @@
       }
 
       const updates = { customLanguages: nextCustom };
-      if (fallback.defaultTargetLanguage) {
-        updates.defaultTargetLanguage = fallback.defaultTargetLanguage;
+      if (transition.defaultTargetLanguage) {
+        updates.defaultTargetLanguage = transition.defaultTargetLanguage;
       }
 
       return persist(
@@ -444,15 +476,23 @@
       codeLabel.append(codeInput);
 
       const actions = createElement("span", "inline-edit-actions");
+      const languageName = String(language && (language.name || language.code) ||
+        "custom language");
       const saveButton = createElement(
         "button",
         "button button-primary",
         "Save"
       );
       saveButton.type = "submit";
+      saveButton.setAttribute("aria-label", `Save changes to ${languageName}`);
       actions.append(
         saveButton,
-        createButton("Cancel", "button button-quiet", cancelEdit)
+        createButton(
+          "Cancel",
+          "button button-quiet",
+          cancelEdit,
+          `Cancel editing ${languageName}`
+        )
       );
 
       form.addEventListener("submit", (event) => {
@@ -478,17 +518,21 @@
       const row = createElement("li", "language-row");
       appendLanguageIdentity(row, language);
       const actions = createElement("span", "language-row-actions");
+      const languageName = String(language && (language.name || language.code) ||
+        "custom language");
 
       if (pendingDeleteIndex === index) {
         const confirm = createButton(
           "Confirm delete",
           "button button-danger",
-          () => deleteCustomLanguage(index)
+          () => deleteCustomLanguage(index),
+          `Confirm delete ${languageName}`
         );
         const cancel = createButton(
           "Cancel",
           "button button-quiet",
-          () => cancelDelete(index)
+          () => cancelDelete(index),
+          `Cancel deleting ${languageName}`
         );
         actions.append(confirm, cancel);
         if (focusPendingDelete) {
@@ -502,9 +546,17 @@
         });
       } else {
         actions.append(
-          createButton("Edit", "button button-secondary", () => beginEdit(index)),
-          createButton("Delete", "button button-quiet button-delete", () =>
-            beginDelete(index)
+          createButton(
+            "Edit",
+            "button button-secondary",
+            () => beginEdit(index),
+            `Edit ${languageName}`
+          ),
+          createButton(
+            "Delete",
+            "button button-quiet button-delete",
+            () => beginDelete(index),
+            `Delete ${languageName}`
           )
         );
       }

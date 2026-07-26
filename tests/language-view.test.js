@@ -92,6 +92,10 @@ class FakeElement {
     this.attributes.set(name, String(value));
   }
 
+  getAttribute(name) {
+    return this.attributes.get(name) ?? null;
+  }
+
   removeAttribute(name) {
     this.attributes.delete(name);
   }
@@ -440,4 +444,215 @@ test("blocks disabling the only available built-in language", async () => {
     document.getElementById("pageNotice").textContent,
     "Keep at least one language enabled."
   );
+});
+
+test("blocks an edit that would leave zero selectable languages", async () => {
+  const document = new FakeDocument();
+  const storage = createStorage({
+    defaultTargetLanguage: "tlh",
+    disabledLanguages: ["en", "shadow"],
+    customLanguages: [{ name: "Klingon", code: "tlh" }],
+  });
+  const manager = createLanguageManager({
+    document,
+    platform: storage.platform,
+    builtIn: [{ name: "English", code: "en" }],
+    browserLanguage: "en",
+  });
+  await manager.start();
+
+  const customList = document.getElementById("custom-languages-list");
+  await findButton(customList, "Edit").dispatch("click");
+  const editRow = customList.children[0];
+  const inputs = findElements(editRow, (element) => element.tagName === "INPUT");
+  inputs[1].value = "shadow";
+  await findElements(editRow, (element) => element.tagName === "FORM")[0]
+    .dispatch("submit");
+
+  assert.equal(storage.writes.length, 0);
+  assert.equal(
+    document.getElementById("pageNotice").textContent,
+    "Keep at least one language enabled."
+  );
+});
+
+test("rejects re-saving a legacy custom code that duplicates a built-in", async () => {
+  const document = new FakeDocument();
+  const storage = createStorage({
+    defaultTargetLanguage: "en",
+    disabledLanguages: [],
+    customLanguages: [{ name: "Legacy English", code: "en" }],
+  });
+  const manager = createLanguageManager({
+    document,
+    platform: storage.platform,
+    builtIn: [{ name: "English", code: "en" }],
+    browserLanguage: "en",
+  });
+  await manager.start();
+
+  const customList = document.getElementById("custom-languages-list");
+  await findButton(customList, "Edit").dispatch("click");
+  const editRow = customList.children[0];
+  const inputs = findElements(editRow, (element) => element.tagName === "INPUT");
+  inputs[0].value = "Legacy English updated";
+  await findElements(editRow, (element) => element.tagName === "FORM")[0]
+    .dispatch("submit");
+
+  assert.equal(storage.writes.length, 0);
+  assert.match(customList.textContent, /That language code already exists/);
+});
+
+test("does not repair an invalid legacy default after an unrelated edit", async () => {
+  const document = new FakeDocument();
+  const storage = createStorage({
+    defaultTargetLanguage: "legacy-missing",
+    disabledLanguages: [],
+    customLanguages: [{ name: "Klingon", code: "tlh" }],
+  });
+  const manager = createLanguageManager({
+    document,
+    platform: storage.platform,
+    builtIn: [{ name: "English", code: "en" }],
+    browserLanguage: "en",
+  });
+  await manager.start();
+
+  const customList = document.getElementById("custom-languages-list");
+  await findButton(customList, "Edit").dispatch("click");
+  const editRow = customList.children[0];
+  const inputs = findElements(editRow, (element) => element.tagName === "INPUT");
+  inputs[0].value = "Klingon updated";
+  await findElements(editRow, (element) => element.tagName === "FORM")[0]
+    .dispatch("submit");
+
+  assert.deepEqual(storage.writes[0], {
+    customLanguages: [{ name: "Klingon updated", code: "tlh" }],
+  });
+  assert.equal(storage.stored.defaultTargetLanguage, "legacy-missing");
+});
+
+test("does not repair an invalid legacy default after unrelated delete or disable", async () => {
+  const deleteDocument = new FakeDocument();
+  const deleteStorage = createStorage({
+    defaultTargetLanguage: "legacy-missing",
+    disabledLanguages: [],
+    customLanguages: [
+      { name: "Klingon", code: "tlh" },
+      { name: "Dothraki", code: "doth" },
+    ],
+  });
+  const deleteManager = createLanguageManager({
+    document: deleteDocument,
+    platform: deleteStorage.platform,
+    builtIn: [{ name: "English", code: "en" }],
+    browserLanguage: "en",
+  });
+  await deleteManager.start();
+
+  const customList = deleteDocument.getElementById("custom-languages-list");
+  const dothrakiRow = findRow(customList, "Dothraki");
+  await findButton(dothrakiRow, "Delete").dispatch("click");
+  await findButton(customList, "Confirm delete").dispatch("click");
+  assert.equal(
+    Object.hasOwn(deleteStorage.writes[0], "defaultTargetLanguage"),
+    false
+  );
+  assert.equal(deleteStorage.stored.defaultTargetLanguage, "legacy-missing");
+
+  const disableDocument = new FakeDocument();
+  const disableStorage = createStorage({
+    defaultTargetLanguage: "legacy-missing",
+    disabledLanguages: [],
+    customLanguages: [{ name: "Klingon", code: "tlh" }],
+  });
+  const disableManager = createLanguageManager({
+    document: disableDocument,
+    platform: disableStorage.platform,
+    builtIn: [
+      { name: "English", code: "en" },
+      { name: "Türkçe", code: "tr" },
+    ],
+    browserLanguage: "en",
+  });
+  await disableManager.start();
+
+  const defaultList = disableDocument.getElementById("default-languages-list");
+  await findButton(findRow(defaultList, "Türkçe"), "Disable").dispatch("click");
+  assert.equal(
+    Object.hasOwn(disableStorage.writes[0], "defaultTargetLanguage"),
+    false
+  );
+  assert.equal(disableStorage.stored.defaultTargetLanguage, "legacy-missing");
+});
+
+test("updates the default to the selected custom language's renamed code", async () => {
+  const document = new FakeDocument();
+  const storage = createStorage({
+    defaultTargetLanguage: "tlh",
+    disabledLanguages: [],
+    customLanguages: [{ name: "Klingon", code: "tlh" }],
+  });
+  const manager = createLanguageManager({
+    document,
+    platform: storage.platform,
+    builtIn: [{ name: "English", code: "en" }],
+    browserLanguage: "en",
+  });
+  await manager.start();
+
+  const customList = document.getElementById("custom-languages-list");
+  await findButton(customList, "Edit").dispatch("click");
+  const editRow = customList.children[0];
+  const inputs = findElements(editRow, (element) => element.tagName === "INPUT");
+  inputs[1].value = "qap";
+  await findElements(editRow, (element) => element.tagName === "FORM")[0]
+    .dispatch("submit");
+
+  assert.deepEqual(storage.writes[0], {
+    customLanguages: [{ name: "Klingon", code: "qap" }],
+    defaultTargetLanguage: "qap",
+  });
+});
+
+test("gives custom language actions language-specific accessible names", async () => {
+  const document = new FakeDocument();
+  const storage = createStorage({
+    defaultTargetLanguage: "tlh",
+    disabledLanguages: [],
+    customLanguages: [{ name: "Klingon", code: "tlh" }],
+  });
+  const manager = createLanguageManager({
+    document,
+    platform: storage.platform,
+    builtIn: [{ name: "English", code: "en" }],
+    browserLanguage: "en",
+  });
+  await manager.start();
+
+  const customList = document.getElementById("custom-languages-list");
+  assert.equal(findButton(customList, "Edit").getAttribute("aria-label"), "Edit Klingon");
+  assert.equal(findButton(customList, "Delete").getAttribute("aria-label"), "Delete Klingon");
+
+  await findButton(customList, "Edit").dispatch("click");
+  assert.equal(
+    findButton(customList, "Save").getAttribute("aria-label"),
+    "Save changes to Klingon"
+  );
+  assert.equal(
+    findButton(customList, "Cancel").getAttribute("aria-label"),
+    "Cancel editing Klingon"
+  );
+  await findButton(customList, "Cancel").dispatch("click");
+
+  await findButton(customList, "Delete").dispatch("click");
+  assert.equal(
+    findButton(customList, "Confirm delete").getAttribute("aria-label"),
+    "Confirm delete Klingon"
+  );
+  assert.equal(
+    findButton(customList, "Cancel").getAttribute("aria-label"),
+    "Cancel deleting Klingon"
+  );
+  await findButton(customList, "Cancel").dispatch("click");
 });
