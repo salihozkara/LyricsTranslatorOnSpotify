@@ -36,6 +36,35 @@ test("disables translation outside Spotify and preserves configured values", () 
   assert.equal(model.lyricsColor, "#123456");
 });
 
+test("matches a mixed-case legacy custom default without choosing or persisting a fallback", () => {
+  const legacyPortuguese = {
+    name: "Português (Brasil)",
+    code: "PT-BR",
+    legacyMetadata: "preserve",
+  };
+  const model = getPopupViewModel(
+    {
+      defaultTargetLanguage: "PT-BR",
+      lyricsColor: "#123456",
+      autoTranslate: false,
+      disabledLanguages: [],
+      customLanguages: [legacyPortuguese],
+    },
+    [{ name: "English", code: "en" }],
+    { id: 1, url: "https://open.spotify.com/track/example" }
+  );
+
+  assert.equal(model.targetLanguage, "PT-BR");
+  assert.equal(model.targetLanguageChanged, false);
+  assert.equal(model.availableLanguages[1].code, "PT-BR");
+  assert.equal(model.availableLanguages[1].legacyMetadata, "preserve");
+  assert.deepEqual(legacyPortuguese, {
+    name: "Português (Brasil)",
+    code: "PT-BR",
+    legacyMetadata: "preserve",
+  });
+});
+
 test("keeps every setting control disabled when initialization has no view model", () => {
   assert.deepEqual(getControlDisabledState(null, false), {
     language: true,

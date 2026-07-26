@@ -1,7 +1,34 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const {
+  createLyricsLine,
+  installDomGlobals,
+} = require("./dom-fixture.js");
 global.AppCore = require("../app-core.js");
-const { translateLyrics, translateText } = require("../common.js");
+const {
+  resetSongLyrics,
+  translateLyrics,
+  translateSongLyrics,
+  translateText,
+} = require("../common.js");
+
+function connectLyrics(t, text = "Original lyric") {
+  const dom = installDomGlobals();
+  const line = createLyricsLine(dom.document, text);
+  dom.document.body.append(line.row);
+  t.after(dom.cleanup);
+  return { ...dom, ...line };
+}
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, reject, resolve };
+}
 
 test("joins Google translation response fragments", async () => {
   const fetchImpl = async () => ({
@@ -27,47 +54,203 @@ test("throws when the response has no translated text", async () => {
   );
 });
 
-test("retranslation excludes the previous inserted translation from its source", async () => {
-  const originalDocument = global.document;
-  const attributes = new Map();
-  const lines = [];
-  const lyrics = {
-    innerText: "Original lyric\nPrevious translation",
-    getAttribute: (name) => attributes.get(name) ?? null,
-    setAttribute: (name, value) => attributes.set(name, value),
-    removeAttribute: (name) => attributes.delete(name),
-    getElementsByClassName: (className) =>
-      className === "lyrics-translator-line" ? lines : [],
-    append: (line) => lines.push(line),
-  };
-  const previousTranslation = {
-    remove: () => {
-      lyrics.innerText = "Original lyric";
-      lines.splice(lines.indexOf(previousTranslation), 1);
-    },
-  };
-  lines.push(previousTranslation);
-  global.document = {
-    createElement: () => ({ style: {} }),
+test("same-language recycled lyrics retranslate from the new source fingerprint", async (t) => {
+  const { lyrics, textNode } = connectLyrics(t);
+  const sources = [];
+  const translateImpl = async (text) => {
+    sources.push(text);
+    return `TR:${text}`;
   };
 
-  try {
-    let sourceText;
-    const result = await translateLyrics(
+  assert.equal(
+    await translateLyrics(lyrics, "tr", "#a78bfa", translateImpl),
+    "translated"
+  );
+  textNode.data = "Recycled lyric";
+  assert.equal(
+    await translateLyrics(lyrics, "tr", "#a78bfa", translateImpl),
+    "translated"
+  );
+
+  const lines = lyrics.getElementsByClassName("lyrics-translator-line");
+  assert.deepEqual(sources, ["Original lyric", "Recycled lyric"]);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].textContent, "TR:Recycled lyric");
+});
+
+test("manual translation treats nested matching divs as one lyric container", async (t) => {
+  const { document, lyrics } = connectLyrics(t);
+  const nested = document.createElement("div");
+  nested.append(" nested");
+  lyrics.append(nested);
+  const requests = [];
+  const originalFetch = global.fetch;
+  global.fetch = async (url) => {
+    const source = new URL(url).searchParams.get("q");
+    requests.push(source);
+    return {
+      ok: true,
+      async json() {
+        return [[[`TR:${source}`, source]]];
+      },
+    };
+  };
+  t.after(() => {
+    global.fetch = originalFetch;
+  });
+
+  const summary = await translateSongLyrics("tr", "#a78bfa", document);
+
+  assert.deepEqual(requests, ["Original lyric nested"]);
+  assert.equal(summary.translated, 1);
+});
+
+test("reset invalidates a pending translation before it can append", async (t) => {
+  const { document, lyrics } = connectLyrics(t);
+  const request = deferred();
+
+  const pending = translateLyrics(
+    lyrics,
+    "tr",
+    "#a78bfa",
+    () => request.promise
+  );
+  await resetSongLyrics(document);
+  request.resolve("Eski çeviri");
+
+  assert.equal(await pending, "skipped");
+  assert.equal(lyrics.getAttribute("data-lyrics-translator-language"), null);
+  assert.equal(
+    lyrics.getElementsByClassName("lyrics-translator-line").length,
+    0
+  );
+});
+
+test("a pending translation cannot append after its lyric element disconnects", async (t) => {
+  const { document, lyrics, row } = connectLyrics(t);
+  const request = deferred();
+
+  const pending = translateLyrics(
+    lyrics,
+    "tr",
+    "#a78bfa",
+    () => request.promise
+  );
+  row.remove();
+  request.resolve("Detached translation");
+
+  assert.equal(await pending, "skipped");
+  assert.equal(
+    lyrics.getElementsByClassName("lyrics-translator-line").length,
+    0
+  );
+
+  document.body.append(row);
+  assert.equal(
+    await translateLyrics(
       lyrics,
       "tr",
       "#a78bfa",
-      async (text) => {
-        sourceText = text;
-        return "Yeni çeviri";
-      }
-    );
+      async () => "Reattached translation"
+    ),
+    "translated"
+  );
+});
 
-    assert.equal(result, "translated");
-    assert.equal(sourceText, "Original lyric");
-    assert.equal(lines.length, 1);
-    assert.equal(lines[0].textContent, "Yeni çeviri");
-  } finally {
-    global.document = originalDocument;
-  }
+test("a newer target language owns the element when an older request resolves last", async (t) => {
+  const { lyrics } = connectLyrics(t);
+  const turkish = deferred();
+  const german = deferred();
+
+  const older = translateLyrics(lyrics, "tr", "#a78bfa", () => turkish.promise);
+  const newer = translateLyrics(lyrics, "de", "#1ed760", () => german.promise);
+  german.resolve("Neue Übersetzung");
+  assert.equal(await newer, "translated");
+  turkish.resolve("Eski çeviri");
+  assert.equal(await older, "skipped");
+
+  const lines = lyrics.getElementsByClassName("lyrics-translator-line");
+  assert.equal(lyrics.getAttribute("data-lyrics-translator-language"), "de");
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].textContent, "Neue Übersetzung");
+  assert.equal(lines[0].style.color, "#1ed760");
+});
+
+test("a stale failure cannot clear a newer request's ownership marker", async (t) => {
+  const { lyrics, textNode } = connectLyrics(t);
+  const olderRequest = deferred();
+  const newerRequest = deferred();
+  const originalConsoleError = console.error;
+  console.error = () => {};
+  t.after(() => {
+    console.error = originalConsoleError;
+  });
+
+  const older = translateLyrics(
+    lyrics,
+    "tr",
+    "#a78bfa",
+    () => olderRequest.promise
+  );
+  textNode.data = "Updated lyric";
+  const newer = translateLyrics(
+    lyrics,
+    "tr",
+    "#1ed760",
+    () => newerRequest.promise
+  );
+  olderRequest.reject(new Error("stale request failed"));
+  assert.equal(await older, "skipped");
+  assert.equal(lyrics.getAttribute("data-lyrics-translator-language"), "tr");
+
+  newerRequest.resolve("Yeni çeviri");
+  assert.equal(await newer, "translated");
+  assert.equal(lyrics.getAttribute("data-lyrics-translator-language"), "tr");
+  assert.equal(
+    lyrics.getElementsByClassName("lyrics-translator-line")[0].textContent,
+    "Yeni çeviri"
+  );
+});
+
+test("times out a stalled request, releases ownership, and allows a retry", { timeout: 1000 }, async (t) => {
+  const { lyrics } = connectLyrics(t);
+  const originalConsoleError = console.error;
+  console.error = () => {};
+  t.after(() => {
+    console.error = originalConsoleError;
+  });
+  let requestSignal;
+  const hangingFetch = (_url, options) => {
+    requestSignal = options?.signal;
+    return new Promise(() => {});
+  };
+
+  const timedResult = await Promise.race([
+    translateLyrics(
+      lyrics,
+      "tr",
+      "#a78bfa",
+      (text, targetLanguage) =>
+        translateText(text, targetLanguage, hangingFetch, 10)
+    ).then((value) => ({ settled: true, value })),
+    new Promise((resolve) =>
+      setTimeout(() => resolve({ settled: false }), 100)
+    ),
+  ]);
+
+  assert.deepEqual(timedResult, { settled: true, value: "failed" });
+  assert.equal(requestSignal.aborted, true);
+  assert.equal(
+    await translateLyrics(
+      lyrics,
+      "tr",
+      "#a78bfa",
+      async () => "Başarılı çeviri"
+    ),
+    "translated"
+  );
+  assert.equal(
+    lyrics.getElementsByClassName("lyrics-translator-line")[0].textContent,
+    "Başarılı çeviri"
+  );
 });

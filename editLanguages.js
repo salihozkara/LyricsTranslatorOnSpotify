@@ -85,6 +85,15 @@
       throw new Error(`Missing language management element: ${missingElement[0]}`);
     }
 
+    function setInitializationControlsDisabled(disabled) {
+      elements.search.disabled = disabled;
+      elements.addName.disabled = disabled;
+      elements.addCode.disabled = disabled;
+      elements.addSubmit.disabled = disabled;
+    }
+
+    setInitializationControlsDisabled(true);
+
     let settings = null;
     let query = "";
     let editingIndex = -1;
@@ -218,7 +227,7 @@
     }
 
     async function persist(updates, apply, successMessage) {
-      if (busy) {
+      if (!settings || busy) {
         return false;
       }
       busy = true;
@@ -239,6 +248,9 @@
     }
 
     async function toggleBuiltIn(language, shouldEnable) {
+      if (!settings || busy) {
+        return false;
+      }
       const code = normalizedCode(language);
       let nextDisabled = uniqueDisabled(settings.disabledLanguages)
         .filter((disabledCode) => disabledCode !== code);
@@ -276,6 +288,9 @@
 
     async function addCustomLanguage(event) {
       event.preventDefault();
+      if (!settings || busy) {
+        return false;
+      }
       const validation = core.validateCustomLanguage(
         { name: elements.addName.value, code: elements.addCode.value },
         [...builtIn, ...settings.customLanguages]
@@ -302,6 +317,9 @@
     }
 
     function beginEdit(index) {
+      if (!settings || busy) {
+        return;
+      }
       clearDeleteConfirmation();
       editingIndex = index;
       editError = "";
@@ -316,6 +334,9 @@
     }
 
     async function saveEdit(index, name, code) {
+      if (!settings || busy) {
+        return false;
+      }
       const original = settings.customLanguages[index];
       if (!original) {
         return false;
@@ -373,6 +394,9 @@
     }
 
     function beginDelete(index) {
+      if (!settings || busy) {
+        return;
+      }
       clearDeleteConfirmation();
       pendingDeleteIndex = index;
       focusPendingDelete = true;
@@ -386,6 +410,9 @@
     }
 
     async function deleteCustomLanguage(index) {
+      if (!settings || busy) {
+        return false;
+      }
       const language = settings.customLanguages[index];
       if (!language) {
         return false;
@@ -601,6 +628,9 @@
 
     function bindEvents() {
       elements.search.addEventListener("input", () => {
+        if (!settings) {
+          return;
+        }
         query = elements.search.value;
         render();
       });
@@ -618,9 +648,12 @@
         const rawSettings = await platform.getSettings(SETTINGS_KEYS);
         settings = core.normalizeSettings(rawSettings, browserLanguage);
         render();
+        setInitializationControlsDisabled(false);
         showNotice("Language preferences are ready.", "neutral");
       } catch (error) {
         console.error("Unable to load language settings.", error);
+        settings = null;
+        setInitializationControlsDisabled(true);
         showNotice("Could not load language preferences. Try reopening this page.", "danger");
       }
     }

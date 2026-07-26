@@ -12,7 +12,7 @@
 
     function invoke(target, method, args) {
       if (browser) {
-        return Promise.resolve(method.apply(target, args));
+        return Promise.resolve().then(() => method.apply(target, args));
       }
 
       return new Promise((resolve, reject) => {

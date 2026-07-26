@@ -151,11 +151,16 @@
       normalizedSettings.customLanguages,
       normalizedSettings.disabledLanguages
     );
-    const configuredLanguageAvailable = availableLanguages.some(
-      (language) => language.code === normalizedSettings.defaultTargetLanguage
+    const configuredLanguageCode = global.AppCore.normalizeLanguageCode(
+      normalizedSettings.defaultTargetLanguage
     );
-    const targetLanguage = configuredLanguageAvailable
-      ? normalizedSettings.defaultTargetLanguage
+    const configuredLanguage = availableLanguages.find(
+      (language) =>
+        global.AppCore.normalizeLanguageCode(language?.code) ===
+        configuredLanguageCode
+    );
+    const targetLanguage = configuredLanguage
+      ? configuredLanguage.code
       : availableLanguages[0]?.code || normalizedSettings.defaultTargetLanguage;
     const isSupported = global.AppCore.isSpotifyUrl(tab?.url);
     const hasActiveTab = tab?.id !== undefined && tab?.id !== null;
@@ -166,7 +171,8 @@
       targetLanguage,
       targetLanguageChanged:
         availableLanguages.length > 0 &&
-        targetLanguage !== normalizedSettings.defaultTargetLanguage,
+        global.AppCore.normalizeLanguageCode(targetLanguage) !==
+          configuredLanguageCode,
       lyricsColor: normalizedSettings.lyricsColor,
       autoTranslate: normalizedSettings.autoTranslate,
       tabId: tab?.id,

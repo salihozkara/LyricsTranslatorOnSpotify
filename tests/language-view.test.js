@@ -212,7 +212,14 @@ test("loads once, searches both lists, and preserves legacy objects while adding
     browserLanguage: "en-US",
   });
 
-  await manager.start();
+  const start = manager.start();
+  assert.equal(document.getElementById("customLanguageName").disabled, true);
+  assert.equal(document.getElementById("customLanguageCode").disabled, true);
+  assert.equal(document.getElementById("customLanguageSubmit").disabled, true);
+  await start;
+  assert.equal(document.getElementById("customLanguageName").disabled, false);
+  assert.equal(document.getElementById("customLanguageCode").disabled, false);
+  assert.equal(document.getElementById("customLanguageSubmit").disabled, false);
 
   assert.equal(storage.reads, 1);
   assert.equal(document.getElementById("enabledCount").textContent, "3");
@@ -260,6 +267,54 @@ test("loads once, searches both lists, and preserves legacy objects while adding
     code: "doth",
   });
   assert.equal(document.getElementById("customCount").textContent, "3");
+});
+
+test("keeps mutation controls inert after settings initialization fails", async (t) => {
+  const document = new FakeDocument();
+  const writes = [];
+  const originalConsoleError = console.error;
+  console.error = () => {};
+  t.after(() => {
+    console.error = originalConsoleError;
+  });
+  const manager = createLanguageManager({
+    document,
+    platform: {
+      async getSettings() {
+        throw new Error("storage unavailable");
+      },
+      async setSettings(values) {
+        writes.push(values);
+      },
+    },
+    builtIn,
+    browserLanguage: "en",
+  });
+
+  const start = manager.start();
+  assert.equal(document.getElementById("customLanguageName").disabled, true);
+  assert.equal(document.getElementById("customLanguageCode").disabled, true);
+  assert.equal(document.getElementById("customLanguageSubmit").disabled, true);
+  await start;
+  document.getElementById("customLanguageName").value = "Dothraki";
+  document.getElementById("customLanguageCode").value = "doth";
+  const interaction = await Promise.allSettled([
+    document.getElementById("customLanguageForm").dispatch("submit"),
+    document.getElementById("languageSearch").dispatch("input"),
+  ]);
+
+  assert.deepEqual(
+    interaction.map((result) => result.status),
+    ["fulfilled", "fulfilled"]
+  );
+  assert.equal(document.getElementById("customLanguageName").disabled, true);
+  assert.equal(document.getElementById("customLanguageCode").disabled, true);
+  assert.equal(document.getElementById("customLanguageSubmit").disabled, true);
+  assert.deepEqual(writes, []);
+  assert.equal(
+    document.getElementById("pageNotice").textContent,
+    "Could not load language preferences. Try reopening this page."
+  );
 });
 
 test("validates inline edits and cancels delete confirmation when focus leaves", async () => {

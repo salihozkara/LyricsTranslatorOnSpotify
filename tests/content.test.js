@@ -1,0 +1,139 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {
+  createLyricsLine,
+  flushAsyncWork,
+  installDomGlobals,
+} = require("./dom-fixture.js");
+
+const commonPath = require.resolve("../common.js");
+const contentPath = require.resolve("../content.js");
+
+function installExtension(t, beforeLoad = () => {}) {
+  const dom = installDomGlobals();
+  const originalGlobals = new Map();
+  const requests = [];
+  const replacements = {
+    AppCore: require("../app-core.js"),
+    SongLyricsSelector: '[data-testid="lyrics-line"] div',
+    TranslationLineClass: "lyrics-translator-line",
+    browser: {
+      runtime: {
+        onMessage: { addListener() {} },
+      },
+      storage: {
+        sync: {
+          async get() {
+            return {
+              autoTranslate: true,
+              defaultTargetLanguage: "tr",
+              lyricsColor: "#a78bfa",
+            };
+          },
+        },
+      },
+    },
+    fetch: async (url) => {
+      const requestUrl = new URL(url);
+      const source = requestUrl.searchParams.get("q");
+      requests.push(source);
+      return {
+        ok: true,
+        async json() {
+          return [[[`TR:${source}`, source]]];
+        },
+      };
+    },
+  };
+
+  for (const [key, value] of Object.entries(replacements)) {
+    originalGlobals.set(key, {
+      exists: Object.hasOwn(globalThis, key),
+      value: globalThis[key],
+    });
+    globalThis[key] = value;
+  }
+
+  beforeLoad(dom.document);
+  delete require.cache[commonPath];
+  delete require.cache[contentPath];
+  require(commonPath);
+  require(contentPath);
+
+  t.after(() => {
+    delete require.cache[commonPath];
+    delete require.cache[contentPath];
+    for (const [key, original] of originalGlobals) {
+      if (original.exists) {
+        globalThis[key] = original.value;
+      } else {
+        delete globalThis[key];
+      }
+    }
+    dom.cleanup();
+  });
+
+  return { document: dom.document, requests };
+}
+
+function createSurface(document, text) {
+  const surface = document.createElement("section");
+  const line = createLyricsLine(document, text);
+  surface.append(line.row);
+  return { surface, ...line };
+}
+
+test("keeps discovering sibling lyrics and replacement Spotify surfaces", async (t) => {
+  let first;
+  const { document, requests } = installExtension(t, (documentRef) => {
+    first = createSurface(documentRef, "First");
+    documentRef.body.append(first.surface);
+  });
+  await flushAsyncWork();
+
+  const sibling = createLyricsLine(document, "Sibling");
+  first.surface.append(sibling.row);
+  await flushAsyncWork();
+
+  first.surface.remove();
+  const replacement = createSurface(document, "Replacement");
+  document.body.append(replacement.surface);
+  await flushAsyncWork();
+
+  assert.deepEqual(requests, ["First", "Sibling", "Replacement"]);
+});
+
+test("retranslates added descendants and character-data changes without an observer loop", async (t) => {
+  const { document, requests } = installExtension(t);
+  const current = createSurface(document, "Hello");
+  document.body.append(current.surface);
+  await flushAsyncWork();
+
+  current.textNode.data = "Goodbye";
+  await flushAsyncWork();
+
+  current.lyrics.append(document.createTextNode(" moon"));
+  await flushAsyncWork();
+
+  const emphasis = document.createElement("span");
+  emphasis.append("!");
+  current.lyrics.append(emphasis);
+  await flushAsyncWork();
+
+  const nestedDiv = document.createElement("div");
+  nestedDiv.append(" nested");
+  current.lyrics.append(nestedDiv);
+  await flushAsyncWork();
+
+  assert.deepEqual(requests, [
+    "Hello",
+    "Goodbye",
+    "Goodbye moon",
+    "Goodbye moon!",
+    "Goodbye moon! nested",
+  ]);
+  assert.equal(
+    current.lyrics.getElementsByClassName("lyrics-translator-line").length,
+    1
+  );
+});

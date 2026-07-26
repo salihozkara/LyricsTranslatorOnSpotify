@@ -27,84 +27,107 @@ async function getSettings() {
   return AppCore.normalizeSettings(settings, globalThis.navigator?.language);
 }
 
-async function translateWhenEnabled(lyrics) {
+async function translateWhenEnabled(lyricsItems) {
   try {
     const settings = await getSettings();
     if (settings.autoTranslate) {
-      await translateLyrics(
-        lyrics,
-        settings.defaultTargetLanguage,
-        settings.lyricsColor
-      );
+      for (const lyrics of lyricsItems) {
+        await translateLyrics(
+          lyrics,
+          settings.defaultTargetLanguage,
+          settings.lyricsColor
+        );
+      }
     }
   } catch (error) {
     console.error("Automatic lyric translation failed:", error);
   }
 }
 
-function getAddedLyrics(addedNodes) {
-  const lyrics = [];
-  for (const node of addedNodes) {
-    if (!(node instanceof Element)) {
+function isWithinTranslationLine(node) {
+  const element = node instanceof Element ? node : node?.parentElement;
+  return Boolean(
+    element?.matches(`.${TranslationLineClass}`) ||
+      element?.closest?.(`.${TranslationLineClass}`)
+  );
+}
+
+function isExtensionOnlyMutation(mutation) {
+  if (mutation.type === "characterData") {
+    return isWithinTranslationLine(mutation.target);
+  }
+  const changedNodes = [
+    ...Array.from(mutation.addedNodes || []),
+    ...Array.from(mutation.removedNodes || []),
+  ];
+  return (
+    changedNodes.length > 0 &&
+    changedNodes.every(isWithinTranslationLine)
+  );
+}
+
+function addClosestLyrics(node, lyrics) {
+  const element = node instanceof Element ? node : node?.parentElement;
+  if (!element || isWithinTranslationLine(element)) {
+    return;
+  }
+  let closest = element.matches(SongLyricsSelector)
+    ? element
+    : element.closest?.(SongLyricsSelector);
+  if (closest) {
+    let ancestor = closest.parentElement?.closest?.(SongLyricsSelector);
+    while (ancestor) {
+      closest = ancestor;
+      ancestor = closest.parentElement?.closest?.(SongLyricsSelector);
+    }
+    lyrics.add(closest);
+  }
+}
+
+function addLyricsFromNode(node, lyrics) {
+  addClosestLyrics(node, lyrics);
+  if (!(node instanceof Element) || isWithinTranslationLine(node)) {
+    return;
+  }
+  for (const descendant of node.querySelectorAll(SongLyricsSelector)) {
+    addClosestLyrics(descendant, lyrics);
+  }
+}
+
+function getMutationLyrics(mutations) {
+  const lyrics = new Set();
+  for (const mutation of mutations) {
+    if (isExtensionOnlyMutation(mutation)) {
       continue;
     }
-    if (node.matches(SongLyricsSelector)) {
-      lyrics.push(node);
+    addClosestLyrics(mutation.target, lyrics);
+    for (const node of mutation.addedNodes || []) {
+      addLyricsFromNode(node, lyrics);
     }
-    lyrics.push(...node.querySelectorAll(SongLyricsSelector));
   }
   return lyrics;
 }
 
-async function load(addedNodes) {
-  for (const lyrics of getAddedLyrics(addedNodes)) {
-    await translateWhenEnabled(lyrics);
+const lyricsObserver = new MutationObserver((mutations) => {
+  const lyrics = getMutationLyrics(mutations);
+  if (lyrics.size > 0) {
+    void translateWhenEnabled(lyrics);
   }
-}
+});
 
-function observeContents(addedNodes, observer) {
-  for (const node of addedNodes) {
-    if (!(node instanceof Element)) {
-      continue;
-    }
-    if (node.matches(SongLyricsSelector) || node.querySelector(SongLyricsSelector)) {
-      observeDivContent(node);
-      observer.disconnect();
-      break;
-    }
-  }
-}
-
-function observeDivContent(div) {
-  void getSettings()
-    .then((settings) => {
-      if (settings.autoTranslate) {
-        return translateSongLyrics(settings.defaultTargetLanguage, settings.lyricsColor);
-      }
-      return undefined;
-    })
-    .catch((error) => console.error("Automatic lyric translation failed:", error));
-  contentObserver.observe(div, { childList: true, subtree: true });
-}
-
-const contentObserver = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    void load(mutation.addedNodes).catch((error) =>
-      console.error("Lyrics mutation handling failed:", error)
-    );
+const observationRoot = document.documentElement || document.body;
+if (observationRoot) {
+  lyricsObserver.observe(observationRoot, {
+    childList: true,
+    characterData: true,
+    subtree: true,
   });
-});
-
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => observeContents(mutation.addedNodes, observer));
-});
-
-const targetDiv = document.querySelector(SongLyricsSelector);
-if (targetDiv) {
-  observeDivContent(targetDiv);
-} else {
-  observer.observe(document.body, { childList: true, subtree: true });
 }
+const initialLyrics = new Set();
+for (const lyrics of document.querySelectorAll(SongLyricsSelector)) {
+  addClosestLyrics(lyrics, initialLyrics);
+}
+void translateWhenEnabled(initialLyrics);
 
 extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
   const run = async () => {

@@ -62,13 +62,19 @@ function runBuild() {
 
 test("builds loadable Chrome and Firefox manifests from one source", () => {
   runBuild();
+  const sourceManifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+  const packageMetadata = JSON.parse(fs.readFileSync("package.json", "utf8"));
   const chrome = JSON.parse(fs.readFileSync("dist/chrome/manifest.json", "utf8"));
   const firefox = JSON.parse(fs.readFileSync("dist/firefox/manifest.json", "utf8"));
 
+  assert.equal(sourceManifest.version, "1.3.0");
+  assert.equal(packageMetadata.version, "1.3.0");
+  assert.equal(chrome.version, "1.3.0");
+  assert.equal(firefox.version, "1.3.0");
   assert.equal(chrome.manifest_version, 3);
   assert.equal(chrome.browser_specific_settings, undefined);
   assert.equal(firefox.browser_specific_settings.gecko.id, "lyrics_translator@firefox");
-  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "109.0");
+  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "115.0");
   assert.deepEqual(chrome.content_scripts[0].js, ["app-core.js", "common.js", "content.js"]);
   assert.equal(fs.existsSync(path.join("dist/chrome", "popup.html")), true);
   assert.equal(fs.existsSync(path.join("dist/firefox", "editLanguages.html")), true);
