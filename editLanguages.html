@@ -1,34 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Languages</title>
-    <link
-      href="./editLanguages.css"
-      rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage languages · Lyrics Translator</title>
+  <link href="./editLanguages.css" rel="stylesheet">
 </head>
 <body>
-    <h1>Languages</h1>
+  <main class="settings-shell">
+    <header class="page-header">
+      <div class="page-title">
+        <img src="./icon-48.png" alt="" width="48" height="48">
+        <div>
+          <p class="eyebrow">Lyrics Translator</p>
+          <h1>Manage languages</h1>
+        </div>
+      </div>
+      <p class="page-hint">Changes save automatically. Close this tab to return to Spotify.</p>
+    </header>
 
-    <div class="languages-box">
-        
+    <section class="summary-grid" aria-label="Language summary">
+      <article class="summary-card summary-enabled">
+        <span>Enabled</span>
+        <strong id="enabledCount">0</strong>
+      </article>
+      <article class="summary-card summary-disabled">
+        <span>Disabled</span>
+        <strong id="disabledCount">0</strong>
+      </article>
+      <article class="summary-card summary-custom">
+        <span>Custom</span>
+        <strong id="customCount">0</strong>
+      </article>
+    </section>
 
-      <h2>Editable Languages</h2>
-        <span>Only languages supported by Google Translate can work.</span>
-        <span>Language codes can be found <a href="https://cloud.google.com/translate/docs/languages" rel="noopener" target="_blank">here</a>.</span>
-        <ul id="custom-languages-list" class="languages-list">
-        
-            </ul>
+    <div class="settings-layout">
+      <aside class="language-tools" aria-label="Language tools">
+        <section class="panel search-panel" aria-labelledby="searchHeading">
+          <div class="section-heading">
+            <p class="eyebrow">Find a language</p>
+            <h2 id="searchHeading">Search</h2>
+          </div>
+          <label class="field-label" for="languageSearch">Name or language code</label>
+          <input
+            id="languageSearch"
+            class="text-input search-input"
+            type="search"
+            placeholder="Try Türkçe or tr"
+            autocomplete="off"
+            aria-controls="custom-languages-list default-languages-list">
+        </section>
 
-            <h2>Default Languages</h2>
-        <ul id="default-languages-list" class="languages-list">
-            </ul>
+        <section class="panel add-panel" aria-labelledby="addHeading">
+          <div class="section-heading">
+            <p class="eyebrow">Expand the list</p>
+            <h2 id="addHeading">Add custom language</h2>
+          </div>
+          <p class="section-detail">
+            Use a code supported by
+            <a href="https://cloud.google.com/translate/docs/languages" rel="noopener" target="_blank">Google Translate</a>.
+          </p>
+          <form id="customLanguageForm" class="custom-language-form" novalidate>
+            <label class="field">
+              <span class="field-label">Language name</span>
+              <input
+                id="customLanguageName"
+                class="text-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Klingon"
+                aria-describedby="customLanguageError">
+            </label>
+            <label class="field">
+              <span class="field-label">Language code</span>
+              <input
+                id="customLanguageCode"
+                class="text-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="tlh"
+                aria-describedby="customLanguageError">
+            </label>
+            <button id="customLanguageSubmit" class="button button-primary" type="submit">
+              Add language
+            </button>
+            <p id="customLanguageError" class="field-error" role="alert"></p>
+          </form>
+        </section>
+      </aside>
+
+      <div class="language-content">
+        <p id="searchEmptyState" class="empty-state search-empty" hidden>
+          No languages match this search.
+        </p>
+
+        <section class="panel language-section" aria-labelledby="customHeading">
+          <div class="section-heading section-heading-row">
+            <div>
+              <p class="eyebrow">Your additions</p>
+              <h2 id="customHeading">Custom languages</h2>
+            </div>
+            <span class="section-note">Editable</span>
+          </div>
+          <p id="customEmptyState" class="empty-state" hidden>
+            No custom languages yet. Add one using the form.
+          </p>
+          <ul id="custom-languages-list" class="languages-list"></ul>
+        </section>
+
+        <section class="panel language-section" aria-labelledby="builtInHeading">
+          <div class="section-heading section-heading-row">
+            <div>
+              <p class="eyebrow">Included</p>
+              <h2 id="builtInHeading">Built-in languages</h2>
+            </div>
+            <span class="section-note">Enable or disable</span>
+          </div>
+          <ul id="default-languages-list" class="languages-list"></ul>
+        </section>
+      </div>
     </div>
 
-    <script src="locals.js"></script>
-    <script src="app-core.js"></script>
-    <script src="platform.js"></script>
-    <script src="editLanguages.js"></script>
+    <p id="pageNotice" class="page-notice" role="status" aria-live="polite"></p>
+  </main>
+
+  <script src="locals.js"></script>
+  <script src="app-core.js"></script>
+  <script src="platform.js"></script>
+  <script src="editLanguages.js"></script>
 </body>
 </html>
