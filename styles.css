@@ -606,12 +606,6 @@ input:disabled {
     gap: 6px;
   }
 
-  .color-swatch {
-    width: 38px;
-    height: 38px;
-    flex-basis: 38px;
-  }
-
   .button {
     padding-inline: 10px;
     font-size: 12px;

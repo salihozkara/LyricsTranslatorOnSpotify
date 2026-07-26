@@ -61,7 +61,11 @@
           tone: "warning",
           label: "Partly translated",
           detail: details.length > 0
-            ? `${details.join(" · ")}.`
+            ? `${details.join(" · ")}. ${
+                failed > 0
+                  ? "Refresh Spotify and try the failed lines again."
+                  : "Try translating again."
+              }`
             : "Some lyric lines could not be translated.",
         };
       }
@@ -172,6 +176,60 @@
     };
   }
 
+  function getControlDisabledState(model, actionInFlight) {
+    const unavailable = !model;
+    const busy = actionInFlight === true;
+    const hasLanguages = Boolean(model?.availableLanguages.length);
+
+    return {
+      language: unavailable || busy || !hasLanguages,
+      autoTranslate: unavailable || busy,
+      lyricsColor: unavailable || busy,
+      resetColor: unavailable || busy,
+      colorPresets: unavailable || busy,
+      translate: unavailable || busy || !model?.canTranslate,
+      reset: unavailable || busy || !model?.canReset,
+    };
+  }
+
+  function createLatestIntentRunner(onBusyChange = () => {}) {
+    const versions = new Map();
+    const pending = new Map();
+    let activePromise = null;
+
+    async function drain() {
+      try {
+        while (pending.size > 0) {
+          const [key, intent] = pending.entries().next().value;
+          pending.delete(key);
+          const persisted = await intent.persist();
+          const isLatest = versions.get(key) === intent.version;
+
+          if (persisted !== false && isLatest && intent.effect) {
+            await intent.effect();
+          }
+        }
+      } finally {
+        activePromise = null;
+        onBusyChange(false);
+      }
+    }
+
+    return {
+      enqueue(key, intent) {
+        const version = (versions.get(key) || 0) + 1;
+        versions.set(key, version);
+        pending.set(key, { ...intent, version });
+
+        if (!activePromise) {
+          onBusyChange(true);
+          activePromise = drain();
+        }
+        return activePromise;
+      },
+    };
+  }
+
   function getBuiltInLanguages() {
     return typeof languages !== "undefined" ? languages : [];
   }
@@ -220,20 +278,24 @@
     }
 
     function updateDisabledState() {
-      const model = state.viewModel;
-      const busy = state.actionInFlight;
-      const hasLanguages = Boolean(model?.availableLanguages.length);
+      const disabled = getControlDisabledState(
+        state.viewModel,
+        state.actionInFlight
+      );
 
-      elements.languageSelect.disabled = busy || !hasLanguages;
-      elements.autoTranslateCheckbox.disabled = busy;
-      elements.lyricsColor.disabled = busy;
-      elements.resetColorButton.disabled = busy;
+      elements.languageSelect.disabled = disabled.language;
+      elements.autoTranslateCheckbox.disabled = disabled.autoTranslate;
+      elements.lyricsColor.disabled = disabled.lyricsColor;
+      elements.resetColorButton.disabled = disabled.resetColor;
       for (const button of elements.colorPresetButtons) {
-        button.disabled = busy;
+        button.disabled = disabled.colorPresets;
       }
-      elements.translateButton.disabled = busy || !model?.canTranslate;
-      elements.resetButton.disabled = busy || !model?.canReset;
-      elements.actionStatus.setAttribute("aria-busy", String(busy));
+      elements.translateButton.disabled = disabled.translate;
+      elements.resetButton.disabled = disabled.reset;
+      elements.actionStatus.setAttribute(
+        "aria-busy",
+        String(state.actionInFlight)
+      );
     }
 
     function renderControls(model) {
@@ -263,15 +325,14 @@
       updateDisabledState();
     }
 
-    async function runAction(action, message) {
-      if (state.actionInFlight || !state.viewModel?.canReset) {
+    async function performTabAction(action, message) {
+      if (!state.viewModel?.canReset) {
         return;
       }
       if (action === "translate" && !state.viewModel.canTranslate) {
         return;
       }
 
-      setBusy(true);
       renderStatus(getStatusPresentation("loading", { action }));
 
       try {
@@ -292,8 +353,6 @@
       } catch (error) {
         console.error(`Popup ${action} action failed:`, error);
         renderStatus(getStatusPresentation("error"));
-      } finally {
-        setBusy(false);
       }
     }
 
@@ -309,44 +368,70 @@
     }
 
     async function applyColor(color) {
+      if (!state.viewModel) {
+        return;
+      }
       updateColorPreview(color);
       state.viewModel.lyricsColor = color;
       state.viewModel.settings.lyricsColor = color;
-      if (!(await persistSettings({ lyricsColor: color }))) {
-        return;
-      }
-
-      if (state.viewModel.canReset) {
-        await runAction("color", { type: "lyrics:color", lyricsColor: color });
-      } else {
-        renderStatus(getStatusPresentation("unsupported"));
-      }
+      await intentRunner.enqueue("color", {
+        persist: () => persistSettings({ lyricsColor: color }),
+        effect: () =>
+          state.viewModel.canReset
+            ? performTabAction("color", {
+                type: "lyrics:color",
+                lyricsColor: color,
+              })
+            : renderStatus(getStatusPresentation("unsupported")),
+      });
     }
 
     elements.languageSelect.addEventListener("change", () => {
+      if (!state.viewModel) {
+        return;
+      }
       const targetLanguage = elements.languageSelect.value;
       state.viewModel.targetLanguage = targetLanguage;
       state.viewModel.settings.defaultTargetLanguage = targetLanguage;
-      void persistSettings({ defaultTargetLanguage: targetLanguage });
+      void intentRunner.enqueue("language", {
+        persist: () => persistSettings({ defaultTargetLanguage: targetLanguage }),
+      });
     });
 
     elements.autoTranslateCheckbox.addEventListener("change", () => {
+      if (!state.viewModel) {
+        return;
+      }
       const autoTranslate = elements.autoTranslateCheckbox.checked;
       state.viewModel.autoTranslate = autoTranslate;
       state.viewModel.settings.autoTranslate = autoTranslate;
-      void (async () => {
-        if (!(await persistSettings({ autoTranslate }))) {
-          return;
-        }
-        if (autoTranslate && state.viewModel.canTranslate) {
-          await runAction("translate", {
-            type: "lyrics:translate",
-            targetLanguage: state.viewModel.targetLanguage,
-            lyricsColor: state.viewModel.lyricsColor,
-          });
-        }
-      })();
+      void intentRunner.enqueue("autoTranslate", {
+        persist: () => persistSettings({ autoTranslate }),
+        effect: () =>
+          autoTranslate && state.viewModel.canTranslate
+            ? performTabAction("translate", {
+                type: "lyrics:translate",
+                targetLanguage: state.viewModel.targetLanguage,
+                lyricsColor: state.viewModel.lyricsColor,
+              })
+            : undefined,
+      });
     });
+
+    function enqueueTabAction(action, message) {
+      if (
+        !state.viewModel?.canReset ||
+        (action === "translate" && !state.viewModel.canTranslate)
+      ) {
+        return;
+      }
+      void intentRunner.enqueue("tabAction", {
+        persist: async () => true,
+        effect: () => performTabAction(action, message),
+      });
+    }
+
+    const intentRunner = createLatestIntentRunner(setBusy);
 
     elements.lyricsColor.addEventListener("input", () => {
       updateColorPreview(elements.lyricsColor.value);
@@ -366,7 +451,7 @@
     });
 
     elements.translateButton.addEventListener("click", () => {
-      void runAction("translate", {
+      enqueueTabAction("translate", {
         type: "lyrics:translate",
         targetLanguage: state.viewModel.targetLanguage,
         lyricsColor: state.viewModel.lyricsColor,
@@ -374,7 +459,7 @@
     });
 
     elements.resetButton.addEventListener("click", () => {
-      void runAction("reset", { type: "lyrics:reset" });
+      enqueueTabAction("reset", { type: "lyrics:reset" });
     });
 
     elements.editLanguages.addEventListener("click", () => {
@@ -407,13 +492,19 @@
       })
       .catch((error) => {
         console.error("Popup initialization failed:", error);
+        state.viewModel = null;
         renderConnection(false);
         renderStatus(getStatusPresentation("error"));
         updateDisabledState();
       });
   }
 
-  const api = { getStatusPresentation, getPopupViewModel };
+  const api = {
+    createLatestIntentRunner,
+    getControlDisabledState,
+    getStatusPresentation,
+    getPopupViewModel,
+  };
   Object.assign(global, api);
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
