@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test",
     "build": "node scripts/build.mjs",
-    "check": "npm test && npm run build"
+    "package:store": "node scripts/package-store.mjs",
+    "check": "npm test && npm run package:store"
   },
   "engines": {
     "node": ">=20"

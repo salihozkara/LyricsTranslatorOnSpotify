@@ -8,6 +8,8 @@ const { pathToFileURL } = require("node:url");
 
 const buildScriptPath = path.resolve("scripts/build.mjs");
 const buildModulePromise = import(pathToFileURL(buildScriptPath).href);
+const packageScriptPath = path.resolve("scripts/package-store.mjs");
+const packageModulePromise = import(pathToFileURL(packageScriptPath).href);
 const packagedFiles = [
   "LICENSE",
   "app-core.js",
@@ -44,6 +46,7 @@ function createRepositoryFixture(t) {
     path.join("manifests", "firefox.json"),
     path.join(repositoryRoot, "manifests", "firefox.json"),
   );
+  fs.copyFileSync("package.json", path.join(repositoryRoot, "package.json"));
 
   t.after(() => {
     const distPath = path.join(repositoryRoot, "dist");
@@ -58,6 +61,29 @@ function createRepositoryFixture(t) {
 
 function runBuild() {
   execFileSync(process.execPath, ["scripts/build.mjs"], { stdio: "pipe" });
+}
+
+function readStoredZip(zipPath) {
+  const archive = fs.readFileSync(zipPath);
+  const entries = new Map();
+  let offset = 0;
+
+  while (offset + 4 <= archive.length && archive.readUInt32LE(offset) === 0x04034b50) {
+    const compressionMethod = archive.readUInt16LE(offset + 8);
+    const compressedSize = archive.readUInt32LE(offset + 18);
+    const fileNameLength = archive.readUInt16LE(offset + 26);
+    const extraLength = archive.readUInt16LE(offset + 28);
+    const fileNameStart = offset + 30;
+    const contentsStart = fileNameStart + fileNameLength + extraLength;
+    const fileName = archive.subarray(fileNameStart, contentsStart - extraLength).toString("utf8");
+
+    assert.equal(compressionMethod, 0);
+    entries.set(fileName, archive.subarray(contentsStart, contentsStart + compressedSize));
+    offset = contentsStart + compressedSize;
+  }
+
+  assert.equal(archive.readUInt32LE(offset), 0x02014b50);
+  return entries;
 }
 
 test("builds loadable Chrome and Firefox manifests from one source", () => {
@@ -152,6 +178,61 @@ test("rejects a linked dist parent without deleting external output", async (t) 
   await assert.rejects(
     buildRepository(repositoryRoot, { log() {} }),
     /linked or non-local build directory/,
+  );
+  assert.equal(fs.readFileSync(externalMarker, "utf8"), "do not delete");
+});
+
+test("creates store ZIPs with extension files and manifest at the archive root", async () => {
+  const { packageStoreArchives } = await packageModulePromise;
+  const archives = await packageStoreArchives(process.cwd(), { log() {} });
+
+  assert.deepEqual(
+    archives.map((archivePath) => path.basename(archivePath)),
+    [
+      "lyrics-translator-on-spotify-chrome-1.3.0.zip",
+      "lyrics-translator-on-spotify-firefox-1.3.0.zip",
+    ],
+  );
+
+  for (const archivePath of archives) {
+    const entries = readStoredZip(archivePath);
+    assert.deepEqual([...entries.keys()].sort(), packagedFiles);
+    assert.equal(entries.has("manifest.json"), true);
+    assert.equal([...entries.keys()].some((fileName) => fileName.includes("/")), false);
+  }
+
+  const chromeManifest = JSON.parse(
+    readStoredZip(archives[0]).get("manifest.json").toString("utf8"),
+  );
+  const firefoxManifest = JSON.parse(
+    readStoredZip(archives[1]).get("manifest.json").toString("utf8"),
+  );
+  assert.equal(chromeManifest.browser_specific_settings, undefined);
+  assert.equal(
+    firefoxManifest.browser_specific_settings.gecko.id,
+    "lyrics_translator@firefox",
+  );
+});
+
+test("rejects a linked package directory without changing external files", async (t) => {
+  const { packageStoreArchives } = await packageModulePromise;
+  const { repositoryRoot, temporaryRoot } = createRepositoryFixture(t);
+  const externalPackages = path.join(temporaryRoot, "external-packages");
+  const externalMarker = path.join(externalPackages, "marker.txt");
+  fs.mkdirSync(externalPackages, { recursive: true });
+  fs.writeFileSync(externalMarker, "do not delete", "utf8");
+
+  const packagesPath = path.join(repositoryRoot, "dist", "packages");
+  fs.mkdirSync(path.dirname(packagesPath), { recursive: true });
+  fs.symlinkSync(
+    externalPackages,
+    packagesPath,
+    process.platform === "win32" ? "junction" : "dir",
+  );
+
+  await assert.rejects(
+    packageStoreArchives(repositoryRoot, { log() {} }),
+    /linked or non-local package directory/,
   );
   assert.equal(fs.readFileSync(externalMarker, "utf8"), "do not delete");
 });

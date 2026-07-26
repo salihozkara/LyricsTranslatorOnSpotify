@@ -31,19 +31,28 @@ Translations depend on the Google Translate endpoint at `https://translate.googl
 ```sh
 npm test
 npm run build
+npm run package:store
 npm run check
 ```
 
 - `npm test` runs the Node.js test suite.
 - `npm run build` creates browser-ready distributions.
-- `npm run check` runs the full test suite and then builds both distributions.
+- `npm run package:store` builds both targets and creates upload-ready store ZIPs.
+- `npm run check` runs the full test suite, builds both distributions, and creates the store ZIPs.
 
 Generated files are written to:
 
 - `dist/chrome`
 - `dist/firefox`
+- `dist/packages/lyrics-translator-on-spotify-chrome-<version>.zip`
+- `dist/packages/lyrics-translator-on-spotify-firefox-<version>.zip`
 
 Both packages use the same application source and shared root `manifest.json`. The build merges the small browser-specific overlays in `manifests/chrome.json` and `manifests/firefox.json`; Firefox-only metadata therefore stays explicit without maintaining a separate source branch. Generated `dist` output is ignored by Git.
+
+The ZIP archives contain the extension files themselves, with `manifest.json` at
+the archive root, so they can be uploaded directly to the Chrome Web Store and
+Firefox Add-ons dashboards. Upload a new ZIP only after increasing the extension
+version for a new store release.
 
 ## Load an unpacked development build
 
