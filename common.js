@@ -1,116 +1,119 @@
-const LyricsLoaded = "lyrics-loaded";
+const LyricsLoaded = "data-lyrics-translator-language";
+const TranslationLineClass = "lyrics-translator-line";
 const SongLyricsSelector = '[data-testid="lyrics-line"] div';
-const lyricsColorKey = "lyricsColor";
-const autoTranslateKey = "autoTranslate";
-const defaultTargetLanguageKey = "defaultTargetLanguage";
 
-async function translateText(text, targetLanguage) {
+async function translateText(text, targetLanguage, fetchImpl = globalThis.fetch) {
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLanguage}&dt=t&q=${encodeURIComponent(
     text
   )}`;
+  const response = await fetchImpl(url);
 
-  try {
-    const response = await fetch(url);
-    const data = await response.json();
-    var translatedTexts = [];
-    if (data && data[0]) {
-      data[0].forEach((element) => {
-        translatedTexts.push(element[0]);
-      });
-
-      return translatedTexts.join(" ");
-    } else {
-      throw new Error("Translation failed.");
-    }
-  } catch (error) {
-    console.error("Translation error:", error);
-  }
-}
-
-function getSongLyrics() {
-  return document.querySelectorAll(SongLyricsSelector);
-}
-
-async function translateLyrics(lyrics, targetLanguage, lyricsColor) {
-  if (
-    lyrics.hasAttribute(LyricsLoaded) &&
-    lyrics.getAttribute(LyricsLoaded) === targetLanguage
-  ) {
-    return;
+  if (!response.ok) {
+    throw new Error(`Translation service returned ${response.status}`);
   }
 
+  const data = await response.json();
+  const translatedText = Array.isArray(data?.[0])
+    ? data[0]
+        .map((fragment) => (typeof fragment?.[0] === "string" ? fragment[0] : ""))
+        .join("")
+    : "";
+
+  if (!translatedText) {
+    throw new Error("Translation service returned no text");
+  }
+
+  return translatedText;
+}
+
+function getSongLyrics(root = document) {
+  return Array.from(root.querySelectorAll(SongLyricsSelector));
+}
+
+function getTranslationLines(lyrics) {
+  return Array.from(lyrics.getElementsByClassName(TranslationLineClass));
+}
+
+function removeTranslationLines(lyrics) {
+  getTranslationLines(lyrics).forEach((line) => line.remove());
+}
+
+async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImpl = translateText) {
+  if (!lyrics || !targetLanguage) {
+    return "skipped";
+  }
+
+  if (lyrics.getAttribute(LyricsLoaded) === targetLanguage) {
+    return "skipped";
+  }
+
+  const lyricsText = lyrics.innerText;
+  if (!lyricsText) {
+    return "skipped";
+  }
+
+  removeTranslationLines(lyrics);
   lyrics.setAttribute(LyricsLoaded, targetLanguage);
 
-  var lyricsText = lyrics.innerText;
-  if (lyricsText) {
-    var translatedLyrics = await translateText(
-      lyricsText.toString(),
-      targetLanguage
-    );
-
-    if (
-      translatedLyrics.toString().toLocaleLowerCase() ===
-      lyricsText.toString().toLocaleLowerCase()
-    ) {
-      return;
-    }
-
-    if (lyrics.getElementsByClassName(LyricsLoaded).length > 0) {
-      return;
-    }
-
-    let html =
-      '<p class="' +
-      LyricsLoaded +
-      '" style="color: ' +
-      lyricsColor +
-      ';">' +
-      translatedLyrics +
-      "</p>";
-    lyrics.innerHTML += html;
-  }
-}
-
-async function translateSongLyrics(targetLanguage, lyricsColor) {
-
-  var songLyrics = getSongLyrics();
-
-  for (let lyrics of songLyrics) {
-    await translateLyrics(lyrics, targetLanguage, lyricsColor);
-  }
-}
-
-async function resetSongLyrics() {
-  var songLyrics = getSongLyrics();
-  for (let lyrics of songLyrics) {
-    let loadedLyrics = lyrics.getElementsByClassName(LyricsLoaded);
-    lyrics.removeAttribute(LyricsLoaded);
-    for (let loadedLyric of loadedLyrics) {
-      loadedLyric.remove();
-    }
-  }
-}
-function changeColor(color) {
-  var songLyrics = getSongLyrics();
-  for (let lyrics of songLyrics) {
-    let loadedLyrics = lyrics.getElementsByClassName(LyricsLoaded);
-    for (let loadedLyric of loadedLyrics) {
-      loadedLyric.style.color = color;
-    }
-  }
-}
-
-async function changeLanguage(language) {
-  var songLyrics = getSongLyrics();
-  var color = (await chrome.storage.sync.get(["lyricsColor"]))["lyricsColor"];
-  for (let lyrics of songLyrics) {
-    let loadedLyrics = lyrics.getElementsByClassName(LyricsLoaded);
-    for (let loadedLyric of loadedLyrics) {
-      loadedLyric.remove();
-    }
-    if (lyrics.hasAttribute(LyricsLoaded)) {
+  try {
+    const translatedLyrics = await translateImpl(lyricsText, targetLanguage);
+    if (translatedLyrics === lyricsText) {
       lyrics.removeAttribute(LyricsLoaded);
-      translateLyrics(lyrics, language, color);
+      return "skipped";
     }
+
+    const translatedLine = document.createElement("p");
+    translatedLine.className = TranslationLineClass;
+    translatedLine.textContent = translatedLyrics;
+    translatedLine.style.color = lyricsColor;
+    lyrics.append(translatedLine);
+    return "translated";
+  } catch (error) {
+    lyrics.removeAttribute(LyricsLoaded);
+    console.error("Translation error:", error);
+    return "failed";
   }
+}
+
+async function translateSongLyrics(targetLanguage, lyricsColor, root = document) {
+  const results = [];
+  for (const lyrics of getSongLyrics(root)) {
+    results.push(await translateLyrics(lyrics, targetLanguage, lyricsColor));
+  }
+  return globalThis.AppCore.summarizeTranslationResults(results);
+}
+
+async function resetSongLyrics(root = document) {
+  const results = getSongLyrics(root).map((lyrics) => {
+    const hadTranslation =
+      lyrics.hasAttribute(LyricsLoaded) || getTranslationLines(lyrics).length > 0;
+    lyrics.removeAttribute(LyricsLoaded);
+    removeTranslationLines(lyrics);
+    return hadTranslation ? "translated" : "skipped";
+  });
+  return globalThis.AppCore.summarizeTranslationResults(results);
+}
+
+async function changeColor(color, root = document) {
+  const results = getSongLyrics(root).map((lyrics) => {
+    const lines = getTranslationLines(lyrics);
+    lines.forEach((line) => {
+      line.style.color = color;
+    });
+    return lines.length > 0 ? "translated" : "skipped";
+  });
+  return globalThis.AppCore.summarizeTranslationResults(results);
+}
+
+const translationApi = {
+  translateText,
+  translateLyrics,
+  translateSongLyrics,
+  resetSongLyrics,
+  changeColor,
+};
+
+Object.assign(globalThis, translationApi);
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = translationApi;
 }

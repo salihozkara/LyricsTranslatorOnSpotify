@@ -1,73 +1,127 @@
-function loaded() {
-  chrome.storage.sync.get([lyricsColorKey], function (result) {
-    if (!result[lyricsColorKey]) {
-      chrome.storage.sync.set({ lyricsColor: "#00ff00" });
-    }
-  });
-  chrome.storage.sync.get(
-    [autoTranslateKey, defaultTargetLanguageKey, lyricsColorKey],
-    function (result) {
-      if (result[autoTranslateKey]) {
-        translateSongLyrics(result[defaultTargetLanguageKey], result[lyricsColorKey]);
-      }
-    }
-  );
+const autoTranslateKey = "autoTranslate";
+const defaultTargetLanguageKey = "defaultTargetLanguage";
+const lyricsColorKey = "lyricsColor";
+const extensionRuntime = globalThis.browser?.runtime ?? globalThis.chrome?.runtime;
+const extensionStorage = globalThis.browser?.storage ?? globalThis.chrome?.storage;
+const settingsKeys = [autoTranslateKey, defaultTargetLanguageKey, lyricsColorKey];
+
+async function getSettings() {
+  if (!extensionStorage?.sync) {
+    throw new Error("Extension storage is unavailable.");
+  }
+
+  const maybeSettings = extensionStorage.sync.get(settingsKeys);
+  const settings =
+    maybeSettings && typeof maybeSettings.then === "function"
+      ? await maybeSettings
+      : await new Promise((resolve, reject) => {
+          extensionStorage.sync.get(settingsKeys, (result) => {
+            const error = extensionRuntime?.lastError;
+            if (error) {
+              reject(new Error(error.message));
+              return;
+            }
+            resolve(result);
+          });
+        });
+  return AppCore.normalizeSettings(settings, globalThis.navigator?.language);
 }
 
-var targetDiv = document.querySelector(SongLyricsSelector);
-var contentObserver = new MutationObserver(function (mutations) {
-  mutations.forEach(async function (mutation) {
-    await load(mutation.addedNodes);
-  });
-});
-var observer = new MutationObserver(function (mutations) {
-  mutations.forEach(function (mutation) {
-    observeContents(mutation.addedNodes, observer);
-  });
-});
-
-if (targetDiv) {
-  observer.observe(targetDiv, { childList: true });
-} else {
-  observer.observe(document.body, { childList: true, subtree: true });
-}
-
-async function load(divs) {
-  divs.forEach(async (div) => {
-    if (
-      div.parentElement &&
-      div.parentElement.classList.contains(SongLyricsSelector)
-    ) {
-      chrome.storage.sync.get(
-        [autoTranslateKey, defaultTargetLanguageKey, lyricsColorKey],
-        async function (result) {
-          if (result[autoTranslateKey]) {
-            await translateLyrics(
-              div,
-              result[defaultTargetLanguageKey],
-              result[lyricsColorKey]
-            );
-          }
-        }
+async function translateWhenEnabled(lyrics) {
+  try {
+    const settings = await getSettings();
+    if (settings.autoTranslate) {
+      await translateLyrics(
+        lyrics,
+        settings.defaultTargetLanguage,
+        settings.lyricsColor
       );
     }
-  });
+  } catch (error) {
+    console.error("Automatic lyric translation failed:", error);
+  }
+}
+
+function getAddedLyrics(addedNodes) {
+  const lyrics = [];
+  for (const node of addedNodes) {
+    if (!(node instanceof Element)) {
+      continue;
+    }
+    if (node.matches(SongLyricsSelector)) {
+      lyrics.push(node);
+    }
+    lyrics.push(...node.querySelectorAll(SongLyricsSelector));
+  }
+  return lyrics;
+}
+
+async function load(addedNodes) {
+  for (const lyrics of getAddedLyrics(addedNodes)) {
+    await translateWhenEnabled(lyrics);
+  }
 }
 
 function observeContents(addedNodes, observer) {
-  for (var i = 0; i < addedNodes.length; i++) {
-    if (
-      (addedNodes[i].classList && addedNodes[i].matches(SongLyricsSelector)) ||
-      (addedNodes[i] instanceof HTMLElement &&
-        addedNodes[i].querySelectorAll(SongLyricsSelector).length != 0)
-    ) {
-      observeDivContent(addedNodes[i]);
+  for (const node of addedNodes) {
+    if (!(node instanceof Element)) {
+      continue;
+    }
+    if (node.matches(SongLyricsSelector) || node.querySelector(SongLyricsSelector)) {
+      observeDivContent(node);
+      observer.disconnect();
       break;
     }
   }
 }
 
 function observeDivContent(div) {
-  loaded();
+  void getSettings()
+    .then((settings) => {
+      if (settings.autoTranslate) {
+        return translateSongLyrics(settings.defaultTargetLanguage, settings.lyricsColor);
+      }
+      return undefined;
+    })
+    .catch((error) => console.error("Automatic lyric translation failed:", error));
   contentObserver.observe(div, { childList: true, subtree: true });
 }
+
+const contentObserver = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    void load(mutation.addedNodes).catch((error) =>
+      console.error("Lyrics mutation handling failed:", error)
+    );
+  });
+});
+
+const observer = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => observeContents(mutation.addedNodes, observer));
+});
+
+const targetDiv = document.querySelector(SongLyricsSelector);
+if (targetDiv) {
+  observeDivContent(targetDiv);
+} else {
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
+extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
+  const run = async () => {
+    switch (message?.type) {
+      case "lyrics:translate":
+        return translateSongLyrics(message.targetLanguage, message.lyricsColor);
+      case "lyrics:reset":
+        return resetSongLyrics();
+      case "lyrics:color":
+        return changeColor(message.lyricsColor);
+      default:
+        throw new Error("Unsupported extension action.");
+    }
+  };
+
+  run()
+    .then((summary) => sendResponse({ ok: true, summary }))
+    .catch((error) => sendResponse({ ok: false, error: error.message }));
+  return true;
+});
