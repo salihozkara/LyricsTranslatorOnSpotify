@@ -47,12 +47,12 @@ async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImp
     return "skipped";
   }
 
+  removeTranslationLines(lyrics);
   const lyricsText = lyrics.innerText;
   if (!lyricsText) {
     return "skipped";
   }
 
-  removeTranslationLines(lyrics);
   lyrics.setAttribute(LyricsLoaded, targetLanguage);
 
   try {
