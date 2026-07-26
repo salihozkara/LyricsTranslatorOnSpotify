@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
-const distDirectory = path.resolve(repositoryRoot, "dist");
+const defaultRepositoryRoot = fileURLToPath(new URL("..", import.meta.url));
+const buildScriptPath = fileURLToPath(import.meta.url);
 const targetNames = ["chrome", "firefox"];
 const requiredManifestKeys = ["manifest_version", "name", "version"];
 
@@ -48,7 +48,7 @@ function cloneJsonValue(value) {
   return value;
 }
 
-function mergeManifestObjects(base, overlay) {
+export function mergeManifestObjects(base, overlay) {
   if (!isPlainObject(base) || !isPlainObject(overlay)) {
     throw new TypeError("Manifest inputs must be plain objects.");
   }
@@ -86,7 +86,7 @@ function validateManifest(manifest, targetName) {
   }
 }
 
-async function validateSourceFiles() {
+async function validateSourceFiles(repositoryRoot) {
   await Promise.all(
     sourceFiles.map(async (fileName) => {
       const sourcePath = path.resolve(repositoryRoot, fileName);
@@ -98,52 +98,156 @@ async function validateSourceFiles() {
   );
 }
 
-function validatedTargetDirectory(targetName) {
-  const targetDirectory = path.resolve(distDirectory, targetName);
-  if (
-    path.dirname(targetDirectory) !== distDirectory ||
-    path.basename(targetDirectory) !== targetName ||
-    !targetNames.includes(targetName)
-  ) {
-    throw new Error(`Refusing unsafe build target: ${targetName}`);
+async function lstatIfPresent(filePath) {
+  try {
+    return await fs.lstat(filePath);
+  } catch (error) {
+    if (error?.code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
   }
-
-  return targetDirectory;
 }
 
-async function recreateTargetDirectory(targetName) {
-  const targetDirectory = validatedTargetDirectory(targetName);
+function comparablePath(filePath) {
+  const normalized = path.normalize(filePath);
+  return process.platform === "win32" ? normalized.toLowerCase() : normalized;
+}
+
+function pathsEqual(left, right) {
+  return comparablePath(left) === comparablePath(right);
+}
+
+function linkedDirectoryError(directoryPath) {
+  return new Error(`Refusing linked or non-local build directory: ${directoryPath}`);
+}
+
+async function validateDirectoryPath(directoryPath, expectedCanonicalPath) {
+  const stats = await lstatIfPresent(directoryPath);
+  if (!stats) {
+    return;
+  }
+
+  if (stats.isSymbolicLink() || !stats.isDirectory()) {
+    throw linkedDirectoryError(directoryPath);
+  }
+
+  const canonicalPath = await fs.realpath(directoryPath);
+  if (!pathsEqual(canonicalPath, expectedCanonicalPath)) {
+    throw linkedDirectoryError(directoryPath);
+  }
+}
+
+async function validateBuildPaths(repositoryRoot) {
+  const resolvedRepositoryRoot = path.resolve(repositoryRoot);
+  const repositoryStats = await fs.lstat(resolvedRepositoryRoot);
+  if (repositoryStats.isSymbolicLink() || !repositoryStats.isDirectory()) {
+    throw linkedDirectoryError(resolvedRepositoryRoot);
+  }
+
+  const canonicalRepositoryRoot = await fs.realpath(resolvedRepositoryRoot);
+  const distDirectory = path.resolve(resolvedRepositoryRoot, "dist");
+  const canonicalDistDirectory = path.resolve(canonicalRepositoryRoot, "dist");
+  if (
+    path.dirname(distDirectory) !== resolvedRepositoryRoot ||
+    path.basename(distDirectory) !== "dist"
+  ) {
+    throw linkedDirectoryError(distDirectory);
+  }
+  await validateDirectoryPath(distDirectory, canonicalDistDirectory);
+
+  const targetDirectories = {};
+  for (const targetName of targetNames) {
+    const targetDirectory = path.resolve(distDirectory, targetName);
+    const canonicalTargetDirectory = path.resolve(canonicalDistDirectory, targetName);
+    if (
+      path.dirname(targetDirectory) !== distDirectory ||
+      path.basename(targetDirectory) !== targetName ||
+      !targetNames.includes(targetName)
+    ) {
+      throw linkedDirectoryError(targetDirectory);
+    }
+    await validateDirectoryPath(targetDirectory, canonicalTargetDirectory);
+    targetDirectories[targetName] = targetDirectory;
+  }
+
+  return {
+    repositoryRoot: resolvedRepositoryRoot,
+    distDirectory,
+    targetDirectories,
+  };
+}
+
+async function preflightBuild(repositoryRoot) {
+  const resolvedRepositoryRoot = path.resolve(repositoryRoot);
+  const rootManifest = await readJsonObject(
+    path.resolve(resolvedRepositoryRoot, "manifest.json"),
+  );
+  const manifests = {};
+
+  await Promise.all(
+    targetNames.map(async (targetName) => {
+      const overlay = await readJsonObject(
+        path.resolve(resolvedRepositoryRoot, "manifests", `${targetName}.json`),
+      );
+      const manifest = mergeManifestObjects(rootManifest, overlay);
+      validateManifest(manifest, targetName);
+      manifests[targetName] = manifest;
+    }),
+  );
+  await validateSourceFiles(resolvedRepositoryRoot);
+  const paths = await validateBuildPaths(resolvedRepositoryRoot);
+
+  return { ...paths, manifests };
+}
+
+async function recreateTargetDirectory(buildPlan, targetName) {
+  const currentPaths = await validateBuildPaths(buildPlan.repositoryRoot);
+  const targetDirectory = currentPaths.targetDirectories[targetName];
+  if (!pathsEqual(targetDirectory, buildPlan.targetDirectories[targetName])) {
+    throw linkedDirectoryError(targetDirectory);
+  }
+
   await fs.rm(targetDirectory, { recursive: true, force: true });
   await fs.mkdir(targetDirectory, { recursive: true });
   return targetDirectory;
 }
 
-async function buildTarget(rootManifest, targetName) {
-  const overlayPath = path.resolve(repositoryRoot, "manifests", `${targetName}.json`);
-  const overlay = await readJsonObject(overlayPath);
-  const manifest = mergeManifestObjects(rootManifest, overlay);
-  validateManifest(manifest, targetName);
-
-  const targetDirectory = await recreateTargetDirectory(targetName);
+async function writeTarget(buildPlan, targetName, log) {
+  const targetDirectory = await recreateTargetDirectory(buildPlan, targetName);
   await Promise.all(
     sourceFiles.map((fileName) =>
       fs.copyFile(
-        path.resolve(repositoryRoot, fileName),
+        path.resolve(buildPlan.repositoryRoot, fileName),
         path.resolve(targetDirectory, fileName),
       ),
     ),
   );
   await fs.writeFile(
     path.resolve(targetDirectory, "manifest.json"),
-    `${JSON.stringify(manifest, null, 2)}\n`,
+    `${JSON.stringify(buildPlan.manifests[targetName], null, 2)}\n`,
     "utf8",
   );
 
-  console.log(`Built ${targetName}: ${path.relative(repositoryRoot, targetDirectory)}`);
+  log(
+    `Built ${targetName}: ${path.relative(buildPlan.repositoryRoot, targetDirectory)}`,
+  );
 }
 
-const rootManifest = await readJsonObject(path.resolve(repositoryRoot, "manifest.json"));
-await validateSourceFiles();
-for (const targetName of targetNames) {
-  await buildTarget(rootManifest, targetName);
+export async function buildRepository(
+  repositoryRoot = defaultRepositoryRoot,
+  { log = console.log } = {},
+) {
+  const buildPlan = await preflightBuild(repositoryRoot);
+  await fs.mkdir(buildPlan.distDirectory, { recursive: true });
+  await validateBuildPaths(buildPlan.repositoryRoot);
+
+  for (const targetName of targetNames) {
+    await writeTarget(buildPlan, targetName, log);
+  }
+}
+
+const invokedScriptPath = process.argv[1] ? path.resolve(process.argv[1]) : undefined;
+if (invokedScriptPath && pathsEqual(invokedScriptPath, buildScriptPath)) {
+  await buildRepository();
 }

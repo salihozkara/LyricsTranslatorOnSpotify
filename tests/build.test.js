@@ -1,18 +1,151 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { pathToFileURL } = require("node:url");
+
+const buildScriptPath = path.resolve("scripts/build.mjs");
+const buildModulePromise = import(pathToFileURL(buildScriptPath).href);
+const packagedFiles = [
+  "LICENSE",
+  "app-core.js",
+  "common.js",
+  "content.js",
+  "editLanguages.css",
+  "editLanguages.html",
+  "editLanguages.js",
+  "icon-128.png",
+  "icon-16.png",
+  "icon-48.png",
+  "locals.js",
+  "manifest.json",
+  "platform.js",
+  "popup.html",
+  "popup.js",
+  "styles.css",
+];
+
+function createRepositoryFixture(t) {
+  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "lyrics-build-test-"));
+  const repositoryRoot = path.join(temporaryRoot, "repository");
+  fs.mkdirSync(path.join(repositoryRoot, "manifests"), { recursive: true });
+
+  for (const fileName of packagedFiles.filter((fileName) => fileName !== "manifest.json")) {
+    fs.copyFileSync(fileName, path.join(repositoryRoot, fileName));
+  }
+  fs.copyFileSync("manifest.json", path.join(repositoryRoot, "manifest.json"));
+  fs.copyFileSync(
+    path.join("manifests", "chrome.json"),
+    path.join(repositoryRoot, "manifests", "chrome.json"),
+  );
+  fs.copyFileSync(
+    path.join("manifests", "firefox.json"),
+    path.join(repositoryRoot, "manifests", "firefox.json"),
+  );
+
+  t.after(() => {
+    const distPath = path.join(repositoryRoot, "dist");
+    if (fs.existsSync(distPath) && fs.lstatSync(distPath).isSymbolicLink()) {
+      fs.unlinkSync(distPath);
+    }
+    fs.rmSync(temporaryRoot, { recursive: true, force: true });
+  });
+
+  return { repositoryRoot, temporaryRoot };
+}
+
+function runBuild() {
+  execFileSync(process.execPath, ["scripts/build.mjs"], { stdio: "pipe" });
+}
 
 test("builds loadable Chrome and Firefox manifests from one source", () => {
-  execFileSync(process.execPath, ["scripts/build.mjs"], { stdio: "pipe" });
+  runBuild();
   const chrome = JSON.parse(fs.readFileSync("dist/chrome/manifest.json", "utf8"));
   const firefox = JSON.parse(fs.readFileSync("dist/firefox/manifest.json", "utf8"));
 
   assert.equal(chrome.manifest_version, 3);
   assert.equal(chrome.browser_specific_settings, undefined);
   assert.equal(firefox.browser_specific_settings.gecko.id, "lyrics_translator@firefox");
+  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "109.0");
   assert.deepEqual(chrome.content_scripts[0].js, ["app-core.js", "common.js", "content.js"]);
   assert.equal(fs.existsSync(path.join("dist/chrome", "popup.html")), true);
   assert.equal(fs.existsSync(path.join("dist/firefox", "editLanguages.html")), true);
+});
+
+test("packages only the exact runtime file allowlist", () => {
+  runBuild();
+
+  for (const targetName of ["chrome", "firefox"]) {
+    const entries = fs.readdirSync(path.join("dist", targetName), { withFileTypes: true });
+    assert.equal(entries.every((entry) => entry.isFile()), true);
+    assert.deepEqual(
+      entries.map((entry) => entry.name).sort(),
+      packagedFiles,
+    );
+  }
+});
+
+test("writes generated manifests with a trailing newline", () => {
+  runBuild();
+
+  assert.equal(fs.readFileSync("dist/chrome/manifest.json", "utf8").endsWith("\n"), true);
+  assert.equal(fs.readFileSync("dist/firefox/manifest.json", "utf8").endsWith("\n"), true);
+});
+
+test("replaces manifest arrays while recursively merging objects", async () => {
+  const { mergeManifestObjects } = await buildModulePromise;
+  const base = {
+    permissions: ["activeTab", "storage"],
+    action: { default_popup: "popup.html", default_title: "Translate" },
+  };
+  const overlay = {
+    permissions: ["storage"],
+    action: { default_title: "Lyrics Translator" },
+  };
+
+  assert.deepEqual(mergeManifestObjects(base, overlay), {
+    permissions: ["storage"],
+    action: { default_popup: "popup.html", default_title: "Lyrics Translator" },
+  });
+});
+
+test("invalid Firefox input leaves both existing target outputs unchanged", async (t) => {
+  const { buildRepository } = await buildModulePromise;
+  const { repositoryRoot } = createRepositoryFixture(t);
+  const chromeMarker = path.join(repositoryRoot, "dist", "chrome", "marker.txt");
+  const firefoxMarker = path.join(repositoryRoot, "dist", "firefox", "marker.txt");
+  fs.mkdirSync(path.dirname(chromeMarker), { recursive: true });
+  fs.mkdirSync(path.dirname(firefoxMarker), { recursive: true });
+  fs.writeFileSync(chromeMarker, "keep chrome", "utf8");
+  fs.writeFileSync(firefoxMarker, "keep firefox", "utf8");
+  fs.writeFileSync(path.join(repositoryRoot, "manifests", "firefox.json"), "[]\n", "utf8");
+
+  await assert.rejects(
+    buildRepository(repositoryRoot, { log() {} }),
+    /Expected a JSON object/,
+  );
+  assert.equal(fs.readFileSync(chromeMarker, "utf8"), "keep chrome");
+  assert.equal(fs.readFileSync(firefoxMarker, "utf8"), "keep firefox");
+});
+
+test("rejects a linked dist parent without deleting external output", async (t) => {
+  const { buildRepository } = await buildModulePromise;
+  const { repositoryRoot, temporaryRoot } = createRepositoryFixture(t);
+  const externalDist = path.join(temporaryRoot, "external-dist");
+  const externalMarker = path.join(externalDist, "chrome", "marker.txt");
+  fs.mkdirSync(path.dirname(externalMarker), { recursive: true });
+  fs.writeFileSync(externalMarker, "do not delete", "utf8");
+
+  const distPath = path.join(repositoryRoot, "dist");
+  fs.symlinkSync(externalDist, distPath, process.platform === "win32" ? "junction" : "dir");
+  assert.equal(fs.lstatSync(distPath).isSymbolicLink(), true);
+  assert.equal(fs.realpathSync(distPath), fs.realpathSync(externalDist));
+
+  await assert.rejects(
+    buildRepository(repositoryRoot, { log() {} }),
+    /linked or non-local build directory/,
+  );
+  assert.equal(fs.readFileSync(externalMarker, "utf8"), "do not delete");
 });
