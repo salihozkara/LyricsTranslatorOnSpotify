@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "Tradutor de letras para Spotify"
+  },
+  "extensionDescription": {
+    "message": "Leia a letra e a tradução juntas no player web do Spotify. Escolha entre 80 idiomas e personalize a cor da tradução."
+  },
+  "brand": {
+    "message": "Tradutor de letras"
+  },
+  "target": {
+    "message": "Traduzir a letra para"
+  },
+  "auto": {
+    "message": "Tradução automática"
+  },
+  "autoHint": {
+    "message": "Traduza novos versos assim que aparecerem."
+  },
+  "translate": {
+    "message": "Traduzir letra"
+  },
+  "reset": {
+    "message": "Remover tradução"
+  },
+  "manage": {
+    "message": "Editar idiomas"
+  },
+  "color": {
+    "message": "Cor da tradução"
+  },
+  "customColor": {
+    "message": "Cor personalizada"
+  },
+  "preview": {
+    "message": "Prévia"
+  },
+  "previewLine": {
+    "message": "A letra traduzida aparece assim"
+  },
+  "violet": {
+    "message": "Usar violeta"
+  },
+  "green": {
+    "message": "Usar verde"
+  },
+  "blue": {
+    "message": "Usar azul"
+  },
+  "amber": {
+    "message": "Usar âmbar"
+  },
+  "resetColor": {
+    "message": "Restaurar cor"
+  },
+  "checking": {
+    "message": "Verificando o Spotify"
+  },
+  "connected": {
+    "message": "Spotify conectado"
+  },
+  "unavailable": {
+    "message": "Spotify indisponível"
+  },
+  "open": {
+    "message": "Abrir Spotify"
+  },
+  "unsupportedHint": {
+    "message": "Abra a letra no Spotify e volte aqui."
+  },
+  "working": {
+    "message": "Traduzindo a letra…"
+  },
+  "restoring": {
+    "message": "Removendo a tradução…"
+  },
+  "updating": {
+    "message": "Atualizando a cor…"
+  },
+  "translated": {
+    "message": "Letra traduzida"
+  },
+  "partial": {
+    "message": "Tradução parcial"
+  },
+  "failed": {
+    "message": "Falha na tradução"
+  },
+  "counts": {
+    "message": "Traduzidas $a$ · Ignoradas $b$ · Com erro $c$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      },
+      "c": {
+        "content": "$3"
+      }
+    }
+  },
+  "retry": {
+    "message": "Tente traduzir novamente."
+  },
+  "empty": {
+    "message": "Letra não encontrada"
+  },
+  "emptyHint": {
+    "message": "Abra a letra no Spotify e tente novamente."
+  },
+  "unchanged": {
+    "message": "Tudo atualizado"
+  },
+  "unchangedHint": {
+    "message": "Nenhum verso novo para traduzir."
+  },
+  "restored": {
+    "message": "Letra original restaurada"
+  },
+  "nothing": {
+    "message": "Nenhuma tradução para remover"
+  },
+  "colorUpdated": {
+    "message": "Cor atualizada"
+  },
+  "colorSaved": {
+    "message": "Cor salva"
+  },
+  "nextColor": {
+    "message": "Será usada na próxima tradução."
+  },
+  "changedLines": {
+    "message": "Versos atualizados: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableHint": {
+    "message": "Ative ou adicione um idioma antes de traduzir."
+  },
+  "notReady": {
+    "message": "O Spotify ainda não está pronto"
+  },
+  "refresh": {
+    "message": "Recarregue a aba do Spotify e tente novamente."
+  },
+  "saveError": {
+    "message": "Não foi possível salvar as alterações. Tente novamente."
+  },
+  "ready": {
+    "message": "Tudo pronto para traduzir"
+  },
+  "readyHint": {
+    "message": "Abra a letra e escolha Traduzir letra."
+  },
+  "manageTitle": {
+    "message": "Gerenciar idiomas"
+  },
+  "saveHint": {
+    "message": "As alterações são salvas automaticamente. Feche esta aba para voltar ao Spotify."
+  },
+  "enabled": {
+    "message": "Ativo"
+  },
+  "disabled": {
+    "message": "Desativado"
+  },
+  "custom": {
+    "message": "Personalizados"
+  },
+  "search": {
+    "message": "Buscar"
+  },
+  "searchBy": {
+    "message": "Nome ou código do idioma"
+  },
+  "searchHint": {
+    "message": "Português, pt…"
+  },
+  "addCustom": {
+    "message": "Adicionar idioma personalizado"
+  },
+  "supportedCodes": {
+    "message": "Códigos de idioma compatíveis"
+  },
+  "languageName": {
+    "message": "Nome do idioma"
+  },
+  "languageCode": {
+    "message": "Código do idioma"
+  },
+  "add": {
+    "message": "Adicionar idioma"
+  },
+  "noMatches": {
+    "message": "Nenhum idioma corresponde à busca."
+  },
+  "customLanguages": {
+    "message": "Idiomas personalizados"
+  },
+  "noCustom": {
+    "message": "Nenhum idioma personalizado. Use o formulário para adicionar um."
+  },
+  "builtIn": {
+    "message": "Idiomas incluídos"
+  },
+  "enable": {
+    "message": "Ativar"
+  },
+  "disable": {
+    "message": "Desativar"
+  },
+  "keepOne": {
+    "message": "Mantenha pelo menos um idioma ativo."
+  },
+  "needName": {
+    "message": "Digite um nome de idioma."
+  },
+  "needCode": {
+    "message": "Digite um código de idioma."
+  },
+  "badCode": {
+    "message": "Use um código válido, como en ou pt-BR."
+  },
+  "duplicate": {
+    "message": "Esse código de idioma já existe."
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "confirm": {
+    "message": "Confirmar exclusão"
+  },
+  "edit": {
+    "message": "Editar"
+  },
+  "delete": {
+    "message": "Excluir"
+  },
+  "saveNamed": {
+    "message": "Salvar alterações em $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelEdit": {
+    "message": "Cancelar edição de $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelDelete": {
+    "message": "Cancelar exclusão de $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmNamed": {
+    "message": "Confirmar exclusão de $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "editNamed": {
+    "message": "Editar $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteNamed": {
+    "message": "Excluir $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableNamed": {
+    "message": "Ativar $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "disableNamed": {
+    "message": "Desativar $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedLanguage": {
+    "message": "Alterações salvas para $a$.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "removedLanguage": {
+    "message": "$a$ removido.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingPrefs": {
+    "message": "Carregando preferências de idioma."
+  },
+  "prefsReady": {
+    "message": "As preferências de idioma estão prontas."
+  },
+  "loadError": {
+    "message": "Não foi possível carregar as preferências. Abra a página novamente."
+  },
+  "providerHint": {
+    "message": "Os versos que você traduz são enviados ao Google Tradutor."
+  }
+}

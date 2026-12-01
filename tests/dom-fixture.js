@@ -215,18 +215,8 @@ class TestElement extends TestNode {
     if (selector === ".lyrics-translator-line") {
       return this.classList.contains("lyrics-translator-line");
     }
-    if (selector === '[data-testid="lyrics-line"] div') {
-      if (this.tagName !== "DIV") {
-        return false;
-      }
-      let ancestor = this.parentElement;
-      while (ancestor) {
-        if (ancestor.getAttribute("data-testid") === "lyrics-line") {
-          return true;
-        }
-        ancestor = ancestor.parentElement;
-      }
-      return false;
+    if (selector === '[data-testid="lyrics-line"]') {
+      return this.getAttribute("data-testid") === "lyrics-line";
     }
     throw new Error(`Unsupported test selector: ${selector}`);
   }
@@ -376,10 +366,9 @@ class TestMutationObserver {
 function createLyricsLine(document, text) {
   const row = document.createElement("div");
   row.setAttribute("data-testid", "lyrics-line");
-  const lyrics = document.createElement("div");
+  const lyrics = row;
   const textNode = document.createTextNode(text);
   lyrics.append(textNode);
-  row.append(lyrics);
   return { row, lyrics, textNode };
 }
 

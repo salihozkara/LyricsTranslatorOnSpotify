@@ -1,0 +1,9 @@
+[data-testid="lyrics-line"] .lyrics-translator-line {
+  display: block;
+  margin: 0.18em 0 0.45em;
+  font-size: 0.72em;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

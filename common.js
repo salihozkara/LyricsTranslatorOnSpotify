@@ -1,7 +1,7 @@
 const LyricsLoaded = "data-lyrics-translator-language";
 const LyricsSourceFingerprint = "data-lyrics-translator-source";
 const TranslationLineClass = "lyrics-translator-line";
-const SongLyricsSelector = '[data-testid="lyrics-line"] div';
+const SongLyricsSelector = '[data-testid="lyrics-line"]';
 const TranslationRequestTimeoutMs = 15000;
 const translationGenerations = new WeakMap();
 const activeTranslationRequests = new WeakMap();
@@ -12,7 +12,7 @@ async function translateText(
   fetchImpl = globalThis.fetch,
   timeoutMs = TranslationRequestTimeoutMs
 ) {
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLanguage}&dt=t&q=${encodeURIComponent(
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLanguage)}&dt=t&q=${encodeURIComponent(
     text
   )}`;
   const controller = new AbortController();
@@ -30,7 +30,7 @@ async function translateText(
     }, boundedTimeout);
   });
   const request = Promise.resolve().then(async () => {
-    const response = await fetchImpl(url, { signal: controller.signal });
+    const response = await fetchImpl(url, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
 
     if (!response.ok) {
       throw new Error(`Translation service returned ${response.status}`);
@@ -65,17 +65,7 @@ async function translateText(
 }
 
 function getSongLyrics(root = document) {
-  const lyrics = new Set();
-  for (const candidate of root.querySelectorAll(SongLyricsSelector)) {
-    let canonical = candidate;
-    let ancestor = canonical.parentElement?.closest?.(SongLyricsSelector);
-    while (ancestor) {
-      canonical = ancestor;
-      ancestor = canonical.parentElement?.closest?.(SongLyricsSelector);
-    }
-    lyrics.add(canonical);
-  }
-  return Array.from(lyrics);
+  return Array.from(root.querySelectorAll(SongLyricsSelector));
 }
 
 function getTranslationLines(lyrics) {
@@ -108,7 +98,10 @@ function getLyricsSourceText(lyrics) {
   }
 
   if (lyrics?.childNodes) {
-    return readNode(lyrics);
+    // Spotify can put its own translation in a second div alongside the source.
+    const first = Array.from(lyrics.childNodes).find((node) =>
+      node.nodeType === 1 || (node.nodeType === 3 && node.textContent.trim()));
+    return readNode(first?.tagName === "DIV" ? first : lyrics);
   }
   return lyrics?.innerText || "";
 }
@@ -173,13 +166,31 @@ function releaseOwnedRequest(lyrics, request) {
   return sourceMatches;
 }
 
-async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImpl = translateText) {
+// Keep repeated choruses in this tab only. Failed requests can be retried.
+const recentTranslations = new Map();
+function translateCached(text, language) {
+  const key = JSON.stringify([language, text]);
+  if (recentTranslations.has(key)) {
+    return recentTranslations.get(key);
+  }
+  const pending = translateText(text, language).catch((error) => {
+    if (recentTranslations.get(key) === pending) recentTranslations.delete(key);
+    throw error;
+  });
+  if (recentTranslations.size >= 256) {
+    recentTranslations.delete(recentTranslations.keys().next().value);
+  }
+  recentTranslations.set(key, pending);
+  return pending;
+}
+
+async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImpl = translateCached) {
   if (!lyrics || !targetLanguage || !isConnected(lyrics)) {
     return "skipped";
   }
 
   const lyricsText = getLyricsSourceText(lyrics);
-  if (!lyricsText) {
+  if (!lyricsText.trim()) {
     return "skipped";
   }
   const sourceFingerprint = getSourceFingerprint(lyricsText);
@@ -229,6 +240,8 @@ async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImp
 
     const translatedLine = document.createElement("p");
     translatedLine.className = TranslationLineClass;
+    translatedLine.setAttribute("lang", targetLanguage);
+    translatedLine.setAttribute("dir", "auto");
     translatedLine.textContent = translatedLyrics;
     translatedLine.style.color = lyricsColor;
     if (!ownsTranslationRequest(lyrics, request)) {
@@ -246,15 +259,32 @@ async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImp
   }
 }
 
-async function translateSongLyrics(targetLanguage, lyricsColor, root = document) {
-  const results = [];
-  for (const lyrics of getSongLyrics(root)) {
-    results.push(await translateLyrics(lyrics, targetLanguage, lyricsColor));
+let translationRun = 0;
+
+async function translateRows(rows, targetLanguage, color, run) {
+  const remaining = Array.from(rows);
+  const results = Array(remaining.length).fill("skipped");
+  let next = 0;
+  async function worker() {
+    while (run === translationRun && next < remaining.length) {
+      const index = next++;
+      results[index] = await translateLyrics(remaining[index], targetLanguage, color);
+    }
   }
+  await Promise.all(Array.from({ length: Math.min(3, remaining.length) }, worker));
   return globalThis.AppCore.summarizeTranslationResults(results);
 }
 
+function currentTranslationRun() {
+  return translationRun;
+}
+
+async function translateSongLyrics(targetLanguage, lyricsColor, root = document) {
+  return translateRows(getSongLyrics(root), targetLanguage, lyricsColor, ++translationRun);
+}
+
 async function resetSongLyrics(root = document) {
+  translationRun++;
   const results = getSongLyrics(root).map((lyrics) => {
     const hadTranslation =
       lyrics.hasAttribute(LyricsLoaded) ||
@@ -284,6 +314,8 @@ const translationApi = {
   translateText,
   translateLyrics,
   translateSongLyrics,
+  translateRows,
+  currentTranslationRun,
   resetSongLyrics,
   changeColor,
 };

@@ -1,3 +1,4 @@
+require("./i18n-fixture.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 global.AppCore = require("../app-core.js");

@@ -1,0 +1,9 @@
+Read a song in two languages while you listen. Lyrics Translator puts each translation directly underneath its original line in the Spotify web player.
+
+Open a song at open.spotify.com and switch to Lyrics. Open the extension, choose one of 80 target languages, then select Translate lyrics. Turn on Auto-translate to pick up new lines as Spotify displays them.
+
+Choose a translation color, remove translated lines with Reset lyrics, or manage your language list. The interface is available in English, Turkish, Spanish, German, French and Brazilian Portuguese.
+
+Works on songs for which Spotify shows lyrics in the web player. Translations are provided by Google Translate and require an internet connection. The extension sends lyric lines for translation and saves your preferences in browser sync storage.
+
+An independent extension by Salih Özkara. Spotify is a trademark of its respective owner.

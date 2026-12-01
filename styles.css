@@ -6,8 +6,8 @@
   --border: rgba(255, 255, 255, 0.1);
   --text: #f7f7f5;
   --muted: #a1a1aa;
-  --accent: #1ed760;
-  --accent-strong: #16b84e;
+  --accent: #daed78;
+  --accent-strong: #e8fa94;
   --translation: #a78bfa;
   --danger: #fb7185;
   --warning: #fbbf24;
@@ -27,7 +27,8 @@ body {
 }
 
 body {
-  min-width: 320px;
+  width: 368px;
+  max-width: 100vw;
   background:
     radial-gradient(circle at 90% -10%, rgba(30, 215, 96, 0.12), transparent 34%),
     var(--bg);
@@ -61,7 +62,7 @@ input[type="color"]:focus-visible {
 
 .popup-shell {
   display: grid;
-  width: min(368px, 100vw);
+  width: 100%;
   min-width: 0;
   padding: 20px;
   gap: 16px;
@@ -622,3 +623,10 @@ input:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+[hidden] { display: none !important; }
+summary { cursor: pointer; color: var(--text); font-weight: 650; }
+details[open] .color-panel { margin-top: 14px; }
+.color-picker-label { display: flex; justify-content: space-between; align-items: center; }
+#openSpotify { text-decoration: none; }
+.provider-note { margin: -4px 0 0; color: var(--muted); font-size: 11px; }

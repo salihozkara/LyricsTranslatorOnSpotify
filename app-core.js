@@ -9,12 +9,20 @@
     customLanguages: [],
   });
 
+  function message(key, ...values) {
+    const i18n = (global.browser || global.chrome).i18n;
+    return i18n.getMessage(key, values.map(String));
+  }
+
   function normalizeLanguageCode(value) {
     return String(value ?? "").trim().toLowerCase();
   }
 
   function normalizeSettings(raw = {}, browserLanguage = "en") {
-    const browserCode = normalizeLanguageCode(browserLanguage).split("-")[0] || "en";
+    const locale = normalizeLanguageCode(browserLanguage);
+    const browserCode = /^zh-(?:tw|hk|mo|hant)(?:-|$)/.test(locale)
+      ? "zh-tw"
+      : locale.split("-")[0] || "en";
     return {
       defaultTargetLanguage:
         normalizeLanguageCode(raw.defaultTargetLanguage) || browserCode,
@@ -37,17 +45,17 @@
     const code = normalizeLanguageCode(draft.code);
 
     if (!name) {
-      return { valid: false, error: "Enter a language name." };
+      return { valid: false, error: message("needName") };
     }
 
     if (!code) {
-      return { valid: false, error: "Enter a language code." };
+      return { valid: false, error: message("needCode") };
     }
 
     if (!/^[a-z][a-z0-9-]{0,14}$/i.test(code)) {
       return {
         valid: false,
-        error: "Use a valid language code, such as en, pt-BR, or tlh.",
+        error: message("badCode"),
       };
     }
 
@@ -56,7 +64,7 @@
       normalizeLanguageCode(language && language.code) === code
     );
     if (duplicate && code !== normalizedOriginalCode) {
-      return { valid: false, error: "That language code already exists." };
+      return { valid: false, error: message("duplicate") };
     }
 
     return { valid: true, value: { name, code } };
@@ -128,6 +136,7 @@
 
   const api = {
     DEFAULT_SETTINGS,
+    message,
     normalizeLanguageCode,
     normalizeSettings,
     validateCustomLanguage,

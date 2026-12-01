@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manage languages · Lyrics Translator</title>
+  <title data-i18n="manageTitle">Manage languages</title>
   <link href="./editLanguages.css" rel="stylesheet">
 </head>
 <body>
@@ -12,67 +12,61 @@
       <div class="page-title">
         <img src="./icon-48.png" alt="" width="48" height="48">
         <div>
-          <p class="eyebrow">Lyrics Translator</p>
-          <h1>Manage languages</h1>
+          <h1 id="pageTitle" data-i18n="manageTitle">Manage languages</h1>
         </div>
       </div>
-      <p class="page-hint">Changes save automatically. Close this tab to return to Spotify.</p>
+      <p class="page-hint" data-i18n="saveHint">Changes save automatically. Close this tab to return to Spotify.</p>
     </header>
 
-    <section class="summary-grid" aria-label="Language summary">
+    <section class="summary-grid" aria-labelledby="pageTitle">
       <article class="summary-card summary-enabled">
-        <span>Enabled</span>
+        <span data-i18n="enabled">Enabled</span>
         <strong id="enabledCount">0</strong>
       </article>
       <article class="summary-card summary-disabled">
-        <span>Disabled</span>
+        <span data-i18n="disabled">Disabled</span>
         <strong id="disabledCount">0</strong>
       </article>
       <article class="summary-card summary-custom">
-        <span>Custom</span>
+        <span data-i18n="custom">Custom</span>
         <strong id="customCount">0</strong>
       </article>
     </section>
 
     <div class="settings-layout">
-      <aside class="language-tools" aria-label="Language tools">
+      <aside class="language-tools" aria-labelledby="searchHeading">
         <section class="panel search-panel" aria-labelledby="searchHeading">
           <div class="section-heading">
-            <p class="eyebrow">Find a language</p>
-            <h2 id="searchHeading">Search</h2>
+            <h2 id="searchHeading" data-i18n="search">Search</h2>
           </div>
-          <label class="field-label" for="languageSearch">Name or language code</label>
+          <label class="field-label" for="languageSearch" data-i18n="searchBy">Name or language code</label>
           <input
             id="languageSearch"
             class="text-input search-input"
             type="search"
-            placeholder="Try Türkçe or tr"
+            placeholder="Türkçe, tr…" data-i18n-placeholder="searchHint"
             autocomplete="off"
             aria-controls="custom-languages-list default-languages-list">
         </section>
 
         <section class="panel add-panel" aria-labelledby="addHeading">
           <div class="section-heading">
-            <p class="eyebrow">Expand the list</p>
-            <h2 id="addHeading">Add custom language</h2>
+            <h2 id="addHeading" data-i18n="addCustom">Add custom language</h2>
           </div>
-          <p class="section-detail">
-            Use a code supported by
-            <a href="https://cloud.google.com/translate/docs/languages" rel="noopener" target="_blank">Google Translate</a>.
-          </p>
+          <a href="https://cloud.google.com/translate/docs/languages" rel="noopener" target="_blank" data-i18n="supportedCodes">Supported language codes</a>
           <form id="customLanguageForm" class="custom-language-form" novalidate>
             <label class="field">
-              <span class="field-label">Language name</span>
+              <span class="field-label" data-i18n="languageName">Language name</span>
               <input
                 id="customLanguageName"
                 class="text-input"
                 type="text"
                 autocomplete="off"
-                placeholder="Klingon"
+                placeholder="Aymara"
                 aria-describedby="customLanguageError">
             </label>
             <label class="field">
-              <span class="field-label">Language code</span>
+              <span class="field-label" data-i18n="languageCode">Language code</span>
               <input
                 id="customLanguageCode"
                 class="text-input"
@@ -80,10 +74,10 @@
                 autocomplete="off"
                 autocapitalize="none"
                 spellcheck="false"
-                placeholder="tlh"
+                placeholder="ay"
                 aria-describedby="customLanguageError">
             </label>
-            <button id="customLanguageSubmit" class="button button-primary" type="submit">
+            <button id="customLanguageSubmit" class="button button-primary" type="submit" data-i18n="add">
               Add language
             </button>
             <p id="customLanguageError" class="field-error" role="alert"></p>
@@ -92,19 +86,17 @@
       </aside>
 
       <div class="language-content">
-        <p id="searchEmptyState" class="empty-state search-empty" hidden>
+        <p id="searchEmptyState" class="empty-state search-empty" hidden data-i18n="noMatches">
           No languages match this search.
         </p>
 
         <section class="panel language-section" aria-labelledby="customHeading">
           <div class="section-heading section-heading-row">
             <div>
-              <p class="eyebrow">Your additions</p>
-              <h2 id="customHeading">Custom languages</h2>
+              <h2 id="customHeading" data-i18n="customLanguages">Custom languages</h2>
             </div>
-            <span class="section-note">Editable</span>
           </div>
-          <p id="customEmptyState" class="empty-state" hidden>
+          <p id="customEmptyState" class="empty-state" hidden data-i18n="noCustom">
             No custom languages yet. Add one using the form.
           </p>
           <ul id="custom-languages-list" class="languages-list"></ul>
@@ -113,10 +105,8 @@
         <section class="panel language-section" aria-labelledby="builtInHeading">
           <div class="section-heading section-heading-row">
             <div>
-              <p class="eyebrow">Included</p>
-              <h2 id="builtInHeading">Built-in languages</h2>
+              <h2 id="builtInHeading" data-i18n="builtIn">Built-in languages</h2>
             </div>
-            <span class="section-note">Enable or disable</span>
           </div>
           <ul id="default-languages-list" class="languages-list"></ul>
         </section>
@@ -128,6 +118,7 @@
 
   <script src="locals.js"></script>
   <script src="app-core.js"></script>
+  <script src="localize.js"></script>
   <script src="platform.js"></script>
   <script src="editLanguages.js"></script>
 </body>

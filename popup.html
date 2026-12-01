@@ -1,178 +1,72 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="author" content="Salih Özkara" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lyrics Translator on Spotify</title>
-    <link href="./styles.css" rel="stylesheet" />
-  </head>
-  <body>
-    <main class="popup-shell">
-      <header class="brand-header">
-        <img class="brand-icon" src="icon-48.png" alt="" width="48" height="48" />
-        <div class="brand-copy">
-          <h1>Lyrics Translator</h1>
-          <p id="connectionStatus" class="connection-status" data-connected="false">
-            Checking Spotify
-          </p>
-        </div>
-      </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="extensionName">Lyrics Translator on Spotify</title>
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <main class="popup-shell">
+    <header class="brand-header">
+      <img class="brand-icon" src="icon-48.png" alt="" width="44" height="44">
+      <div class="brand-copy">
+        <h1 data-i18n="brand">Lyrics Translator</h1>
+        <p id="connectionStatus" class="connection-status" data-i18n="checking"></p>
+      </div>
+    </header>
 
-      <section class="panel settings-panel" aria-labelledby="translationSettingsHeading">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Translation</p>
-            <h2 id="translationSettingsHeading">Choose your language</h2>
-          </div>
-        </div>
+    <section class="panel settings-panel" aria-labelledby="targetLabel">
+      <label id="targetLabel" class="field-label" for="languageSelect" data-i18n="target"></label>
+      <div class="select-wrap">
+        <select id="languageSelect" disabled></select>
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+      </div>
+      <button id="translateButton" class="button button-primary" type="button" aria-describedby="actionStatus" data-i18n="translate" disabled></button>
+      <p class="provider-note" data-i18n="providerHint"></p>
+      <label class="switch-row" for="autoTranslateCheckbox">
+        <span class="switch-copy">
+          <span class="switch-title" data-i18n="auto"></span>
+          <span class="switch-detail" data-i18n="autoHint"></span>
+        </span>
+        <input id="autoTranslateCheckbox" class="switch-input" type="checkbox" role="switch" disabled>
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+      </label>
+    </section>
 
-        <label class="field-label" for="languageSelect">Translate lyrics to</label>
-        <div class="select-wrap">
-          <select id="languageSelect" disabled>
-            <option>Loading languages…</option>
-          </select>
-          <svg aria-hidden="true" viewBox="0 0 20 20">
-            <path d="m6 8 4 4 4-4" />
-          </svg>
-        </div>
+    <section id="actionStatus" class="action-status" role="status" aria-live="polite" aria-atomic="true">
+      <div class="status-copy"><strong id="statusLabel" data-i18n="checking"></strong><span id="statusDetail"></span></div>
+    </section>
+    <a id="openSpotify" class="button button-secondary" href="https://open.spotify.com/" target="_blank" rel="noopener" data-i18n="open" hidden></a>
 
-        <label class="switch-row" for="autoTranslateCheckbox">
-          <span class="switch-copy">
-            <span class="switch-title">Auto-translate</span>
-            <span class="switch-detail">Translate when Spotify loads new lyrics.</span>
-          </span>
-          <input
-            id="autoTranslateCheckbox"
-            class="switch-input"
-            type="checkbox"
-            role="switch"
-            disabled
-          />
-          <span class="switch-track" aria-hidden="true">
-            <span class="switch-thumb"></span>
-          </span>
+    <details class="panel">
+      <summary data-i18n="color"></summary>
+      <div class="color-panel">
+        <label class="color-picker-label" for="lyricsColor">
+          <span data-i18n="customColor"></span><input id="lyricsColor" type="color" value="#a78bfa" disabled>
         </label>
-      </section>
-
-      <section class="panel color-panel" aria-labelledby="colorHeading">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Appearance</p>
-            <h2 id="colorHeading">Translation color</h2>
-          </div>
-          <label class="color-picker-label" for="lyricsColor">
-            <span>Custom color</span>
-            <input
-              id="lyricsColor"
-              type="color"
-              value="#a78bfa"
-              aria-label="Choose a custom translation color"
-              disabled
-            />
-          </label>
+        <div class="lyric-preview">
+          <span class="preview-caption" data-i18n="preview"></span>
+          <span id="colorPreview" data-i18n="previewLine"></span>
         </div>
-
-        <div class="lyric-preview" aria-label="Translation color preview">
-          <span class="preview-caption">Preview</span>
-          <span id="colorPreview">Translated lyrics appear like this</span>
+        <div class="color-actions">
+          <button class="color-swatch" type="button" data-color="#a78bfa" data-i18n-label="violet" disabled></button>
+          <button class="color-swatch" type="button" data-color="#1ed760" data-i18n-label="green" disabled></button>
+          <button class="color-swatch" type="button" data-color="#60a5fa" data-i18n-label="blue" disabled></button>
+          <button class="color-swatch" type="button" data-color="#f59e0b" data-i18n-label="amber" disabled></button>
+          <button id="resetColorButton" class="text-button" type="button" data-i18n="resetColor" disabled></button>
         </div>
-
-        <div class="color-actions" aria-label="Translation color presets">
-          <button
-            class="color-swatch"
-            type="button"
-            data-color="#a78bfa"
-            aria-label="Use violet"
-            aria-pressed="true"
-            disabled
-          ></button>
-          <button
-            class="color-swatch"
-            type="button"
-            data-color="#1ed760"
-            aria-label="Use Spotify green"
-            aria-pressed="false"
-            disabled
-          ></button>
-          <button
-            class="color-swatch"
-            type="button"
-            data-color="#60a5fa"
-            aria-label="Use blue"
-            aria-pressed="false"
-            disabled
-          ></button>
-          <button
-            class="color-swatch"
-            type="button"
-            data-color="#f59e0b"
-            aria-label="Use amber"
-            aria-pressed="false"
-            disabled
-          ></button>
-          <button id="resetColorButton" class="text-button" type="button" disabled>
-            Reset color
-          </button>
-        </div>
-      </section>
-
-      <section
-        id="actionStatus"
-        class="action-status"
-        data-tone="loading"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        aria-busy="true"
-      >
-        <span class="status-mark" aria-hidden="true">
-          <svg viewBox="0 0 20 20">
-            <path d="M10 3a7 7 0 1 0 7 7" />
-          </svg>
-        </span>
-        <span class="status-copy">
-          <strong id="statusLabel">Checking Spotify</strong>
-          <span id="statusDetail">Finding your active tab.</span>
-        </span>
-      </section>
-
-      <section class="popup-actions" aria-label="Lyrics actions">
-        <button
-          id="translateButton"
-          class="button button-primary"
-          type="button"
-          aria-describedby="actionStatus"
-          disabled
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="m12 3 1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2L12 3Z" />
-            <path d="m18.5 13 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
-          </svg>
-          Translate lyrics
-        </button>
-        <div class="secondary-actions">
-          <button id="resetButton" class="button button-secondary" type="button" disabled>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M4 7v5h5" />
-              <path d="M5.6 16a8 8 0 1 0 .2-8.2L4 12" />
-            </svg>
-            Reset lyrics
-          </button>
-          <button id="editLanguages" class="button button-quiet" type="button">
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M4 7h10M4 12h7M4 17h10" />
-              <path d="m17 14 3 3-3 3M20 17h-6" />
-            </svg>
-            Edit languages
-          </button>
-        </div>
-      </section>
-    </main>
-
-    <script src="locals.js"></script>
-    <script src="app-core.js"></script>
-    <script src="platform.js"></script>
-    <script src="popup.js"></script>
-  </body>
+      </div>
+    </details>
+    <div class="secondary-actions">
+      <button id="resetButton" class="button button-secondary" data-i18n="reset" disabled></button>
+      <button id="editLanguages" class="button button-quiet" data-i18n="manage"></button>
+    </div>
+  </main>
+  <script src="locals.js"></script>
+  <script src="app-core.js"></script>
+  <script src="localize.js"></script>
+  <script src="platform.js"></script>
+  <script src="popup.js"></script>
+</body>
 </html>

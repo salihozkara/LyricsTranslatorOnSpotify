@@ -1,3 +1,4 @@
+require("./i18n-fixture.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 global.AppCore = require("../app-core.js");
@@ -20,9 +21,9 @@ test("describes partial translation without claiming full success", () => {
   const result = getStatusPresentation("partial", { translated: 4, failed: 1 });
   assert.equal(result.tone, "warning");
   assert.equal(result.label, "Partly translated");
-  assert.match(result.detail, /4 lines translated/);
-  assert.match(result.detail, /1 failed/);
-  assert.match(result.detail, /refresh Spotify and try/i);
+  assert.match(result.detail, /Translated 4/);
+  assert.match(result.detail, /Failed 1/);
+  assert.match(result.detail, /try translating again/i);
 });
 
 test("disables translation outside Spotify and preserves configured values", () => {
@@ -145,4 +146,15 @@ test("does not auto-translate a stale enabled intent after it is toggled off", a
 
   assert.deepEqual(writes, [true, false]);
   assert.deepEqual(messages, []);
+});
+
+test("a fresh install with an unsupported browser language selects English if available", (t) => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { language: "eo" } });
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, "navigator", descriptor);
+    else delete globalThis.navigator;
+  });
+  const model = getPopupViewModel({}, [{ code: "tr" }, { code: "en" }], {});
+  assert.equal(model.targetLanguage, "en");
 });

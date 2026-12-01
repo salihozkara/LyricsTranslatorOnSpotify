@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildRepository } from "./build.mjs";
+import { buildRepository, sourceFiles } from "./build.mjs";
 
 const defaultRepositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 const packageScriptPath = fileURLToPath(import.meta.url);
@@ -146,18 +146,11 @@ function createStoredZip(entries) {
 }
 
 async function readPackageEntries(targetDirectory) {
-  const directoryEntries = await fs.readdir(targetDirectory, { withFileTypes: true });
-  if (directoryEntries.some((entry) => !entry.isFile())) {
-    throw new Error(`Store package may contain files only: ${targetDirectory}`);
-  }
-
   return Promise.all(
-    directoryEntries
-      .sort((left, right) => left.name.localeCompare(right.name, "en"))
-      .map(async (entry) => ({
-        name: entry.name,
-        contents: await fs.readFile(path.resolve(targetDirectory, entry.name)),
-      })),
+    [...sourceFiles, "manifest.json"].sort().map(async (name) => ({
+      name,
+      contents: await fs.readFile(path.resolve(targetDirectory, name)),
+    })),
   );
 }
 

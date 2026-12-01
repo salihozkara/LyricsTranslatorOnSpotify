@@ -9,135 +9,33 @@
     "customLanguages",
   ];
   const DEFAULT_LYRICS_COLOR = "#a78bfa";
-  const SPOTIFY_NOT_READY =
-    "Spotify is not ready yet. Refresh the Spotify tab and try again.";
-
-  function lineCount(count, suffix) {
-    return `${count} ${count === 1 ? "line" : "lines"} ${suffix}`;
-  }
+  const { message } = global.AppCore;
 
   function getStatusPresentation(kind, summary = {}) {
-    const translated = Number.isFinite(summary.translated) ? summary.translated : 0;
-    const skipped = Number.isFinite(summary.skipped) ? summary.skipped : 0;
-    const failed = Number.isFinite(summary.failed) ? summary.failed : 0;
-
+    const { translated = 0, skipped = 0, failed = 0 } = summary;
+    const status = (tone, label, detail) => ({
+      tone, label: message(label), detail: detail || "",
+    });
     switch (kind) {
-      case "unsupported":
-        return {
-          tone: "neutral",
-          label: "Open Spotify",
-          detail: "Open lyrics on Spotify, then come back here.",
-        };
-      case "loading": {
-        const loadingCopy = {
-          translate: ["Translating lyrics", "This can take a moment."],
-          reset: ["Restoring lyrics", "Removing translated lines."],
-          color: ["Updating color", "Applying your color to translated lines."],
-        };
-        const [label, detail] = loadingCopy[summary.action] || loadingCopy.translate;
-        return { tone: "loading", label, detail };
-      }
+      case "unsupported": return status("neutral", "open", message("unsupportedHint"));
+      case "loading": return status("loading", { reset: "restoring", color: "updating" }[summary.action] || "working");
       case "translated":
       case "success":
-        return {
-          tone: "success",
-          label: "Lyrics translated",
-          detail: translated > 0
-            ? `${lineCount(translated, "translated")} successfully.`
-            : "The lyrics are translated.",
-        };
-      case "partial": {
-        const details = [];
-        if (translated > 0) {
-          details.push(lineCount(translated, "translated"));
-        }
-        if (skipped > 0) {
-          details.push(`${skipped} skipped`);
-        }
-        if (failed > 0) {
-          details.push(`${failed} failed`);
-        }
-        return {
-          tone: "warning",
-          label: "Partly translated",
-          detail: details.length > 0
-            ? `${details.join(" · ")}. ${
-                failed > 0
-                  ? "Refresh Spotify and try the failed lines again."
-                  : "Try translating again."
-              }`
-            : "Some lyric lines could not be translated.",
-        };
+        return status("success", "translated", message("counts", translated, skipped, failed));
+      case "partial":
+      case "failed": {
+        const counts = message("counts", translated, skipped, failed);
+        return status(kind === "failed" ? "danger" : "warning", kind,
+          failed ? counts + ". " + message("retry") : counts);
       }
-      case "failed":
-        return {
-          tone: "danger",
-          label: "Translation failed",
-          detail: failed > 0
-            ? `${lineCount(failed, "could not be translated")}. Try again.`
-            : "The lyric lines could not be translated. Try again.",
-        };
-      case "empty":
-        return {
-          tone: "neutral",
-          label: "No lyrics found",
-          detail: "Open the lyrics view in Spotify and try again.",
-        };
-      case "unchanged":
-        return {
-          tone: "neutral",
-          label: "Already up to date",
-          detail: "No lyric lines needed translation.",
-        };
-      case "reset":
-        return translated > 0
-          ? {
-              tone: "success",
-              label: "Original lyrics restored",
-              detail: `${lineCount(translated, "restored")}.`,
-            }
-          : {
-              tone: "neutral",
-              label: "Nothing to reset",
-              detail: "There were no translated lines to remove.",
-            };
-      case "color":
-        return translated > 0
-          ? {
-              tone: "success",
-              label: "Color updated",
-              detail: `${lineCount(translated, "updated")}.`,
-            }
-          : {
-              tone: "neutral",
-              label: "Color saved",
-              detail: "It will be used for the next translation.",
-            };
-      case "no-languages":
-        return {
-          tone: "warning",
-          label: "Add a language",
-          detail: "Enable or add a language before translating.",
-        };
-      case "error":
-        return {
-          tone: "danger",
-          label: "Spotify is not ready",
-          detail: SPOTIFY_NOT_READY,
-        };
-      case "settings-error":
-        return {
-          tone: "danger",
-          label: "Settings were not saved",
-          detail: "Try again in a moment.",
-        };
-      case "ready":
-      default:
-        return {
-          tone: "neutral",
-          label: "Ready to translate",
-          detail: "Choose a language, then translate the lyrics on this page.",
-        };
+      case "empty": return status("neutral", "empty", message("emptyHint"));
+      case "unchanged": return status("neutral", "unchanged", message("unchangedHint"));
+      case "reset": return translated ? status("success", "restored", message("changedLines", translated)) : status("neutral", "nothing");
+      case "color": return translated ? status("success", "colorUpdated", message("changedLines", translated)) : status("neutral", "colorSaved", message("nextColor"));
+      case "no-languages": return status("warning", "add", message("enableHint"));
+      case "error": return status("danger", "notReady", message("refresh"));
+      case "settings-error": return status("danger", "saveError");
+      default: return status("neutral", "ready", message("readyHint"));
     }
   }
 
@@ -159,9 +57,10 @@
         global.AppCore.normalizeLanguageCode(language?.code) ===
         configuredLanguageCode
     );
-    const targetLanguage = configuredLanguage
-      ? configuredLanguage.code
-      : availableLanguages[0]?.code || normalizedSettings.defaultTargetLanguage;
+    const fallback = !settings?.defaultTargetLanguage
+      && availableLanguages.find((language) => language.code === global.AppCore.DEFAULT_SETTINGS.defaultTargetLanguage);
+    const targetLanguage = configuredLanguage?.code || fallback?.code
+      || availableLanguages[0]?.code || normalizedSettings.defaultTargetLanguage;
     const isSupported = global.AppCore.isSpotifyUrl(tab?.url);
     const hasActiveTab = tab?.id !== undefined && tab?.id !== null;
 
@@ -269,10 +168,11 @@
     }
 
     function renderConnection(isSupported) {
+      document.getElementById("openSpotify").hidden = isSupported;
       elements.connectionStatus.dataset.connected = String(isSupported);
       elements.connectionStatus.textContent = isSupported
-        ? "Spotify connected"
-        : "Spotify unavailable";
+        ? message("connected")
+        : message("unavailable");
     }
 
     function updateColorPreview(color) {
@@ -401,6 +301,9 @@
       state.viewModel.settings.defaultTargetLanguage = targetLanguage;
       void intentRunner.enqueue("language", {
         persist: () => persistSettings({ defaultTargetLanguage: targetLanguage }),
+        effect: () => state.viewModel.autoTranslate && performTabAction("translate", {
+          type: "lyrics:translate", targetLanguage, lyricsColor: state.viewModel.lyricsColor,
+        }),
       });
     });
 

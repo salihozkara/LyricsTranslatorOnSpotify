@@ -1,6 +1,7 @@
 (function (global) {
   "use strict";
 
+  const { message } = global.AppCore;
   const SETTINGS_KEYS = [
     "defaultTargetLanguage",
     "disabledLanguages",
@@ -240,7 +241,7 @@
         return true;
       } catch (error) {
         console.error("Unable to save language settings.", error);
-        showNotice("Could not save your changes. Try again.", "danger");
+        showNotice(message("saveError"), "danger");
         return false;
       } finally {
         busy = false;
@@ -266,7 +267,7 @@
           nextDisabled
         );
         if (!transition.available.length) {
-          showNotice("Keep at least one language enabled.", "danger");
+          showNotice(message("keepOne"), "danger");
           return false;
         }
         if (transition.defaultTargetLanguage) {
@@ -282,7 +283,7 @@
             settings.defaultTargetLanguage = updates.defaultTargetLanguage;
           }
         },
-        `${shouldEnable ? "Enabled" : "Disabled"} ${language.name}.`
+        message("savedLanguage", language.name)
       );
     }
 
@@ -312,7 +313,7 @@
           elements.addCode.value = "";
           setAddError("");
         },
-        `Added ${addedName}.`
+        message("savedLanguage", addedName)
       );
     }
 
@@ -369,10 +370,10 @@
         validation.value.code
       );
       if (!transition.available.length) {
-        editError = "Keep at least one language enabled.";
+        editError = message("keepOne");
         focusEditIndex = index;
         render();
-        showNotice("Keep at least one language enabled.", "danger");
+        showNotice(message("keepOne"), "danger");
         return false;
       }
       if (transition.defaultTargetLanguage) {
@@ -389,7 +390,7 @@
           editingIndex = -1;
           editError = "";
         },
-        `Updated ${validation.value.name}.`
+        message("savedLanguage", validation.value.name)
       );
     }
 
@@ -428,7 +429,7 @@
       if (!transition.available.length) {
         clearDeleteConfirmation();
         render();
-        showNotice("Keep at least one language enabled.", "danger");
+        showNotice(message("keepOne"), "danger");
         return false;
       }
 
@@ -449,7 +450,7 @@
             editError = "";
           }
         },
-        `Deleted ${String(language.name || language.code || "custom language")}.`
+        message("removedLanguage", language.name || language.code)
       );
     }
 
@@ -462,16 +463,16 @@
       const badge = createElement(
         "span",
         `status-badge ${disabled ? "status-disabled" : "status-enabled"}`,
-        disabled ? "Disabled" : "Enabled"
+        disabled ? message("disabled") : message("enabled")
       );
       const toggle = createButton(
-        disabled ? "Enable" : "Disable",
+        disabled ? message("enable") : message("disable"),
         `button ${disabled ? "button-secondary" : "button-quiet"}`,
         () => toggleBuiltIn(language, disabled)
       );
       toggle.setAttribute(
         "aria-label",
-        `${disabled ? "Enable" : "Disable"} ${String(language.name || language.code)}`
+        message(disabled ? "enableNamed" : "disableNamed", language.name || language.code)
       );
       actions.append(badge, toggle);
       row.append(actions);
@@ -483,7 +484,7 @@
       const form = createElement("form", "inline-edit-form");
 
       const nameLabel = createElement("label", "inline-field");
-      nameLabel.append(createElement("span", "field-label", "Language name"));
+      nameLabel.append(createElement("span", "field-label", message("languageName")));
       const nameInput = createElement("input", "text-input");
       nameInput.type = "text";
       nameInput.value = String(language && language.name || "");
@@ -495,7 +496,7 @@
       }
 
       const codeLabel = createElement("label", "inline-field inline-code-field");
-      codeLabel.append(createElement("span", "field-label", "Language code"));
+      codeLabel.append(createElement("span", "field-label", message("languageCode")));
       const codeInput = createElement("input", "text-input");
       codeInput.type = "text";
       codeInput.value = String(language && language.code || "");
@@ -504,21 +505,21 @@
 
       const actions = createElement("span", "inline-edit-actions");
       const languageName = String(language && (language.name || language.code) ||
-        "custom language");
+        message("custom"));
       const saveButton = createElement(
         "button",
         "button button-primary",
-        "Save"
+        message("save")
       );
       saveButton.type = "submit";
-      saveButton.setAttribute("aria-label", `Save changes to ${languageName}`);
+      saveButton.setAttribute("aria-label", message("saveNamed", languageName));
       actions.append(
         saveButton,
         createButton(
-          "Cancel",
+          message("cancel"),
           "button button-quiet",
           cancelEdit,
-          `Cancel editing ${languageName}`
+          message("cancelEdit", languageName)
         )
       );
 
@@ -546,20 +547,20 @@
       appendLanguageIdentity(row, language);
       const actions = createElement("span", "language-row-actions");
       const languageName = String(language && (language.name || language.code) ||
-        "custom language");
+        message("custom"));
 
       if (pendingDeleteIndex === index) {
         const confirm = createButton(
-          "Confirm delete",
+          message("confirm"),
           "button button-danger",
           () => deleteCustomLanguage(index),
-          `Confirm delete ${languageName}`
+          message("confirmNamed", languageName)
         );
         const cancel = createButton(
-          "Cancel",
+          message("cancel"),
           "button button-quiet",
           () => cancelDelete(index),
-          `Cancel deleting ${languageName}`
+          message("cancelDelete", languageName)
         );
         actions.append(confirm, cancel);
         if (focusPendingDelete) {
@@ -574,16 +575,16 @@
       } else {
         actions.append(
           createButton(
-            "Edit",
+            message("edit"),
             "button button-secondary",
             () => beginEdit(index),
-            `Edit ${languageName}`
+            message("editNamed", languageName)
           ),
           createButton(
-            "Delete",
+            message("delete"),
             "button button-quiet button-delete",
             () => beginDelete(index),
-            `Delete ${languageName}`
+            message("deleteNamed", languageName)
           )
         );
       }
@@ -643,18 +644,18 @@
       }
       started = true;
       bindEvents();
-      showNotice("Loading language preferences.", "loading");
+      showNotice(message("loadingPrefs"), "loading");
       try {
         const rawSettings = await platform.getSettings(SETTINGS_KEYS);
         settings = core.normalizeSettings(rawSettings, browserLanguage);
         render();
         setInitializationControlsDisabled(false);
-        showNotice("Language preferences are ready.", "neutral");
+        showNotice(message("prefsReady"), "neutral");
       } catch (error) {
         console.error("Unable to load language settings.", error);
         settings = null;
         setInitializationControlsDisabled(true);
-        showNotice("Could not load language preferences. Try reopening this page.", "danger");
+        showNotice(message("loadError"), "danger");
       }
     }
 
@@ -681,7 +682,7 @@
         const notice = document.getElementById("pageNotice");
         if (notice) {
           notice.textContent =
-            "Could not load language preferences. Try reopening this page.";
+            message("loadError");
           notice.setAttribute("data-tone", "danger");
         }
       }

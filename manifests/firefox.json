@@ -2,7 +2,12 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "lyrics_translator@firefox",
-      "strict_min_version": "115.0"
+      "strict_min_version": "115.0",
+      "data_collection_permissions": {
+        "required": [
+          "websiteContent"
+        ]
+      }
     }
   }
 }

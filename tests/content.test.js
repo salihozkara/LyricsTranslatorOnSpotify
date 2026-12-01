@@ -15,7 +15,7 @@ function installExtension(t, beforeLoad = () => {}) {
   const requests = [];
   const replacements = {
     AppCore: require("../app-core.js"),
-    SongLyricsSelector: '[data-testid="lyrics-line"] div',
+    SongLyricsSelector: '[data-testid="lyrics-line"]',
     TranslationLineClass: "lyrics-translator-line",
     browser: {
       runtime: {

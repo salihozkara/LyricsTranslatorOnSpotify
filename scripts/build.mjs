@@ -7,7 +7,10 @@ const buildScriptPath = fileURLToPath(import.meta.url);
 const targetNames = ["chrome", "firefox"];
 const requiredManifestKeys = ["manifest_version", "name", "version"];
 
-const sourceFiles = [
+export const sourceFiles = [
+  "lyrics.css",
+  "localize.js",
+  ...["en", "tr", "de", "es", "fr", "pt_BR"].map((locale) => `_locales/${locale}/messages.json`),
   "app-core.js",
   "platform.js",
   "common.js",
@@ -216,12 +219,11 @@ async function recreateTargetDirectory(buildPlan, targetName) {
 async function writeTarget(buildPlan, targetName, log) {
   const targetDirectory = await recreateTargetDirectory(buildPlan, targetName);
   await Promise.all(
-    sourceFiles.map((fileName) =>
-      fs.copyFile(
-        path.resolve(buildPlan.repositoryRoot, fileName),
-        path.resolve(targetDirectory, fileName),
-      ),
-    ),
+    sourceFiles.map(async (fileName) => {
+      const destination = path.resolve(targetDirectory, fileName);
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      await fs.copyFile(path.resolve(buildPlan.repositoryRoot, fileName), destination);
+    }),
   );
   await fs.writeFile(
     path.resolve(targetDirectory, "manifest.json"),

@@ -254,3 +254,53 @@ test("times out a stalled request, releases ownership, and allows a retry", { ti
     "Başarılı çeviri"
   );
 });
+
+test("reuses a chorus translation across rows but keeps target languages separate", async (t) => {
+  const { document } = connectLyrics(t, "A repeated chorus");
+  document.body.append(createLyricsLine(document, "A repeated chorus").row);
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const language = new URL(url).searchParams.get("tl");
+    calls.push(language);
+    return { ok: true, json: async () => [[["Translated " + language]]] };
+  });
+  assert.equal((await translateSongLyrics("tr", "#abcdef", document)).translated, 2);
+  assert.equal((await translateSongLyrics("de", "#abcdef", document)).translated, 2);
+  assert.deepEqual(calls, ["tr", "de"]);
+});
+
+test("translates only the source when Spotify supplies its own translation", async (t) => {
+  const { document, row, textNode } = connectLyrics(t);
+  textNode.data = "";
+  const original = document.createElement("div");
+  const native = document.createElement("div");
+  original.append("Original words");
+  native.append("Spotify translation");
+  row.append(original, native);
+  const inputs = [];
+  await translateLyrics(row, "tr", "#abcdef", async (text) => {
+    inputs.push(text);
+    return "Çeviri";
+  });
+  assert.deepEqual(inputs, ["Original words"]);
+  await resetSongLyrics(document);
+  assert.equal(row.textContent, "Original wordsSpotify translation");
+});
+
+test("reset stops queued rows and prevents late responses from restoring translations", async (t) => {
+  const { document } = connectLyrics(t, "Batch row zero");
+  for (let i = 1; i < 7; i++) document.body.append(createLyricsLine(document, "Batch row " + i).row);
+  const gate = deferred();
+  const calls = t.mock.method(globalThis, "fetch", async () => {
+    await gate.promise;
+    return { ok: true, json: async () => [[["Rendered"]]] };
+  });
+  const pending = translateSongLyrics("tr", "#abcdef", document);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls.mock.callCount(), 3);
+  await resetSongLyrics(document);
+  gate.resolve();
+  assert.equal((await pending).skipped, 7);
+  assert.equal(calls.mock.callCount(), 3);
+  assert.equal(document.querySelectorAll(".lyrics-translator-line").length, 0);
+});

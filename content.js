@@ -28,16 +28,11 @@ async function getSettings() {
 }
 
 async function translateWhenEnabled(lyricsItems) {
+  const run = currentTranslationRun();
   try {
     const settings = await getSettings();
     if (settings.autoTranslate) {
-      for (const lyrics of lyricsItems) {
-        await translateLyrics(
-          lyrics,
-          settings.defaultTargetLanguage,
-          settings.lyricsColor
-        );
-      }
+      await translateRows(lyricsItems, settings.defaultTargetLanguage, settings.lyricsColor, run);
     }
   } catch (error) {
     console.error("Automatic lyric translation failed:", error);
@@ -71,17 +66,8 @@ function addClosestLyrics(node, lyrics) {
   if (!element || isWithinTranslationLine(element)) {
     return;
   }
-  let closest = element.matches(SongLyricsSelector)
-    ? element
-    : element.closest?.(SongLyricsSelector);
-  if (closest) {
-    let ancestor = closest.parentElement?.closest?.(SongLyricsSelector);
-    while (ancestor) {
-      closest = ancestor;
-      ancestor = closest.parentElement?.closest?.(SongLyricsSelector);
-    }
-    lyrics.add(closest);
-  }
+  const row = element.closest(SongLyricsSelector);
+  if (row) lyrics.add(row);
 }
 
 function addLyricsFromNode(node, lyrics) {
@@ -123,11 +109,7 @@ if (observationRoot) {
     subtree: true,
   });
 }
-const initialLyrics = new Set();
-for (const lyrics of document.querySelectorAll(SongLyricsSelector)) {
-  addClosestLyrics(lyrics, initialLyrics);
-}
-void translateWhenEnabled(initialLyrics);
+void translateWhenEnabled(document.querySelectorAll(SongLyricsSelector));
 
 extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
   const run = async () => {

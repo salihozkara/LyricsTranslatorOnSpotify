@@ -12,6 +12,7 @@ const packageScriptPath = path.resolve("scripts/package-store.mjs");
 const packageModulePromise = import(pathToFileURL(packageScriptPath).href);
 const packagedFiles = [
   "LICENSE",
+  ...["de", "en", "es", "fr", "pt_BR", "tr"].map((locale) => `_locales/${locale}/messages.json`),
   "app-core.js",
   "common.js",
   "content.js",
@@ -21,7 +22,9 @@ const packagedFiles = [
   "icon-128.png",
   "icon-16.png",
   "icon-48.png",
+  "localize.js",
   "locals.js",
+  "lyrics.css",
   "manifest.json",
   "platform.js",
   "popup.html",
@@ -35,6 +38,7 @@ function createRepositoryFixture(t) {
   fs.mkdirSync(path.join(repositoryRoot, "manifests"), { recursive: true });
 
   for (const fileName of packagedFiles.filter((fileName) => fileName !== "manifest.json")) {
+    fs.mkdirSync(path.dirname(path.join(repositoryRoot, fileName)), { recursive: true });
     fs.copyFileSync(fileName, path.join(repositoryRoot, fileName));
   }
   fs.copyFileSync("manifest.json", path.join(repositoryRoot, "manifest.json"));
@@ -93,10 +97,10 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
   const chrome = JSON.parse(fs.readFileSync("dist/chrome/manifest.json", "utf8"));
   const firefox = JSON.parse(fs.readFileSync("dist/firefox/manifest.json", "utf8"));
 
-  assert.equal(sourceManifest.version, "1.3.0");
-  assert.equal(packageMetadata.version, "1.3.0");
-  assert.equal(chrome.version, "1.3.0");
-  assert.equal(firefox.version, "1.3.0");
+  assert.equal(sourceManifest.version, "1.4.0");
+  assert.equal(packageMetadata.version, "1.4.0");
+  assert.equal(chrome.version, "1.4.0");
+  assert.equal(firefox.version, "1.4.0");
   assert.equal(chrome.manifest_version, 3);
   assert.equal(chrome.browser_specific_settings, undefined);
   assert.equal(firefox.browser_specific_settings.gecko.id, "lyrics_translator@firefox");
@@ -110,12 +114,11 @@ test("packages only the exact runtime file allowlist", () => {
   runBuild();
 
   for (const targetName of ["chrome", "firefox"]) {
-    const entries = fs.readdirSync(path.join("dist", targetName), { withFileTypes: true });
-    assert.equal(entries.every((entry) => entry.isFile()), true);
-    assert.deepEqual(
-      entries.map((entry) => entry.name).sort(),
-      packagedFiles,
-    );
+    const root = path.join("dist", targetName);
+    const files = fs.readdirSync(root, { recursive: true })
+      .filter((name) => fs.statSync(path.join(root, name)).isFile())
+      .map((name) => name.split(path.sep).join("/"));
+    assert.deepEqual(files.sort(), packagedFiles);
   }
 });
 
@@ -189,8 +192,8 @@ test("creates store ZIPs with extension files and manifest at the archive root",
   assert.deepEqual(
     archives.map((archivePath) => path.basename(archivePath)),
     [
-      "lyrics-translator-on-spotify-chrome-1.3.0.zip",
-      "lyrics-translator-on-spotify-firefox-1.3.0.zip",
+      "lyrics-translator-on-spotify-chrome-1.4.0.zip",
+      "lyrics-translator-on-spotify-firefox-1.4.0.zip",
     ],
   );
 
@@ -198,7 +201,6 @@ test("creates store ZIPs with extension files and manifest at the archive root",
     const entries = readStoredZip(archivePath);
     assert.deepEqual([...entries.keys()].sort(), packagedFiles);
     assert.equal(entries.has("manifest.json"), true);
-    assert.equal([...entries.keys()].some((fileName) => fileName.includes("/")), false);
   }
 
   const chromeManifest = JSON.parse(

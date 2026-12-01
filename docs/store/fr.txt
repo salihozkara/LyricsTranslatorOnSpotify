@@ -1,0 +1,9 @@
+Suivez les paroles dans deux langues pendant l’écoute. Dans le lecteur web Spotify, chaque traduction apparaît juste sous la ligne d’origine.
+
+Ouvrez un morceau sur open.spotify.com et affichez les paroles. Ouvrez l’extension, choisissez l’une des 80 langues cibles et sélectionnez Traduire les paroles. Activez la traduction automatique pour traduire les nouvelles lignes à mesure qu’elles apparaissent.
+
+Personnalisez la couleur du texte, retirez les traductions ou modifiez votre liste de langues. L’interface est disponible en français, anglais, turc, espagnol, allemand et portugais du Brésil.
+
+Fonctionne avec les morceaux dont les paroles sont disponibles dans le lecteur web. Les lignes à traduire sont envoyées à Google Traduction. Une connexion Internet est nécessaire. Vos préférences sont enregistrées dans l’espace de stockage synchronisé du navigateur.
+
+Une extension indépendante de Salih Özkara.
