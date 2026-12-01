@@ -52,15 +52,9 @@
     const configuredLanguageCode = global.AppCore.normalizeLanguageCode(
       normalizedSettings.defaultTargetLanguage
     );
-    const configuredLanguage = availableLanguages.find(
-      (language) =>
-        global.AppCore.normalizeLanguageCode(language?.code) ===
-        configuredLanguageCode
+    const targetLanguage = global.AppCore.getTargetLanguage(
+      availableLanguages, configuredLanguageCode, Boolean(settings?.defaultTargetLanguage)
     );
-    const fallback = !settings?.defaultTargetLanguage
-      && availableLanguages.find((language) => language.code === global.AppCore.DEFAULT_SETTINGS.defaultTargetLanguage);
-    const targetLanguage = configuredLanguage?.code || fallback?.code
-      || availableLanguages[0]?.code || normalizedSettings.defaultTargetLanguage;
     const isSupported = global.AppCore.isSpotifyUrl(tab?.url);
     const hasActiveTab = tab?.id !== undefined && tab?.id !== null;
 

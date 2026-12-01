@@ -103,6 +103,12 @@
     return result;
   }
 
+  function getTargetLanguage(available, preferred, hasSavedPreference) {
+    const configured = available.find(item => normalizeLanguageCode(item.code) === preferred);
+    const fallback = !hasSavedPreference && available.find(item => item.code === DEFAULT_SETTINGS.defaultTargetLanguage);
+    return configured?.code || fallback?.code || available[0]?.code || preferred;
+  }
+
   function isSpotifyUrl(url) {
     try {
       const parsed = new URL(url);
@@ -142,6 +148,7 @@
     validateCustomLanguage,
     filterLanguages,
     getAvailableLanguages,
+    getTargetLanguage,
     isSpotifyUrl,
     summarizeTranslationResults,
   };

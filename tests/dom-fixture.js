@@ -212,6 +212,7 @@ class TestElement extends TestNode {
   }
 
   matches(selector) {
+    if (selector === "[data-lt-ai-ui]") return this.hasAttribute("data-lt-ai-ui");
     if (selector === ".lyrics-translator-line") {
       return this.classList.contains("lyrics-translator-line");
     }

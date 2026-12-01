@@ -42,7 +42,8 @@ async function translateWhenEnabled(lyricsItems) {
 function isWithinTranslationLine(node) {
   const element = node instanceof Element ? node : node?.parentElement;
   return Boolean(
-    element?.matches(`.${TranslationLineClass}`) ||
+    element?.closest?.("[data-lt-ai-ui]") ||
+      element?.matches(`.${TranslationLineClass}`) ||
       element?.closest?.(`.${TranslationLineClass}`)
   );
 }
@@ -115,8 +116,10 @@ extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
   const run = async () => {
     switch (message?.type) {
       case "lyrics:translate":
+        globalThis.resetLyricsAI?.();
         return translateSongLyrics(message.targetLanguage, message.lyricsColor);
       case "lyrics:reset":
+        globalThis.resetLyricsAI?.();
         return resetSongLyrics();
       case "lyrics:color":
         return changeColor(message.lyricsColor);

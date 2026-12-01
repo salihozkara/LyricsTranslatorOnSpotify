@@ -628,5 +628,5 @@ input:disabled {
 summary { cursor: pointer; color: var(--text); font-weight: 650; }
 details[open] .color-panel { margin-top: 14px; }
 .color-picker-label { display: flex; justify-content: space-between; align-items: center; }
-#openSpotify { text-decoration: none; }
+a.button { text-decoration: none; }
 .provider-note { margin: -4px 0 0; color: var(--muted); font-size: 11px; }

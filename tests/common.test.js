@@ -78,6 +78,21 @@ test("same-language recycled lyrics retranslate from the new source fingerprint"
   assert.equal(lines[0].textContent, "TR:Recycled lyric");
 });
 
+test("standard translation excludes the AI explanation, translation and controls", async (t) => {
+  const { row, document } = connectLyrics(t, "The harbor is home");
+  for (const role of ["note", "translation", "line"]) {
+    const element = document.createElement(role === "line" ? "button" : "p");
+    element.setAttribute("data-lt-ai-ui", role);
+    element.append("Injected text");
+    row.append(element);
+  }
+  await translateLyrics(row, "tr", "#abcdef", async text => {
+    assert.equal(text, "The harbor is home");
+    return "Liman benim evim";
+  });
+  assert.equal(row.querySelector(".lyrics-translator-line").textContent, "Liman benim evim");
+});
+
 test("manual translation treats nested matching divs as one lyric container", async (t) => {
   const { document, lyrics } = connectLyrics(t);
   const nested = document.createElement("div");

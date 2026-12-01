@@ -9,6 +9,11 @@ const requiredManifestKeys = ["manifest_version", "name", "version"];
 
 export const sourceFiles = [
   ...["en", "tr", "de", "es", "fr", "pt_BR"].map((locale) => `_locales/${locale}/messages.json`),
+  "ai/background.js",
+  "ai/provider.js",
+  "aiSettings.html",
+  "content/ai.css",
+  "content/ai.js",
   "content/lyrics.css",
   "content/spotify.js",
   "content/translation.js",
@@ -19,6 +24,8 @@ export const sourceFiles = [
   "popup.html",
   "popup/popup.css",
   "popup/popup.js",
+  "settings/ai.css",
+  "settings/ai.js",
   "settings/languages.css",
   "settings/languages.js",
   "shared/app-core.js",

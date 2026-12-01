@@ -6,8 +6,20 @@
       "data_collection_permissions": {
         "required": [
           "websiteContent"
+        ],
+        "optional": [
+          "authenticationInfo"
         ]
       }
     }
-  }
+  },
+  "background": {
+    "scripts": [
+      "ai/provider.js",
+      "ai/background.js"
+    ]
+  },
+  "optional_permissions": [
+    "https://*/*"
+  ]
 }

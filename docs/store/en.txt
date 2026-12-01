@@ -4,6 +4,6 @@ Open a song at open.spotify.com and switch to Lyrics. Open the extension, choose
 
 Choose a translation color, remove translated lines with Reset lyrics, or manage your language list. The interface is available in English, Turkish, Spanish, German, French and Brazilian Portuguese.
 
-Works on songs for which Spotify shows lyrics in the web player. Translations are provided by Google Translate and require an internet connection. The extension sends lyric lines for translation and saves your preferences in browser sync storage.
+Standard translation uses Google Translate. For an AI translation, connect your own OpenAI-compatible provider and model, then select Translate song in Spotify. To explore an idiom, select Explain a line and choose the lyric. The provider receives the displayed song lyrics or the selected line with nearby context. Your API key stays in this browser profile and is sent to your provider when you use AI. Provider charges may apply.
 
 An independent extension by Salih Özkara. Spotify is a trademark of its respective owner.

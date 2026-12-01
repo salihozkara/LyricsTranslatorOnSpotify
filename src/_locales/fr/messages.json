@@ -334,5 +334,98 @@
   },
   "providerHint": {
     "message": "Les lignes que vous traduisez sont envoyées à Google Traduction."
+  },
+  "aiSettings": {
+    "message": "Traduction et explication par IA"
+  },
+  "aiSetupHint": {
+    "message": "Connectez votre fournisseur compatible avec OpenAI. Quand vous choisissez une action IA dans Spotify, il reçoit votre clé API, la langue cible et les paroles affichées ou la ligne choisie avec au plus deux lignes avant et après. La clé est conservée dans ce navigateur. Des frais peuvent s’appliquer."
+  },
+  "aiEndpoint": {
+    "message": "URL de base de l’API du fournisseur"
+  },
+  "aiModel": {
+    "message": "Identifiant du modèle"
+  },
+  "aiKey": {
+    "message": "Clé API"
+  },
+  "aiKeySaved": {
+    "message": "Enregistrée sur cet appareil"
+  },
+  "aiSave": {
+    "message": "Connecter le fournisseur"
+  },
+  "aiForget": {
+    "message": "Déconnecter et effacer la clé"
+  },
+  "aiSaved": {
+    "message": "Paramètres enregistrés. Ouvrez les paroles dans Spotify pour utiliser l’IA."
+  },
+  "aiForgotten": {
+    "message": "Fournisseur déconnecté et clé effacée."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Saisissez une URL de base HTTPS sans identifiants, paramètres ni fragment."
+  },
+  "aiPermission": {
+    "message": "Autorisez l’accès au fournisseur sélectionné."
+  },
+  "aiTranslate": {
+    "message": "Traduire la chanson · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "Masquer la traduction IA · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Expliquer une ligne · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Expliquer cette ligne"
+  },
+  "aiPickHint": {
+    "message": "Sélectionnez une ligne pour en comprendre le sens."
+  },
+  "aiWorking": {
+    "message": "En attente du fournisseur d’IA…"
+  },
+  "aiSetupNeeded": {
+    "message": "Vérifiez les réglages et l’autorisation du fournisseur."
+  },
+  "aiInputError": {
+    "message": "Les paroles ou la langue cible dépassent les limites prises en charge."
+  },
+  "aiBusy": {
+    "message": "Une requête IA est en cours. Réessayez dans un instant."
+  },
+  "aiAuthError": {
+    "message": "Le fournisseur a refusé l’accès. Vérifiez votre clé et le modèle."
+  },
+  "aiLimitError": {
+    "message": "La limite du fournisseur est atteinte. Réessayez plus tard."
+  },
+  "aiBadReply": {
+    "message": "La réponse du modèle est incomplète ou invalide. Réessayez ou changez de modèle."
+  },
+  "aiTimeout": {
+    "message": "Le délai de la requête IA a expiré. Réessayez."
+  },
+  "aiRequestError": {
+    "message": "Réponse IA indisponible. Vérifiez l’URL et le modèle, puis réessayez."
   }
 }

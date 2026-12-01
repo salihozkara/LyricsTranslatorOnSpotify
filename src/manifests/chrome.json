@@ -1,1 +1,8 @@
-{}
+{
+  "background": {
+    "service_worker": "ai/background.js"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
+}

@@ -334,5 +334,98 @@
   },
   "providerHint": {
     "message": "Çevirdiğin şarkı sözü satırları Google Çeviri’ye gönderilir."
+  },
+  "aiSettings": {
+    "message": "AI çevirisi ve dize açıklamaları"
+  },
+  "aiSetupHint": {
+    "message": "OpenAI uyumlu sağlayıcını bağla. Spotify’da bir AI işlemine bastığında API anahtarın ve hedef dilinle birlikte ekrandaki şarkı sözleri veya seçtiğin dize ve iki yanındaki en fazla ikişer dize sağlayıcıya gönderilir. Anahtarın istekler arasında bu tarayıcıda saklanır. Sağlayıcın ücret alabilir."
+  },
+  "aiEndpoint": {
+    "message": "Sağlayıcının temel API adresi"
+  },
+  "aiModel": {
+    "message": "Model kimliği"
+  },
+  "aiKey": {
+    "message": "API anahtarı"
+  },
+  "aiKeySaved": {
+    "message": "Bu cihazda kayıtlı"
+  },
+  "aiSave": {
+    "message": "Sağlayıcıyı bağla"
+  },
+  "aiForget": {
+    "message": "Bağlantıyı kes ve anahtarı sil"
+  },
+  "aiSaved": {
+    "message": "Ayarlar kaydedildi. Yapay zekâyı kullanmak için Spotify’da şarkı sözlerini aç."
+  },
+  "aiForgotten": {
+    "message": "Sağlayıcı bağlantısı kesildi ve anahtar silindi."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Kullanıcı bilgisi, sorgu veya bağlantı parçası içermeyen bir HTTPS API adresi gir."
+  },
+  "aiPermission": {
+    "message": "Bağlanmak için seçtiğin sağlayıcıya erişim izni ver."
+  },
+  "aiTranslate": {
+    "message": "Şarkıyı bağlamıyla çevir · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "AI çevirisini gizle · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Bir dizeyi açıkla · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Bu dize ne demek?"
+  },
+  "aiPickHint": {
+    "message": "Anlamını görmek için bir dize seç."
+  },
+  "aiWorking": {
+    "message": "AI sağlayıcısından yanıt bekleniyor…"
+  },
+  "aiSetupNeeded": {
+    "message": "Sağlayıcı ayarlarını ve erişim iznini kontrol et."
+  },
+  "aiInputError": {
+    "message": "Şarkı sözleri veya hedef dil desteklenen sınırların dışında."
+  },
+  "aiBusy": {
+    "message": "Bir AI isteği sürüyor. Biraz sonra tekrar dene."
+  },
+  "aiAuthError": {
+    "message": "Sağlayıcı erişimi reddetti. Anahtarını ve modelini kontrol et."
+  },
+  "aiLimitError": {
+    "message": "Sağlayıcının kota veya istek sınırına ulaşıldı. Daha sonra tekrar dene."
+  },
+  "aiBadReply": {
+    "message": "Model eksik veya geçersiz yanıt verdi. Tekrar dene ya da modeli değiştir."
+  },
+  "aiTimeout": {
+    "message": "AI isteği zaman aşımına uğradı. Tekrar dene."
+  },
+  "aiRequestError": {
+    "message": "AI yanıtı alınamadı. Sağlayıcı adresini ve modeli kontrol edip tekrar dene."
   }
 }

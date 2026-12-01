@@ -334,5 +334,98 @@
   },
   "providerHint": {
     "message": "Google Translate receives the lyric lines you translate."
+  },
+  "aiSettings": {
+    "message": "AI translation and explanations"
+  },
+  "aiSetupHint": {
+    "message": "Connect your own OpenAI-compatible provider. When you choose an AI action on Spotify, it receives your API key, target language, and the displayed lyrics or the selected line with up to two lines on either side. Your key stays in this browser between requests. Provider charges may apply."
+  },
+  "aiEndpoint": {
+    "message": "Provider API base URL"
+  },
+  "aiModel": {
+    "message": "Model ID"
+  },
+  "aiKey": {
+    "message": "API key"
+  },
+  "aiKeySaved": {
+    "message": "Saved on this device"
+  },
+  "aiSave": {
+    "message": "Connect provider"
+  },
+  "aiForget": {
+    "message": "Disconnect and forget key"
+  },
+  "aiSaved": {
+    "message": "Settings saved. Open a song’s lyrics in Spotify to use AI."
+  },
+  "aiForgotten": {
+    "message": "Provider disconnected and key removed."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Enter an HTTPS API base URL without credentials, query, or fragment."
+  },
+  "aiPermission": {
+    "message": "Allow access to the selected provider to connect it."
+  },
+  "aiTranslate": {
+    "message": "Translate song · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "Hide AI translation · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Explain a line · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Explain this line"
+  },
+  "aiPickHint": {
+    "message": "Select a lyric line to see its meaning."
+  },
+  "aiWorking": {
+    "message": "Waiting for the AI provider…"
+  },
+  "aiSetupNeeded": {
+    "message": "Check your provider settings and access permission."
+  },
+  "aiInputError": {
+    "message": "The lyrics or target language exceed the supported limits."
+  },
+  "aiBusy": {
+    "message": "An AI request is already running. Try again shortly."
+  },
+  "aiAuthError": {
+    "message": "The provider denied access. Check your key and model."
+  },
+  "aiLimitError": {
+    "message": "Provider quota or rate limit reached. Try again later."
+  },
+  "aiBadReply": {
+    "message": "The model returned an incomplete or invalid answer. Try again or change models."
+  },
+  "aiTimeout": {
+    "message": "The AI request timed out. Try again."
+  },
+  "aiRequestError": {
+    "message": "Could not get an AI response. Check the provider URL and model, then try again."
   }
 }

@@ -13,6 +13,11 @@ const packageModulePromise = import(pathToFileURL(packageScriptPath).href);
 const packagedFiles = [
   "LICENSE",
   ...["de", "en", "es", "fr", "pt_BR", "tr"].map((locale) => `_locales/${locale}/messages.json`),
+  "ai/background.js",
+  "ai/provider.js",
+  "aiSettings.html",
+  "content/ai.css",
+  "content/ai.js",
   "content/lyrics.css",
   "content/spotify.js",
   "content/translation.js",
@@ -24,6 +29,8 @@ const packagedFiles = [
   "popup.html",
   "popup/popup.css",
   "popup/popup.js",
+  "settings/ai.css",
+  "settings/ai.js",
   "settings/languages.css",
   "settings/languages.js",
   "shared/app-core.js",
@@ -85,11 +92,17 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
   const chrome = JSON.parse(fs.readFileSync("dist/chrome/manifest.json", "utf8"));
   const firefox = JSON.parse(fs.readFileSync("dist/firefox/manifest.json", "utf8"));
 
-  assert.equal(sourceManifest.version, "1.4.0");
-  assert.equal(packageMetadata.version, "1.4.0");
-  assert.equal(chrome.version, "1.4.0");
-  assert.equal(firefox.version, "1.4.0");
+  assert.equal(sourceManifest.version, "1.5.0");
+  assert.equal(packageMetadata.version, "1.5.0");
+  assert.equal(chrome.version, "1.5.0");
+  assert.equal(firefox.version, "1.5.0");
   assert.equal(chrome.manifest_version, 3);
+  assert.deepEqual(chrome.optional_host_permissions, ["https://*/*"]);
+  assert.deepEqual(firefox.optional_permissions, ["https://*/*"]);
+  assert.deepEqual(chrome.background, { service_worker: "ai/background.js" });
+  assert.deepEqual(firefox.background.scripts, ["ai/provider.js", "ai/background.js"]);
+  assert.equal(chrome.host_permissions, undefined);
+  assert.equal(firefox.host_permissions, undefined);
   assert.equal(chrome.browser_specific_settings, undefined);
   assert.equal(firefox.browser_specific_settings.gecko.id, "lyrics_translator@firefox");
   assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "115.0");
@@ -97,6 +110,8 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
     "shared/app-core.js",
     "content/translation.js",
     "content/spotify.js",
+    "shared/languages.js",
+    "content/ai.js",
   ]);
   assert.equal(fs.existsSync(path.join("dist/chrome", "popup.html")), true);
   assert.equal(fs.existsSync(path.join("dist/firefox", "editLanguages.html")), true);
@@ -184,8 +199,8 @@ test("creates store ZIPs with extension files and manifest at the archive root",
   assert.deepEqual(
     archives.map((archivePath) => path.basename(archivePath)),
     [
-      "lyrics-translator-on-spotify-chrome-1.4.0.zip",
-      "lyrics-translator-on-spotify-firefox-1.4.0.zip",
+      "lyrics-translator-on-spotify-chrome-1.5.0.zip",
+      "lyrics-translator-on-spotify-firefox-1.5.0.zip",
     ],
   );
 
@@ -193,7 +208,7 @@ test("creates store ZIPs with extension files and manifest at the archive root",
     const entries = readStoredZip(archivePath);
     assert.deepEqual([...entries.keys()].sort(), packagedFiles);
     const manifest = JSON.parse(entries.get("manifest.json").toString("utf8"));
-    for (const page of [manifest.action.default_popup, "editLanguages.html"]) {
+    for (const page of [manifest.action.default_popup, "editLanguages.html", "aiSettings.html"]) {
       const html = entries.get(page).toString("utf8");
       const assets = html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g);
       for (const [, asset] of assets) {

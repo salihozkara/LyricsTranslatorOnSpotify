@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "__MSG_extensionDescription__",
   "author": "Salih Özkara",
   "icons": {
@@ -25,10 +25,13 @@
       "js": [
         "shared/app-core.js",
         "content/translation.js",
-        "content/spotify.js"
+        "content/spotify.js",
+        "shared/languages.js",
+        "content/ai.js"
       ],
       "css": [
-        "content/lyrics.css"
+        "content/lyrics.css",
+        "content/ai.css"
       ]
     }
   ],

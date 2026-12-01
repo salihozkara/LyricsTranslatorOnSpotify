@@ -4,6 +4,6 @@ Ouvrez un morceau sur open.spotify.com et affichez les paroles. Ouvrez l’exten
 
 Personnalisez la couleur du texte, retirez les traductions ou modifiez votre liste de langues. L’interface est disponible en français, anglais, turc, espagnol, allemand et portugais du Brésil.
 
-Fonctionne avec les morceaux dont les paroles sont disponibles dans le lecteur web. Les lignes à traduire sont envoyées à Google Traduction. Une connexion Internet est nécessaire. Vos préférences sont enregistrées dans l’espace de stockage synchronisé du navigateur.
+La traduction standard utilise Google Traduction. Connectez votre fournisseur compatible avec OpenAI et choisissez un modèle pour traduire la chanson depuis Spotify ou demander une explication sur un vers. Le fournisseur reçoit les paroles affichées ou le vers choisi avec les vers voisins. La clé API est enregistrée dans ce profil de navigateur et envoyée au fournisseur lorsque vous utilisez l’IA. Des frais peuvent s’appliquer.
 
 Une extension indépendante de Salih Özkara.

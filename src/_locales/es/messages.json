@@ -334,5 +334,98 @@
   },
   "providerHint": {
     "message": "Las líneas que traduces se envían a Google Translate."
+  },
+  "aiSettings": {
+    "message": "Traducción y explicación con IA"
+  },
+  "aiSetupHint": {
+    "message": "Conecta tu proveedor compatible con OpenAI. Al elegir una acción de IA en Spotify, el proveedor recibe tu clave API, el idioma de destino y la letra visible o la línea seleccionada con hasta dos líneas a cada lado. La clave se guarda en este navegador. El proveedor puede cobrar por el uso."
+  },
+  "aiEndpoint": {
+    "message": "URL base de la API del proveedor"
+  },
+  "aiModel": {
+    "message": "ID del modelo"
+  },
+  "aiKey": {
+    "message": "Clave API"
+  },
+  "aiKeySaved": {
+    "message": "Guardada en este dispositivo"
+  },
+  "aiSave": {
+    "message": "Conectar proveedor"
+  },
+  "aiForget": {
+    "message": "Desconectar y borrar la clave"
+  },
+  "aiSaved": {
+    "message": "Ajustes guardados. Abre la letra de una canción en Spotify para usar la IA."
+  },
+  "aiForgotten": {
+    "message": "Proveedor desconectado y clave eliminada."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Introduce una URL base HTTPS sin credenciales, consulta ni fragmento."
+  },
+  "aiPermission": {
+    "message": "Permite el acceso al proveedor seleccionado."
+  },
+  "aiTranslate": {
+    "message": "Traducir canción · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "Ocultar traducción IA · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Explicar un verso · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Explicar este verso"
+  },
+  "aiPickHint": {
+    "message": "Selecciona un verso para ver su significado."
+  },
+  "aiWorking": {
+    "message": "Esperando al proveedor de IA…"
+  },
+  "aiSetupNeeded": {
+    "message": "Revisa la configuración y el permiso del proveedor."
+  },
+  "aiInputError": {
+    "message": "La letra o el idioma de destino superan los límites admitidos."
+  },
+  "aiBusy": {
+    "message": "Ya hay una solicitud de IA en curso. Inténtalo en un momento."
+  },
+  "aiAuthError": {
+    "message": "El proveedor denegó el acceso. Revisa la clave y el modelo."
+  },
+  "aiLimitError": {
+    "message": "Se alcanzó el límite del proveedor. Inténtalo más tarde."
+  },
+  "aiBadReply": {
+    "message": "El modelo devolvió una respuesta incompleta o inválida. Reintenta o cambia de modelo."
+  },
+  "aiTimeout": {
+    "message": "La solicitud de IA agotó el tiempo de espera. Inténtalo de nuevo."
+  },
+  "aiRequestError": {
+    "message": "No se obtuvo respuesta. Revisa la URL y el modelo y vuelve a intentarlo."
   }
 }

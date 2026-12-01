@@ -80,6 +80,7 @@ function isTranslationLine(node) {
   return Boolean(
     node?.nodeType === 1 &&
       (
+        node.hasAttribute?.("data-lt-ai-ui") ||
         node.classList?.contains(TranslationLineClass) ||
         String(node.className || "").split(/\s+/).includes(TranslationLineClass)
       )

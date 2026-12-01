@@ -334,5 +334,98 @@
   },
   "providerHint": {
     "message": "Die übersetzten Songzeilen werden an Google Übersetzer gesendet."
+  },
+  "aiSettings": {
+    "message": "KI-Übersetzung und Zeilenerklärungen"
+  },
+  "aiSetupHint": {
+    "message": "Verbinde deinen eigenen OpenAI-kompatiblen Anbieter. Wenn du eine KI-Aktion auf Spotify auswählst, erhält er deinen API-Schlüssel, die Zielsprache und den angezeigten Liedtext oder die gewählte Zeile mit bis zu zwei Zeilen davor und danach. Dein Schlüssel bleibt zwischen Anfragen in diesem Browser. Es können Kosten anfallen."
+  },
+  "aiEndpoint": {
+    "message": "Basis-URL der Anbieter-API"
+  },
+  "aiModel": {
+    "message": "Modell-ID"
+  },
+  "aiKey": {
+    "message": "API-Schlüssel"
+  },
+  "aiKeySaved": {
+    "message": "Auf diesem Gerät gespeichert"
+  },
+  "aiSave": {
+    "message": "Anbieter verbinden"
+  },
+  "aiForget": {
+    "message": "Trennen und Schlüssel löschen"
+  },
+  "aiSaved": {
+    "message": "Einstellungen gespeichert. Öffne einen Songtext in Spotify, um KI zu verwenden."
+  },
+  "aiForgotten": {
+    "message": "Anbieter getrennt und Schlüssel gelöscht."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Gib eine HTTPS-Basis-URL ohne Zugangsdaten, Abfrage oder Fragment ein."
+  },
+  "aiPermission": {
+    "message": "Erlaube den Zugriff auf den gewählten Anbieter."
+  },
+  "aiTranslate": {
+    "message": "Lied übersetzen · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "KI-Übersetzung ausblenden · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Zeile erklären · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Diese Zeile erklären"
+  },
+  "aiPickHint": {
+    "message": "Wähle eine Zeile, um ihre Bedeutung zu sehen."
+  },
+  "aiWorking": {
+    "message": "Warten auf den KI-Anbieter…"
+  },
+  "aiSetupNeeded": {
+    "message": "Prüfe die Anbieter-Einstellungen und die Berechtigung."
+  },
+  "aiInputError": {
+    "message": "Liedtext oder Zielsprache liegen außerhalb der unterstützten Grenzen."
+  },
+  "aiBusy": {
+    "message": "Eine KI-Anfrage läuft bereits. Versuche es gleich erneut."
+  },
+  "aiAuthError": {
+    "message": "Der Anbieter verweigert den Zugriff. Prüfe Schlüssel und Modell."
+  },
+  "aiLimitError": {
+    "message": "Das Anbieterlimit ist erreicht. Versuche es später erneut."
+  },
+  "aiBadReply": {
+    "message": "Das Modell lieferte eine ungültige oder unvollständige Antwort. Erneut versuchen oder Modell wechseln."
+  },
+  "aiTimeout": {
+    "message": "Zeitüberschreitung bei der KI-Anfrage. Versuche es erneut."
+  },
+  "aiRequestError": {
+    "message": "Keine KI-Antwort. Prüfe Anbieter-URL und Modell und versuche es erneut."
   }
 }
