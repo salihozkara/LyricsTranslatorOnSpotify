@@ -1,4 +1,4 @@
-const catalog = require("../_locales/en/messages.json");
+const catalog = require("../src/_locales/en/messages.json");
 globalThis.chrome = {
   i18n: {
     getMessage(key, values = []) {

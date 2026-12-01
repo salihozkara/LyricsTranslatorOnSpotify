@@ -8,23 +8,23 @@ const targetNames = ["chrome", "firefox"];
 const requiredManifestKeys = ["manifest_version", "name", "version"];
 
 export const sourceFiles = [
-  "lyrics.css",
-  "localize.js",
   ...["en", "tr", "de", "es", "fr", "pt_BR"].map((locale) => `_locales/${locale}/messages.json`),
-  "app-core.js",
-  "platform.js",
-  "common.js",
-  "content.js",
-  "locals.js",
-  "popup.html",
-  "popup.js",
-  "styles.css",
+  "content/lyrics.css",
+  "content/spotify.js",
+  "content/translation.js",
   "editLanguages.html",
-  "editLanguages.js",
-  "editLanguages.css",
-  "icon-16.png",
-  "icon-48.png",
-  "icon-128.png",
+  "icons/icon-16.png",
+  "icons/icon-48.png",
+  "icons/icon-128.png",
+  "popup.html",
+  "popup/popup.css",
+  "popup/popup.js",
+  "settings/languages.css",
+  "settings/languages.js",
+  "shared/app-core.js",
+  "shared/languages.js",
+  "shared/localize.js",
+  "shared/platform.js",
   "LICENSE",
 ];
 
@@ -89,10 +89,16 @@ function validateManifest(manifest, targetName) {
   }
 }
 
+function resolveSourceFile(repositoryRoot, fileName) {
+  return fileName === "LICENSE"
+    ? path.join(repositoryRoot, fileName)
+    : path.join(repositoryRoot, "src", fileName);
+}
+
 async function validateSourceFiles(repositoryRoot) {
   await Promise.all(
     sourceFiles.map(async (fileName) => {
-      const sourcePath = path.resolve(repositoryRoot, fileName);
+      const sourcePath = resolveSourceFile(repositoryRoot, fileName);
       const stats = await fs.stat(sourcePath);
       if (!stats.isFile()) {
         throw new Error(`Allowlisted source is not a file: ${fileName}`);
@@ -183,15 +189,14 @@ async function validateBuildPaths(repositoryRoot) {
 
 async function preflightBuild(repositoryRoot) {
   const resolvedRepositoryRoot = path.resolve(repositoryRoot);
-  const rootManifest = await readJsonObject(
-    path.resolve(resolvedRepositoryRoot, "manifest.json"),
-  );
+  const sourceDirectory = path.join(resolvedRepositoryRoot, "src");
+  const rootManifest = await readJsonObject(path.join(sourceDirectory, "manifest.json"));
   const manifests = {};
 
   await Promise.all(
     targetNames.map(async (targetName) => {
       const overlay = await readJsonObject(
-        path.resolve(resolvedRepositoryRoot, "manifests", `${targetName}.json`),
+        path.join(sourceDirectory, "manifests", `${targetName}.json`),
       );
       const manifest = mergeManifestObjects(rootManifest, overlay);
       validateManifest(manifest, targetName);
@@ -222,7 +227,7 @@ async function writeTarget(buildPlan, targetName, log) {
     sourceFiles.map(async (fileName) => {
       const destination = path.resolve(targetDirectory, fileName);
       await fs.mkdir(path.dirname(destination), { recursive: true });
-      await fs.copyFile(path.resolve(buildPlan.repositoryRoot, fileName), destination);
+      await fs.copyFile(resolveSourceFile(buildPlan.repositoryRoot, fileName), destination);
     }),
   );
   await fs.writeFile(

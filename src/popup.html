@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="extensionName">Lyrics Translator on Spotify</title>
-  <link href="styles.css" rel="stylesheet">
+  <link href="popup/popup.css" rel="stylesheet">
 </head>
 <body>
   <main class="popup-shell">
     <header class="brand-header">
-      <img class="brand-icon" src="icon-48.png" alt="" width="44" height="44">
+      <img class="brand-icon" src="icons/icon-48.png" alt="" width="44" height="44">
       <div class="brand-copy">
         <h1 data-i18n="brand">Lyrics Translator</h1>
         <p id="connectionStatus" class="connection-status" data-i18n="checking"></p>
@@ -63,10 +63,10 @@
       <button id="editLanguages" class="button button-quiet" data-i18n="manage"></button>
     </div>
   </main>
-  <script src="locals.js"></script>
-  <script src="app-core.js"></script>
-  <script src="localize.js"></script>
-  <script src="platform.js"></script>
-  <script src="popup.js"></script>
+  <script src="shared/languages.js"></script>
+  <script src="shared/app-core.js"></script>
+  <script src="shared/localize.js"></script>
+  <script src="shared/platform.js"></script>
+  <script src="popup/popup.js"></script>
 </body>
 </html>

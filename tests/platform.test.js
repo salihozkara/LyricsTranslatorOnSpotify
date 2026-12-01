@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { create } = require("../platform.js");
+const { create } = require("../src/shared/platform.js");
 
 test("wraps callback-style Chrome storage and tabs", async () => {
   const calls = [];

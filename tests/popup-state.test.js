@@ -1,13 +1,13 @@
 require("./i18n-fixture.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-global.AppCore = require("../app-core.js");
+global.AppCore = require("../src/shared/app-core.js");
 const {
   createLatestIntentRunner,
   getControlDisabledState,
   getStatusPresentation,
   getPopupViewModel,
-} = require("../popup.js");
+} = require("../src/popup/popup.js");
 
 test("describes unsupported pages with an actionable message", () => {
   assert.deepEqual(getStatusPresentation("unsupported"), {

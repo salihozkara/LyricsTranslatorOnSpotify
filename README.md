@@ -25,7 +25,9 @@ npm test
 npm run check
 ```
 
-`npm run check` runs the test suite and packages both browsers. For a build without packaging, run `npm run build`. The root manifest and the overlays in `manifests/` use the same application files.
+`npm run check` runs the test suite and packages both browsers. For a build without packaging, run `npm run build`. Both builds share `src/manifest.json` and apply their browser-specific settings from `src/manifests/`.
+
+The extension entry pages are `src/popup.html` and `src/editLanguages.html`. Their scripts and styles live in `src/popup/` and `src/settings/`. Spotify lyric detection, translation, and styling live in `src/content/`. Both pages use the language catalog, localization helpers, and browser API wrappers in `src/shared/`.
 
 - **Chrome** — in `chrome://extensions`, enable Developer mode and load `dist/chrome` unpacked.
 - **Firefox** — in `about:debugging#/runtime/this-firefox`, load `dist/firefox/manifest.json` as a temporary add-on.

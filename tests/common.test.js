@@ -4,13 +4,13 @@ const {
   createLyricsLine,
   installDomGlobals,
 } = require("./dom-fixture.js");
-global.AppCore = require("../app-core.js");
+global.AppCore = require("../src/shared/app-core.js");
 const {
   resetSongLyrics,
   translateLyrics,
   translateSongLyrics,
   translateText,
-} = require("../common.js");
+} = require("../src/content/translation.js");
 
 function connectLyrics(t, text = "Original lyric") {
   const dom = installDomGlobals();

@@ -1,12 +1,12 @@
 require("./i18n-fixture.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-global.AppCore = require("../app-core.js");
+global.AppCore = require("../src/shared/app-core.js");
 const {
   createLanguageManager,
   getLanguageCounts,
   getLanguageView,
-} = require("../editLanguages.js");
+} = require("../src/settings/languages.js");
 
 const builtIn = [{ name: "English", code: "en" }, { name: "Türkçe", code: "tr" }];
 const custom = [{ name: "Klingon", code: "tlh" }];

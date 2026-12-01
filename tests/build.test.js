@@ -13,43 +13,31 @@ const packageModulePromise = import(pathToFileURL(packageScriptPath).href);
 const packagedFiles = [
   "LICENSE",
   ...["de", "en", "es", "fr", "pt_BR", "tr"].map((locale) => `_locales/${locale}/messages.json`),
-  "app-core.js",
-  "common.js",
-  "content.js",
-  "editLanguages.css",
+  "content/lyrics.css",
+  "content/spotify.js",
+  "content/translation.js",
   "editLanguages.html",
-  "editLanguages.js",
-  "icon-128.png",
-  "icon-16.png",
-  "icon-48.png",
-  "localize.js",
-  "locals.js",
-  "lyrics.css",
+  "icons/icon-128.png",
+  "icons/icon-16.png",
+  "icons/icon-48.png",
   "manifest.json",
-  "platform.js",
   "popup.html",
-  "popup.js",
-  "styles.css",
+  "popup/popup.css",
+  "popup/popup.js",
+  "settings/languages.css",
+  "settings/languages.js",
+  "shared/app-core.js",
+  "shared/languages.js",
+  "shared/localize.js",
+  "shared/platform.js",
 ];
 
 function createRepositoryFixture(t) {
   const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "lyrics-build-test-"));
   const repositoryRoot = path.join(temporaryRoot, "repository");
-  fs.mkdirSync(path.join(repositoryRoot, "manifests"), { recursive: true });
-
-  for (const fileName of packagedFiles.filter((fileName) => fileName !== "manifest.json")) {
-    fs.mkdirSync(path.dirname(path.join(repositoryRoot, fileName)), { recursive: true });
-    fs.copyFileSync(fileName, path.join(repositoryRoot, fileName));
-  }
-  fs.copyFileSync("manifest.json", path.join(repositoryRoot, "manifest.json"));
-  fs.copyFileSync(
-    path.join("manifests", "chrome.json"),
-    path.join(repositoryRoot, "manifests", "chrome.json"),
-  );
-  fs.copyFileSync(
-    path.join("manifests", "firefox.json"),
-    path.join(repositoryRoot, "manifests", "firefox.json"),
-  );
+  fs.mkdirSync(repositoryRoot);
+  fs.cpSync("src", path.join(repositoryRoot, "src"), { recursive: true });
+  fs.copyFileSync("LICENSE", path.join(repositoryRoot, "LICENSE"));
   fs.copyFileSync("package.json", path.join(repositoryRoot, "package.json"));
 
   t.after(() => {
@@ -92,7 +80,7 @@ function readStoredZip(zipPath) {
 
 test("builds loadable Chrome and Firefox manifests from one source", () => {
   runBuild();
-  const sourceManifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+  const sourceManifest = JSON.parse(fs.readFileSync("src/manifest.json", "utf8"));
   const packageMetadata = JSON.parse(fs.readFileSync("package.json", "utf8"));
   const chrome = JSON.parse(fs.readFileSync("dist/chrome/manifest.json", "utf8"));
   const firefox = JSON.parse(fs.readFileSync("dist/firefox/manifest.json", "utf8"));
@@ -105,7 +93,11 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
   assert.equal(chrome.browser_specific_settings, undefined);
   assert.equal(firefox.browser_specific_settings.gecko.id, "lyrics_translator@firefox");
   assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "115.0");
-  assert.deepEqual(chrome.content_scripts[0].js, ["app-core.js", "common.js", "content.js"]);
+  assert.deepEqual(chrome.content_scripts[0].js, [
+    "shared/app-core.js",
+    "content/translation.js",
+    "content/spotify.js",
+  ]);
   assert.equal(fs.existsSync(path.join("dist/chrome", "popup.html")), true);
   assert.equal(fs.existsSync(path.join("dist/firefox", "editLanguages.html")), true);
 });
@@ -155,7 +147,7 @@ test("invalid Firefox input leaves both existing target outputs unchanged", asyn
   fs.mkdirSync(path.dirname(firefoxMarker), { recursive: true });
   fs.writeFileSync(chromeMarker, "keep chrome", "utf8");
   fs.writeFileSync(firefoxMarker, "keep firefox", "utf8");
-  fs.writeFileSync(path.join(repositoryRoot, "manifests", "firefox.json"), "[]\n", "utf8");
+  fs.writeFileSync(path.join(repositoryRoot, "src", "manifests", "firefox.json"), "[]\n", "utf8");
 
   await assert.rejects(
     buildRepository(repositoryRoot, { log() {} }),
@@ -200,7 +192,15 @@ test("creates store ZIPs with extension files and manifest at the archive root",
   for (const archivePath of archives) {
     const entries = readStoredZip(archivePath);
     assert.deepEqual([...entries.keys()].sort(), packagedFiles);
-    assert.equal(entries.has("manifest.json"), true);
+    const manifest = JSON.parse(entries.get("manifest.json").toString("utf8"));
+    for (const page of [manifest.action.default_popup, "editLanguages.html"]) {
+      const html = entries.get(page).toString("utf8");
+      const assets = html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g);
+      for (const [, asset] of assets) {
+        const assetPath = path.posix.join(path.posix.dirname(page), asset);
+        assert.ok(entries.has(assetPath), `${page} references missing asset: ${asset}`);
+      }
+    }
   }
 
   const chromeManifest = JSON.parse(

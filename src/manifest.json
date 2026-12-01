@@ -5,9 +5,9 @@
   "description": "__MSG_extensionDescription__",
   "author": "Salih Özkara",
   "icons": {
-    "16": "icon-16.png",
-    "48": "icon-48.png",
-    "128": "icon-128.png"
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   },
   "permissions": [
     "activeTab",
@@ -23,12 +23,12 @@
         "https://open.spotify.com/*"
       ],
       "js": [
-        "app-core.js",
-        "common.js",
-        "content.js"
+        "shared/app-core.js",
+        "content/translation.js",
+        "content/spotify.js"
       ],
       "css": [
-        "lyrics.css"
+        "content/lyrics.css"
       ]
     }
   ],

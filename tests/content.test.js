@@ -6,15 +6,15 @@ const {
   installDomGlobals,
 } = require("./dom-fixture.js");
 
-const commonPath = require.resolve("../common.js");
-const contentPath = require.resolve("../content.js");
+const commonPath = require.resolve("../src/content/translation.js");
+const contentPath = require.resolve("../src/content/spotify.js");
 
 function installExtension(t, beforeLoad = () => {}) {
   const dom = installDomGlobals();
   const originalGlobals = new Map();
   const requests = [];
   const replacements = {
-    AppCore: require("../app-core.js"),
+    AppCore: require("../src/shared/app-core.js"),
     SongLyricsSelector: '[data-testid="lyrics-line"]',
     TranslationLineClass: "lyrics-translator-line",
     browser: {

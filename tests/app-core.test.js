@@ -8,7 +8,7 @@ const {
   getAvailableLanguages,
   isSpotifyUrl,
   summarizeTranslationResults,
-} = require("../app-core.js");
+} = require("../src/shared/app-core.js");
 
 test("normalizes missing settings without discarding existing custom languages", () => {
   const legacy = [{ name: "Legacy", code: "legacy_code" }];
