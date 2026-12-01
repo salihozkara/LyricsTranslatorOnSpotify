@@ -2,7 +2,7 @@
 
 Read the translation under each original lyric while listening in the Spotify web player.
 
-[Chrome Web Store](https://chromewebstore.google.com/detail/lyrics-translator-on-spot/emhdnlfohgdjhebkefiandcofgldlcko) · [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/lyrics-translator-on-spotify/) · [Watch the 22-second demo](https://youtu.be/D53BbH1xqtE) · [Privacy](PRIVACY.md) · [Support](https://github.com/salihozkara/LyricsTranslatorOnSpotify/issues)
+[Chrome Web Store](https://chromewebstore.google.com/detail/lyrics-translator-on-spot/emhdnlfohgdjhebkefiandcofgldlcko) · [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/lyrics-translator-on-spotify/) · [Watch the 32-second demo](https://youtu.be/BXrbcI6ReI4) · [Privacy](PRIVACY.md) · [Support](https://github.com/salihozkara/LyricsTranslatorOnSpotify/issues)
 
 ![The extension showing three original English demo lines with Spanish translations](docs/bilingual-lyrics.png)
 
