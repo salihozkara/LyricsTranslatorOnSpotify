@@ -427,5 +427,23 @@
   },
   "aiRequestError": {
     "message": "Keine KI-Antwort. Prüfe Anbieter-URL und Modell und versuche es erneut."
+  },
+  "googleConsentTitle": {
+    "message": "Datenfreigabe für Google Übersetzer"
+  },
+  "googleConsentDetail": {
+    "message": "Darf die Erweiterung jede in Spotify angezeigte Originalzeile und deine Zielsprache zur Übersetzung an Google Übersetzer (translate.googleapis.com) senden? Google sieht deine IP-Adresse. Ist die automatische Übersetzung aktiv, beginnt sie nach der Freigabe in offenen Spotify-Tabs und bei neuen Zeilen. Du kannst die Entscheidung im Erweiterungsmenü ändern."
+  },
+  "googleAllow": {
+    "message": "Senden der Songtexte erlauben"
+  },
+  "googleDecline": {
+    "message": "Keine Songtexte senden"
+  },
+  "googleAllowed": {
+    "message": "Songtexte dürfen an Google Übersetzer gesendet werden."
+  },
+  "googleBlocked": {
+    "message": "Das Senden von Songtexten an Google Übersetzer ist gesperrt."
   }
 }

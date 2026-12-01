@@ -5,6 +5,18 @@ const SongLyricsSelector = '[data-testid="lyrics-line"]';
 const TranslationRequestTimeoutMs = 15000;
 const translationGenerations = new WeakMap();
 const activeTranslationRequests = new WeakMap();
+const googleRequests = new Set();
+
+async function canSendGoogleLyrics() {
+  try {
+    const runtime = (globalThis.browser || globalThis.chrome).runtime;
+    if (runtime.getURL("/").startsWith("chrome-extension://")) return true;
+    // Firefox exposes the permissions API in the background, outside content scripts.
+    return (await runtime.sendMessage({ type: "google:consent" })) === true;
+  } catch {
+    return false;
+  }
+}
 
 async function translateText(
   text,
@@ -16,6 +28,7 @@ async function translateText(
     text
   )}`;
   const controller = new AbortController();
+  googleRequests.add(controller);
   const boundedTimeout =
     Number.isFinite(timeoutMs) && timeoutMs > 0
       ? timeoutMs
@@ -30,6 +43,7 @@ async function translateText(
     }, boundedTimeout);
   });
   const request = Promise.resolve().then(async () => {
+    if (!await canSendGoogleLyrics() || controller.signal.aborted) throw new Error("Google translation is blocked");
     const response = await fetchImpl(url, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
 
     if (!response.ok) {
@@ -61,6 +75,7 @@ async function translateText(
     throw error;
   } finally {
     clearTimeout(timeoutId);
+    googleRequests.delete(controller);
   }
 }
 
@@ -265,6 +280,9 @@ let translationRun = 0;
 async function translateRows(rows, targetLanguage, color, run) {
   const remaining = Array.from(rows);
   const results = Array(remaining.length).fill("skipped");
+  if (remaining.length && !await canSendGoogleLyrics()) {
+    return { ...globalThis.AppCore.summarizeTranslationResults(results), state: "google-blocked" };
+  }
   let next = 0;
   async function worker() {
     while (run === translationRun && next < remaining.length) {
@@ -300,6 +318,11 @@ async function resetSongLyrics(root = document) {
   return globalThis.AppCore.summarizeTranslationResults(results);
 }
 
+function stopGoogleTranslation() {
+  for (const controller of googleRequests) controller.abort();
+  return resetSongLyrics();
+}
+
 async function changeColor(color, root = document) {
   const results = getSongLyrics(root).map((lyrics) => {
     const lines = getTranslationLines(lyrics);
@@ -318,6 +341,7 @@ const translationApi = {
   translateRows,
   currentTranslationRun,
   resetSongLyrics,
+  stopGoogleTranslation,
   changeColor,
 };
 

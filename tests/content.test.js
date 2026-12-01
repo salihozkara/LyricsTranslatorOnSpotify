@@ -9,7 +9,7 @@ const {
 const commonPath = require.resolve("../src/content/translation.js");
 const contentPath = require.resolve("../src/content/spotify.js");
 
-function installExtension(t, beforeLoad = () => {}) {
+function installExtension(t, beforeLoad = () => {}, runtime = {}) {
   const dom = installDomGlobals();
   const originalGlobals = new Map();
   const requests = [];
@@ -19,7 +19,9 @@ function installExtension(t, beforeLoad = () => {}) {
     TranslationLineClass: "lyrics-translator-line",
     browser: {
       runtime: {
+        getURL: () => "chrome-extension://test/",
         onMessage: { addListener() {} },
+        ...runtime,
       },
       storage: {
         sync: {
@@ -136,4 +138,34 @@ test("retranslates added descendants and character-data changes without an obser
     current.lyrics.getElementsByClassName("lyrics-translator-line").length,
     1
   );
+});
+
+test("Firefox upgrade with auto-translate enabled leaves startup, observer and manual requests blocked until consent", async t => {
+  let allowed = false, onMessage;
+  const { document, requests } = installExtension(t, doc => {
+    doc.body.append(createSurface(doc, "First").surface);
+  }, {
+    getURL: () => "moz-extension://test/",
+    onMessage: { addListener(handler) { onMessage = handler; } },
+    async sendMessage(message) {
+      assert.equal(message.type, "google:consent");
+      return allowed;
+    },
+  });
+  const translate = () => new Promise(resolve => {
+    onMessage({ type: "lyrics:translate", targetLanguage: "tr", lyricsColor: "#abcdef" }, {}, resolve);
+  });
+  await flushAsyncWork();
+  document.body.append(createSurface(document, "Second").surface);
+  await flushAsyncWork();
+  assert.equal((await translate()).summary.state, "google-blocked");
+  assert.deepEqual(requests, []);
+  allowed = true;
+  assert.equal((await translate()).summary.translated, 2);
+  assert.deepEqual(requests.sort(), ["First", "Second"]);
+  allowed = false;
+  document.body.append(createSurface(document, "Third").surface);
+  await flushAsyncWork();
+  assert.equal((await translate()).summary.state, "google-blocked");
+  assert.equal(requests.length, 2);
 });

@@ -427,5 +427,23 @@
   },
   "aiRequestError": {
     "message": "Could not get an AI response. Check the provider URL and model, then try again."
+  },
+  "googleConsentTitle": {
+    "message": "Google Translate data permission"
+  },
+  "googleConsentDetail": {
+    "message": "Allow this extension to send each original lyric line shown in Spotify and your target language to Google Translate (translate.googleapis.com) for translation? Google receives your IP address. If Auto-translate is on, allowing resumes it in open Spotify tabs and for new lyrics. You can change this choice in the extension popup."
+  },
+  "googleAllow": {
+    "message": "Allow sending lyrics"
+  },
+  "googleDecline": {
+    "message": "Do not send lyrics"
+  },
+  "googleAllowed": {
+    "message": "Sending lyrics to Google Translate is allowed."
+  },
+  "googleBlocked": {
+    "message": "Sending lyrics to Google Translate is blocked."
   }
 }

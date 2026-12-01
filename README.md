@@ -12,6 +12,8 @@ Read the translation under each original lyric while listening in the Spotify we
 2. Open the extension, choose a target language, and select **Translate lyrics**.
 3. Enable **Auto-translate** to translate new lyrics as Spotify displays them. Use **Translation color** to adjust the text or **Reset lyrics** to remove the translations.
 
+On Firefox versions without built-in data consent, choose **Allow sending lyrics** to enable Google translation. To change your choice later, open **Google Translate data permission** in the extension popup.
+
 The extension provides 80 built-in target languages. The popup and language settings are available in English, Turkish, Spanish, German, French, and Brazilian Portuguese. In **Edit languages**, search by native name or code, hide languages, or add a code supported by Google Translate.
 
 The extension needs visible lyric lines in the web player and a connection to the selected translation service. If a song has no lyrics in Spotify, try a song that does. After updating the extension, refresh any Spotify tabs that were already open.

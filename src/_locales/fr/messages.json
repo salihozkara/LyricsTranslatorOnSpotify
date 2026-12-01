@@ -427,5 +427,23 @@
   },
   "aiRequestError": {
     "message": "Réponse IA indisponible. Vérifiez l’URL et le modèle, puis réessayez."
+  },
+  "googleConsentTitle": {
+    "message": "Autorisation d’envoi à Google Traduction"
+  },
+  "googleConsentDetail": {
+    "message": "Autorisez-vous l’extension à envoyer chaque vers original affiché dans Spotify et votre langue cible à Google Traduction (translate.googleapis.com) pour le traduire ? Google reçoit votre adresse IP. Si la traduction automatique est activée, votre accord la relance dans les onglets Spotify ouverts et pour les nouveaux vers. Vous pouvez modifier ce choix dans le menu de l’extension."
+  },
+  "googleAllow": {
+    "message": "Autoriser l’envoi des paroles"
+  },
+  "googleDecline": {
+    "message": "Ne pas envoyer les paroles"
+  },
+  "googleAllowed": {
+    "message": "L’envoi des paroles à Google Traduction est autorisé."
+  },
+  "googleBlocked": {
+    "message": "L’envoi des paroles à Google Traduction est bloqué."
   }
 }

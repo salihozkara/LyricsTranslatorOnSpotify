@@ -427,5 +427,23 @@
   },
   "aiRequestError": {
     "message": "AI yanıtı alınamadı. Sağlayıcı adresini ve modeli kontrol edip tekrar dene."
+  },
+  "googleConsentTitle": {
+    "message": "Google Translate veri gönderme izni"
+  },
+  "googleConsentDetail": {
+    "message": "Eklenti, çeviri için Spotify’da gösterilen her özgün dizeyi ve hedef dilini Google Translate’e (translate.googleapis.com) gönderebilir mi? Google IP adresini görür. Otomatik çeviri açıksa izin verdiğinde açık Spotify sekmelerindeki sözler ve yeni dizeler çevrilir. Kararını eklenti menüsünden değiştirebilirsin."
+  },
+  "googleAllow": {
+    "message": "Sözlerin gönderilmesine izin ver"
+  },
+  "googleDecline": {
+    "message": "Sözleri gönderme"
+  },
+  "googleAllowed": {
+    "message": "Google Translate’e söz gönderme izni açık."
+  },
+  "googleBlocked": {
+    "message": "Google Translate’e söz gönderimi engellendi."
   }
 }

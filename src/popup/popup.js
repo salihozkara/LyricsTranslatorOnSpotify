@@ -32,6 +32,7 @@
       case "unchanged": return status("neutral", "unchanged", message("unchangedHint"));
       case "reset": return translated ? status("success", "restored", message("changedLines", translated)) : status("neutral", "nothing");
       case "color": return translated ? status("success", "colorUpdated", message("changedLines", translated)) : status("neutral", "colorSaved", message("nextColor"));
+      case "google-blocked": return status("warning", "googleBlocked");
       case "no-languages": return status("warning", "add", message("enableHint"));
       case "error": return status("danger", "notReady", message("refresh"));
       case "settings-error": return status("danger", "saveError");
@@ -153,6 +154,7 @@
       platform: global.ExtensionPlatform.create(),
       viewModel: null,
       actionInFlight: false,
+      googleAllowed: false,
     };
 
     function renderStatus(presentation) {
@@ -190,7 +192,7 @@
       for (const button of elements.colorPresetButtons) {
         button.disabled = disabled.colorPresets;
       }
-      elements.translateButton.disabled = disabled.translate;
+      elements.translateButton.disabled = disabled.translate || !state.googleAllowed;
       elements.resetButton.disabled = disabled.reset;
       elements.actionStatus.setAttribute(
         "aria-busy",
@@ -215,7 +217,7 @@
           ? getStatusPresentation("unsupported")
           : model.availableLanguages.length === 0
             ? getStatusPresentation("no-languages")
-            : getStatusPresentation("ready")
+            : getStatusPresentation(state.googleAllowed ? "ready" : "google-blocked")
       );
       updateDisabledState();
     }
@@ -229,7 +231,7 @@
       if (!state.viewModel?.canReset) {
         return;
       }
-      if (action === "translate" && !state.viewModel.canTranslate) {
+      if (action === "translate" && (!state.googleAllowed || !state.viewModel.canTranslate)) {
         return;
       }
 
@@ -375,8 +377,11 @@
     return Promise.all([
       state.platform.getSettings(SETTINGS_KEYS),
       state.platform.getActiveTab(),
+      global.AppCore.getGoogleConsent().catch(() => ({ allowed: false })),
     ])
-      .then(async ([storedSettings, tab]) => {
+      .then(async ([storedSettings, tab, consent]) => {
+        state.googleAllowed = consent.allowed;
+        document.getElementById("googleConsentLink").hidden = !consent.custom;
         const model = getPopupViewModel(
           storedSettings,
           getBuiltInLanguages(),

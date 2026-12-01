@@ -427,5 +427,23 @@
   },
   "aiRequestError": {
     "message": "Não foi possível obter resposta da IA. Confira a URL e o modelo e tente de novo."
+  },
+  "googleConsentTitle": {
+    "message": "Permissão para enviar letras ao Google Tradutor"
+  },
+  "googleConsentDetail": {
+    "message": "Permitir que a extensão envie cada verso original exibido no Spotify e seu idioma de destino ao Google Tradutor (translate.googleapis.com) para tradução? O Google recebe seu endereço IP. Se a tradução automática estiver ativada, ao permitir, ela será retomada nas abas abertas do Spotify e para novos versos. Você pode mudar sua escolha no menu da extensão."
+  },
+  "googleAllow": {
+    "message": "Permitir o envio de letras"
+  },
+  "googleDecline": {
+    "message": "Não enviar letras"
+  },
+  "googleAllowed": {
+    "message": "O envio de letras ao Google Tradutor está permitido."
+  },
+  "googleBlocked": {
+    "message": "O envio de letras ao Google Tradutor está bloqueado."
   }
 }

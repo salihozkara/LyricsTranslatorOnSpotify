@@ -112,6 +112,13 @@ if (observationRoot) {
 }
 void translateWhenEnabled(document.querySelectorAll(SongLyricsSelector));
 
+extensionStorage?.onChanged?.addListener((changes, area) => {
+  const choice = changes.googleLyricsConsent;
+  if (area !== "local" || !choice || choice.oldValue === choice.newValue) return;
+  if (choice.newValue === true) void translateWhenEnabled(document.querySelectorAll(SongLyricsSelector));
+  else void stopGoogleTranslation();
+});
+
 extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
   const run = async () => {
     switch (message?.type) {

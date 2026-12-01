@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="googleConsentTitle">Google Translate data permission</title>
+  <link href="settings/languages.css" rel="stylesheet">
+</head>
+<body>
+  <main class="settings-shell">
+    <header class="page-title">
+      <img src="icons/icon-48.png" width="48" height="48" alt="">
+      <h1 data-i18n="googleConsentTitle"></h1>
+    </header>
+    <section class="panel">
+      <p data-i18n="googleConsentDetail"></p>
+      <button id="allow" class="button button-secondary" type="button" data-i18n="googleAllow" disabled></button>
+      <button id="decline" class="button button-secondary" type="button" data-i18n="googleDecline" disabled></button>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="shared/app-core.js"></script>
+  <script src="shared/localize.js"></script>
+  <script src="settings/google-consent.js"></script>
+</body>
+</html>

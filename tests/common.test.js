@@ -4,9 +4,11 @@ const {
   createLyricsLine,
   installDomGlobals,
 } = require("./dom-fixture.js");
+globalThis.chrome = { runtime: { getURL: () => "chrome-extension://test/" } };
 global.AppCore = require("../src/shared/app-core.js");
 const {
   resetSongLyrics,
+  stopGoogleTranslation,
   translateLyrics,
   translateSongLyrics,
   translateText,
@@ -318,4 +320,52 @@ test("reset stops queued rows and prevents late responses from restoring transla
   assert.equal((await pending).skipped, 7);
   assert.equal(calls.mock.callCount(), 3);
   assert.equal(document.querySelectorAll(".lyrics-translator-line").length, 0);
+});
+
+test("the Google transport fails closed for missing or unreadable Firefox consent", async t => {
+  const runtime = { getURL: () => "moz-extension://test/" };
+  t.mock.method(globalThis.chrome.runtime, "getURL", runtime.getURL);
+  for (const response of [false, undefined, { allowed: true }, new Error("unavailable")]) {
+    globalThis.chrome.runtime.sendMessage = async () => {
+      if (response instanceof Error) throw response;
+      return response;
+    };
+    await assert.rejects(translateText("line", "tr", () => assert.fail("unexpected fetch")), /Google translation is blocked/);
+  }
+  delete globalThis.chrome.runtime.sendMessage;
+});
+
+test("revocation after a batch starts is checked again at the network boundary", async t => {
+  const { document } = connectLyrics(t, "In flight");
+  t.mock.method(globalThis.chrome.runtime, "getURL", () => "moz-extension://test/");
+  let checks = 0;
+  globalThis.chrome.runtime.sendMessage = async () => ++checks === 1;
+  t.after(() => { delete globalThis.chrome.runtime.sendMessage; });
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("unexpected fetch"));
+  t.mock.method(console, "error", () => {});
+  assert.equal((await translateSongLyrics("tr", "#abcdef", document)).failed, 1);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("withdrawal cancels active transports and a delayed affirmative consent reply cannot start a request", async t => {
+  connectLyrics(t);
+  t.mock.method(globalThis.chrome.runtime, "getURL", () => "moz-extension://test/");
+  const consent = deferred();
+  const started = deferred();
+  let reads = 0;
+  globalThis.chrome.runtime.sendMessage = async () => ++reads === 1 || consent.promise;
+  t.after(() => { delete globalThis.chrome.runtime.sendMessage; });
+  const active = translateText("active", "tr", (_url, { signal }) => new Promise((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason));
+    started.resolve();
+  }));
+  await started.promise;
+  const secondFetch = t.mock.fn(() => assert.fail("unexpected fetch"));
+  const delayed = translateText("delayed", "tr", secondFetch);
+  await Promise.resolve();
+  const settlements = Promise.all([assert.rejects(active), assert.rejects(delayed, /Google translation is blocked/)]);
+  await stopGoogleTranslation();
+  consent.resolve(true);
+  await settlements;
+  assert.equal(secondFetch.mock.callCount(), 0);
 });

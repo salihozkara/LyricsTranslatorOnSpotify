@@ -76,3 +76,32 @@ test("summarizes translated, skipped, and failed lyric lines", () => {
   assert.equal(summarizeTranslationResults([]).state, "empty");
   assert.equal(summarizeTranslationResults(["skipped"]).state, "unchanged");
 });
+
+test("Firefox checks actual website consent when present, otherwise only a local affirmative decision", async () => {
+  let permissions = {}, choice;
+  const api = {
+    runtime: { getURL: () => "moz-extension://test/" },
+    permissions: { async getAll() { return permissions; } },
+    storage: {
+      local: { async get(key) { assert.equal(key, "googleLyricsConsent"); return { [key]: choice }; } },
+      sync: { get() { assert.fail("a synced preference cannot grant consent"); } },
+    },
+  };
+  const { getGoogleConsent } = require("../src/shared/app-core.js");
+  for (choice of [undefined, null, "true", false]) {
+    const state = await getGoogleConsent(api);
+    assert.equal(state.allowed, false);
+    assert.equal(state.decided, choice === false);
+  }
+  choice = true;
+  assert.deepEqual(await getGoogleConsent(api), { custom: true, decided: true, allowed: true });
+  for (const native of [[], null, ["authenticationInfo"]]) {
+    permissions = { data_collection: native };
+    assert.equal((await getGoogleConsent(api)).allowed, false);
+  }
+  permissions.data_collection = ["websiteContent"];
+  choice = false;
+  assert.deepEqual(await getGoogleConsent(api), { allowed: true });
+  api.permissions.getAll = async () => { throw new Error("unavailable"); };
+  await assert.rejects(getGoogleConsent(api), /unavailable/);
+});

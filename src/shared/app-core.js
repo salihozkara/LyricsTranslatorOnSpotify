@@ -14,6 +14,16 @@
     return i18n.getMessage(key, values.map(String));
   }
 
+  async function getGoogleConsent(api = global.browser || global.chrome) {
+    if (api.runtime.getURL("/").startsWith("chrome-extension://")) return { allowed: true };
+    const permissions = await api.permissions.getAll();
+    if ("data_collection" in permissions) {
+      return { allowed: Array.isArray(permissions.data_collection) && permissions.data_collection.includes("websiteContent") };
+    }
+    const { googleLyricsConsent } = await api.storage.local.get("googleLyricsConsent");
+    return { custom: true, decided: typeof googleLyricsConsent === "boolean", allowed: googleLyricsConsent === true };
+  }
+
   function normalizeLanguageCode(value) {
     return String(value ?? "").trim().toLowerCase();
   }
@@ -142,6 +152,7 @@
 
   const api = {
     DEFAULT_SETTINGS,
+    getGoogleConsent,
     message,
     normalizeLanguageCode,
     normalizeSettings,

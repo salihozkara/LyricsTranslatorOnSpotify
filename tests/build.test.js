@@ -16,12 +16,14 @@ const packagedFiles = [
   "ai/background.js",
   "ai/provider.js",
   "aiSettings.html",
+  "background/firefox-consent.js",
   "content/ai.css",
   "content/ai.js",
   "content/lyrics.css",
   "content/spotify.js",
   "content/translation.js",
   "editLanguages.html",
+  "googleConsent.html",
   "icons/icon-128.png",
   "icons/icon-16.png",
   "icons/icon-48.png",
@@ -31,6 +33,7 @@ const packagedFiles = [
   "popup/popup.js",
   "settings/ai.css",
   "settings/ai.js",
+  "settings/google-consent.js",
   "settings/languages.css",
   "settings/languages.js",
   "shared/app-core.js",
@@ -100,7 +103,7 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
   assert.deepEqual(chrome.optional_host_permissions, ["https://*/*"]);
   assert.deepEqual(firefox.optional_permissions, ["https://*/*"]);
   assert.deepEqual(chrome.background, { service_worker: "ai/background.js" });
-  assert.deepEqual(firefox.background.scripts, ["ai/provider.js", "ai/background.js"]);
+  assert.deepEqual(firefox.background.scripts, ["shared/app-core.js", "background/firefox-consent.js", "ai/provider.js", "ai/background.js"]);
   assert.equal(chrome.host_permissions, undefined);
   assert.equal(firefox.host_permissions, undefined);
   assert.equal(chrome.browser_specific_settings, undefined);
@@ -208,7 +211,7 @@ test("creates store ZIPs with extension files and manifest at the archive root",
     const entries = readStoredZip(archivePath);
     assert.deepEqual([...entries.keys()].sort(), packagedFiles);
     const manifest = JSON.parse(entries.get("manifest.json").toString("utf8"));
-    for (const page of [manifest.action.default_popup, "editLanguages.html", "aiSettings.html"]) {
+    for (const page of [manifest.action.default_popup, "editLanguages.html", "aiSettings.html", "googleConsent.html"]) {
       const html = entries.get(page).toString("utf8");
       const assets = html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g);
       for (const [, asset] of assets) {
