@@ -339,7 +339,7 @@
     "message": "Traduction et explication par IA"
   },
   "aiSetupHint": {
-    "message": "Connectez votre fournisseur compatible avec OpenAI. Quand vous choisissez une action IA dans Spotify, il reçoit votre clé API, la langue cible et les paroles affichées ou la ligne choisie avec au plus deux lignes avant et après. La clé est conservée dans ce navigateur. Des frais peuvent s’appliquer."
+    "message": "Connectez votre fournisseur compatible avec OpenAI. Quand vous choisissez une action IA dans Spotify, il reçoit votre clé API, la langue cible et les paroles affichées ou la ligne choisie avec au plus deux lignes avant et après. La clé reste en mémoire pendant cette session de navigation. Des frais peuvent s’appliquer."
   },
   "aiEndpoint": {
     "message": "URL de base de l’API du fournisseur"
@@ -351,7 +351,7 @@
     "message": "Clé API"
   },
   "aiKeySaved": {
-    "message": "Enregistrée sur cet appareil"
+    "message": "Disponible pour cette session"
   },
   "aiSave": {
     "message": "Connecter le fournisseur"
@@ -445,5 +445,11 @@
   },
   "googleBlocked": {
     "message": "L’envoi des paroles à Google Traduction est bloqué."
+  },
+  "aiReenterKey": {
+    "message": "Saisissez à nouveau votre clé API pour vous connecter. L’adresse du fournisseur et le modèle sont déjà renseignés."
+  },
+  "aiSettingsChanged": {
+    "message": "Les paramètres ont changé dans un autre onglet. Vérifiez les valeurs et réessayez."
   }
 }

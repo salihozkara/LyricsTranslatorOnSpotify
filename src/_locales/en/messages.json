@@ -339,7 +339,7 @@
     "message": "AI translation and explanations"
   },
   "aiSetupHint": {
-    "message": "Connect your own OpenAI-compatible provider. When you choose an AI action on Spotify, it receives your API key, target language, and the displayed lyrics or the selected line with up to two lines on either side. Your key stays in this browser between requests. Provider charges may apply."
+    "message": "Connect your own OpenAI-compatible provider. When you choose an AI action on Spotify, it receives your API key, target language, and the displayed lyrics or the selected line with up to two lines on either side. The key is held in memory for this browser session. Provider charges may apply."
   },
   "aiEndpoint": {
     "message": "Provider API base URL"
@@ -351,7 +351,7 @@
     "message": "API key"
   },
   "aiKeySaved": {
-    "message": "Saved on this device"
+    "message": "Available for this session"
   },
   "aiSave": {
     "message": "Connect provider"
@@ -445,5 +445,11 @@
   },
   "googleBlocked": {
     "message": "Sending lyrics to Google Translate is blocked."
+  },
+  "aiReenterKey": {
+    "message": "Enter your API key again to connect. Your provider URL and model are already filled in."
+  },
+  "aiSettingsChanged": {
+    "message": "Settings changed in another tab. Check the current values and try again."
   }
 }

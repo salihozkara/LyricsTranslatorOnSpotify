@@ -4,6 +4,6 @@ Abra uma música em open.spotify.com e acesse a letra. Abra a extensão, escolha
 
 Escolha a cor da tradução, remova os versos traduzidos ou edite sua lista de idiomas. A interface está disponível em português do Brasil, inglês, turco, espanhol, alemão e francês.
 
-A tradução padrão usa o Google Tradutor. Conecte seu próprio provedor compatível com OpenAI e escolha um modelo para traduzir a música no Spotify ou pedir a explicação de um verso. O provedor recebe a letra exibida ou o verso selecionado com os versos próximos. A chave de API fica salva neste perfil do navegador e é enviada ao provedor quando você usa a IA. O provedor pode cobrar pelas solicitações.
+A tradução padrão usa o Google Tradutor. Conecte seu próprio provedor compatível com OpenAI e escolha um modelo para traduzir a música no Spotify ou pedir a explicação de um verso. O provedor recebe a letra exibida ou o verso selecionado com os versos próximos. A chave de API fica na memória durante esta sessão do navegador e é enviada ao provedor quando você usa a IA. O provedor pode cobrar pelas solicitações.
 
 Uma extensão independente de Salih Özkara.

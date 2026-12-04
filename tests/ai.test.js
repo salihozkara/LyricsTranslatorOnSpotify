@@ -57,38 +57,178 @@ test("reports authentication, quota and invalid provider responses without echoi
   }
 });
 
-test("background accepts Spotify top frames, checks optional permissions and returns only public settings", async () => {
-  let listener, grants = {}, allowed = false, queries = 0;
-  const event = { addListener() {} };
-  const chrome = {
-    runtime: { id: "extension", onMessage: { addListener(fn) { listener = fn; } } },
-    storage: { local: { async get() { return { aiProvider: config }; } }, onChanged: event },
-    tabs: { onRemoved: event },
-    permissions: { async getAll() { return grants; }, async contains() { return allowed; } },
-  };
-  vm.runInNewContext(fs.readFileSync("src/ai/background.js", "utf8"), {
-    chrome, AbortController, setTimeout, clearTimeout,
-    LyricsAIProvider: { ...provider, async query() { queries++; return ["A", "B"]; } },
-  });
-  const sender = { id: "extension", tab: { id: 1 }, frameId: 0, url: "https://open.spotify.com/lyrics" };
-  for (const bad of [{ ...sender, frameId: 1 }, { ...sender, id: "other" }, { ...sender, url: "https://open.spotify.com.example/" }]) {
-    assert.equal(listener({ type: "ai:info" }, bad, () => assert.fail("untrusted sender")), false);
+function background({ metadata, credential, dataCollection, granted = true, query, setAccessLevel } = {}) {
+  const calls = [], notices = [], areas = {}, origins = new Set(granted ? ["https://model.example/*"] : []);
+  let listener, changed, installed, nextRevision = 0;
+  function area(name, data) {
+    areas[name] = data;
+    async function write(key, value) {
+      const oldValue = data[key];
+      if (value === undefined) delete data[key]; else data[key] = value;
+      if (oldValue !== value) changed?.({ [key]: { oldValue, newValue: value } }, name);
+    }
+    return {
+      async get(key) { return { [key]: data[key] }; },
+      async set(values) { for (const [key, value] of Object.entries(values)) await write(key, value); },
+      async remove(key) { await write(key, undefined); },
+    };
   }
-  const send = msg => new Promise(resolve => assert.equal(listener(msg, sender, resolve), true));
-  const job = { ...request, id: "1", type: "ai:request", revision: "v1" };
-  assert.equal((await send(job)).error, "aiSetupNeeded");
-  allowed = true;
-  grants = { data_collection: [] };
-  assert.equal((await send(job)).error, "aiSetupNeeded");
-  grants.data_collection.push("authenticationInfo");
-  const info = await send({ type: "ai:info" });
-  assert.deepEqual({ ...info.value }, { host: "model.example", revision: "v1" });
-  assert.equal((await send({ ...job, revision: "old" })).error, "aiSetupNeeded");
-  assert.equal(queries, 0);
-  const cancelled = send(job);
-  await send({ type: "ai:cancel", id: job.id });
+  const root = "moz-extension://unit/";
+  const event = { addListener() {} };
+  const api = {
+    runtime: { id: "extension", getURL: path => root + path,
+      onInstalled: { addListener(fn) { installed = fn; } }, onMessage: { addListener(fn) { listener = fn; } } },
+    storage: { local: area("local", { aiProvider: metadata }), session: area("session", { aiCredential: credential }),
+      onChanged: { addListener(fn) { changed = fn; } } },
+    tabs: { onRemoved: event, async query() { return [{ id: 1 }, { id: 2, url: "https://open.spotify.com/lyrics" }]; },
+      async sendMessage(id, msg) { notices.push([id, msg]); } },
+    permissions: {
+      async getAll() { return dataCollection ? { data_collection: dataCollection } : {}; },
+      async contains({ origins: names }) { return names.every(name => origins.has(name)); },
+      async remove({ origins: names }) { names.forEach(name => origins.delete(name)); return true; },
+    },
+  };
+  if (setAccessLevel) {
+    for (const name of ["local", "session"]) {
+      api.storage[name].setAccessLevel = options => setAccessLevel(name, options.accessLevel);
+    }
+  }
+  vm.runInNewContext(fs.readFileSync("src/ai/background.js", "utf8"), {
+    browser: api, crypto: { randomUUID: () => "revision-" + ++nextRevision }, AbortController, setTimeout, clearTimeout,
+    LyricsAIProvider: { ...provider, async query(cfg, msg, signal) {
+      calls.push({ base: cfg.base, key: cfg.key });
+      return query ? query(signal) : ["A", "B"];
+    } },
+  });
+  const spotify = { id: api.runtime.id, frameId: 0, tab: { id: 1 }, url: "https://open.spotify.com/lyrics" };
+  const settings = { id: api.runtime.id, url: root + "aiSettings.html" };
+  const send = (msg, sender = spotify) => new Promise(resolve => {
+    if (listener(msg, sender, resolve) !== true) resolve(undefined);
+  });
+  return { api, send, spotify, settings, installed, areas, calls, notices, origins };
+}
+
+const oldConfig = { ...config, base: "https://model.example/v1" };
+const { key: fakeKey, ...metadata } = oldConfig;
+const credential = { base: metadata.base, revision: metadata.revision, key: fakeKey };
+
+test("scrubs a previous candidate key on background startup before any page opens, without enabling AI", async () => {
+  const bg = background({ metadata: oldConfig });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(Object.keys(bg.areas.local.aiProvider).sort(), ["base", "model", "revision"]);
+  assert.equal(bg.areas.local.aiProvider.base, metadata.base);
+  assert.equal(bg.areas.local.aiProvider.model, metadata.model);
+  assert.equal(bg.areas.session.aiCredential, undefined);
+  assert.equal((await bg.send({ type: "ai:info" })).value, null);
+  const result = await bg.send({ type: "ai-settings:get" }, bg.settings);
+  assert.equal(result.value.hasKey, false);
+  assert.ok(!JSON.stringify([result, bg.notices]).includes(fakeKey));
+  assert.equal(bg.calls.length, 0);
+});
+
+test("cleans the old key and refuses to save when trusted session access cannot be established", async () => {
+  const locks = [];
+  const bg = background({ metadata: oldConfig, setAccessLevel(area, access) {
+    locks.push([area, access]);
+    if (area === "session") throw new Error("storage unavailable");
+  } });
+  const response = await bg.send({ ...oldConfig, type: "ai-settings:save" }, bg.settings);
+  assert.equal(response.ok, false);
+  assert.deepEqual(locks.slice(0, 2), [["local", "TRUSTED_CONTEXTS"], ["session", "TRUSTED_CONTEXTS"]]);
+  assert.equal(bg.areas.local.aiProvider.base, oldConfig.base);
+  assert.equal(bg.areas.local.aiProvider.model, oldConfig.model);
+  assert.equal(Object.hasOwn(bg.areas.local.aiProvider, "key"), false);
+  assert.equal(bg.areas.session.aiCredential, undefined);
+  assert.equal(bg.calls.length, 0);
+});
+
+test("stores a new key only in the trusted session and keeps the remembered endpoint after disconnect or restart", async () => {
+  const bg = background();
+  const save = { type: "ai-settings:save", ...oldConfig, revision: null };
+  const result = await bg.send(save, bg.settings);
+  assert.equal(result.value.hasKey, true);
+  const revision = result.value.revision;
+  assert.deepEqual(Object.keys(bg.areas.local.aiProvider).sort(), ["base", "model", "revision"]);
+  assert.equal(bg.areas.session.aiCredential.key, fakeKey);
+  const info = await bg.send({ type: "ai:info" });
+  assert.deepEqual({ ...info.value }, { host: "model.example", revision });
+  const translate = { ...request, type: "ai:request", id: "1", revision };
+  assert.deepEqual((await bg.send(translate)).value, ["A", "B"]);
+  assert.equal(bg.calls[0].key, fakeKey);
+  const restarted = background({ metadata: bg.areas.local.aiProvider });
+  assert.equal((await restarted.send({ type: "ai:info" })).value, null);
+  assert.equal((await restarted.send(translate)).error, "aiSetupNeeded");
+  const result2 = await bg.send({ type: "ai-settings:disconnect", revision }, bg.settings);
+  assert.equal(result2.value.hasKey, false);
+  assert.equal(bg.areas.local.aiProvider.model, save.model);
+  assert.equal(bg.areas.session.aiCredential, undefined);
+  assert.equal(bg.origins.size, 0);
+  assert.ok(bg.notices.some(([id, msg]) => id === 2 && msg.type === "ai:changed"));
+  assert.ok(!JSON.stringify([result, result2, info, bg.notices, bg.areas.local]).includes(fakeKey));
+});
+
+test("only the settings page can change credentials, and Spotify receives public state for a permitted active provider", async () => {
+  const bg = background({ metadata, credential });
+  const controls = ["ai-settings:get", "ai-settings:save", "ai-settings:disconnect"];
+  for (const type of controls) {
+    for (const sender of [bg.spotify, { ...bg.settings, id: "other" }, { ...bg.settings, url: bg.settings.url + ".html" }]) {
+      assert.equal(await bg.send({ type, ...oldConfig }, sender), undefined);
+    }
+  }
+  for (const sender of [{ ...bg.spotify, id: "other" }, { ...bg.spotify, frameId: 1 }, { ...bg.spotify, url: "https://open.spotify.com.example/" }]) {
+    assert.equal(await bg.send({ type: "ai:info" }, sender), undefined);
+  }
+  for (const options of [{ granted: false }, { dataCollection: [] }, { credential: { ...credential, revision: "stale" } }]) {
+    const blocked = background({ metadata, credential, ...options });
+    assert.equal((await blocked.send({ type: "ai:info" })).value, null);
+    assert.equal((await blocked.send({ type: "ai:request", id: "1", revision: metadata.revision })).error, "aiSetupNeeded");
+    assert.equal(blocked.calls.length, 0);
+  }
+  const job = { ...request, type: "ai:request", id: "1", revision: metadata.revision };
+  assert.equal((await bg.send({ ...job, revision: "old" })).error, "aiSetupNeeded");
+  const cancelled = bg.send(job);
+  await bg.send({ type: "ai:cancel", id: "1" });
   assert.equal((await cancelled).error, "aiTimeout");
-  assert.equal(queries, 0);
-  assert.deepEqual((await send(job)).value, ["A", "B"]);
-  assert.equal(queries, 1);
+  assert.equal(bg.calls.length, 0);
+  const switched = await bg.send({ type: "ai-settings:save", model: "next", key: "", base: "https://other.example/v1", revision: metadata.revision }, bg.settings);
+  assert.equal(switched.error, "aiSetupNeeded");
+});
+
+test("disconnect aborts an active provider request and forwards only a refresh signal to Spotify", async () => {
+  let started;
+  const pending = new Promise(resolve => { started = resolve; });
+  const bg = background({ metadata, credential, query: signal => new Promise((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(new Error("cancelled")));
+    started();
+  }) });
+  const job = bg.send({ ...request, type: "ai:request", id: "1", revision: metadata.revision });
+  await pending;
+  await bg.send({ type: "ai-settings:disconnect", revision: metadata.revision }, bg.settings);
+  assert.equal((await job).error, "aiTimeout");
+  assert.deepEqual(bg.notices.map(([id, msg]) => [id, { ...msg }]), [[1, { type: "ai:changed" }], [2, { type: "ai:changed" }]]);
+  await bg.api.storage.local.set({ googleLyricsConsent: false });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual({ ...bg.notices.at(-1)[1] }, { type: "lyrics:google-consent-changed", allowed: false });
+});
+
+test("settings after session loss show the saved URL and model and explicitly require a new key", async () => {
+  const bg = background({ metadata });
+  const elements = new Map();
+  function element(selector) {
+    if (!elements.has(selector)) elements.set(selector, {
+      value: "", disabled: true, querySelector: element, addEventListener() {},
+    });
+    return elements.get(selector);
+  }
+  bg.api.runtime.sendMessage = msg => bg.send(msg, bg.settings);
+  vm.runInNewContext(fs.readFileSync("src/settings/ai.js", "utf8"), {
+    browser: bg.api, document: { querySelector: element }, AppCore: { message: id => id }, LyricsAIProvider: provider,
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(element("#endpoint").value, metadata.base);
+  assert.equal(element("#model").value, metadata.model);
+  assert.equal(element("#apiKey").value, "");
+  assert.equal(element("#apiKey").required, true);
+  assert.equal(element("#notice").textContent, "aiReenterKey");
+  assert.equal(element("fieldset").disabled, false);
 });

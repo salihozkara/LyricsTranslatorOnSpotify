@@ -339,7 +339,7 @@
     "message": "KI-Übersetzung und Zeilenerklärungen"
   },
   "aiSetupHint": {
-    "message": "Verbinde deinen eigenen OpenAI-kompatiblen Anbieter. Wenn du eine KI-Aktion auf Spotify auswählst, erhält er deinen API-Schlüssel, die Zielsprache und den angezeigten Liedtext oder die gewählte Zeile mit bis zu zwei Zeilen davor und danach. Dein Schlüssel bleibt zwischen Anfragen in diesem Browser. Es können Kosten anfallen."
+    "message": "Verbinde deinen eigenen OpenAI-kompatiblen Anbieter. Wenn du eine KI-Aktion auf Spotify auswählst, erhält er deinen API-Schlüssel, die Zielsprache und den angezeigten Liedtext oder die gewählte Zeile mit bis zu zwei Zeilen davor und danach. Dein Schlüssel bleibt für diese Browsersitzung im Arbeitsspeicher. Es können Kosten anfallen."
   },
   "aiEndpoint": {
     "message": "Basis-URL der Anbieter-API"
@@ -351,7 +351,7 @@
     "message": "API-Schlüssel"
   },
   "aiKeySaved": {
-    "message": "Auf diesem Gerät gespeichert"
+    "message": "Für diese Sitzung gespeichert"
   },
   "aiSave": {
     "message": "Anbieter verbinden"
@@ -445,5 +445,11 @@
   },
   "googleBlocked": {
     "message": "Das Senden von Songtexten an Google Übersetzer ist gesperrt."
+  },
+  "aiReenterKey": {
+    "message": "Gib deinen API-Schlüssel erneut ein. Anbieter-URL und Modell sind bereits eingetragen."
+  },
+  "aiSettingsChanged": {
+    "message": "Die Einstellungen wurden in einem anderen Tab geändert. Prüfe die Werte und versuche es erneut."
   }
 }

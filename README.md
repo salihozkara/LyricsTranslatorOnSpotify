@@ -20,7 +20,7 @@ The extension needs visible lyric lines in the web player and a connection to th
 
 ## Translate with AI or explain a line
 
-Open **AI translation and explanations** in the popup. Enter the HTTPS base URL of an OpenAI-compatible Chat Completions provider, the model ID from your account and your API key. Save the settings and grant access to that provider. The key stays in this browser profile. The provider may charge for requests.
+Open **AI translation and explanations** in the popup. Enter the HTTPS base URL of an OpenAI-compatible Chat Completions provider, the model ID from your account and your API key. Save the settings and grant access to that provider. The browser remembers the provider URL and model. Enter the key again after restarting the browser or disconnecting the provider. The provider may charge for requests.
 
 Choose your target language in the popup and open Spotify’s lyrics view. **Translate song** sends the displayed original lines together so the model can use the surrounding lyrics. **Explain a line** lets you select a lyric to read a short explanation in your target language. Both controls show the provider’s hostname. AI runs only when you use these controls. Auto-translate uses Google.
 

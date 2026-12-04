@@ -169,3 +169,25 @@ test("Firefox upgrade with auto-translate enabled leaves startup, observer and m
   assert.equal((await translate()).summary.state, "google-blocked");
   assert.equal(requests.length, 2);
 });
+
+test("an open Spotify tab refreshes AI and handles Google consent without subscribing to local credentials", async t => {
+  let receive, refreshed = 0, allowed = false;
+  const { requests } = installExtension(t, doc => doc.body.append(createSurface(doc, "Harbor").surface), {
+    getURL: () => "moz-extension://test/",
+    onMessage: { addListener(fn) { receive = fn; } }, async sendMessage() { return allowed; },
+  });
+  const previous = globalThis.refreshLyricsAI;
+  globalThis.refreshLyricsAI = () => { refreshed++; };
+  t.after(() => { if (previous) globalThis.refreshLyricsAI = previous; else delete globalThis.refreshLyricsAI; });
+  const send = msg => new Promise(resolve => receive(msg, {}, resolve));
+  await flushAsyncWork();
+  await send({ type: "ai:changed" });
+  assert.equal(refreshed, 1);
+  assert.deepEqual(requests, []);
+  allowed = true;
+  await send({ type: "lyrics:google-consent-changed", allowed: true });
+  assert.deepEqual(requests, ["Harbor"]);
+  allowed = false;
+  await send({ type: "lyrics:google-consent-changed", allowed: false });
+  assert.equal((await send({ type: "lyrics:translate", targetLanguage: "tr", lyricsColor: "#abcdef" })).summary.state, "google-blocked");
+});

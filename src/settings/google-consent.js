@@ -34,8 +34,8 @@
 
   allow.addEventListener("click", () => save(true));
   decline.addEventListener("click", () => save(false));
-  globalThis.browser?.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.googleLyricsConsent) void render();
+  globalThis.browser?.storage.local.onChanged.addListener(changes => {
+    if (changes.googleLyricsConsent) void render();
   });
   void render();
 })();

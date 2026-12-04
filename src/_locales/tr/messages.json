@@ -339,7 +339,7 @@
     "message": "AI çevirisi ve dize açıklamaları"
   },
   "aiSetupHint": {
-    "message": "OpenAI uyumlu sağlayıcını bağla. Spotify’da bir AI işlemine bastığında API anahtarın ve hedef dilinle birlikte ekrandaki şarkı sözleri veya seçtiğin dize ve iki yanındaki en fazla ikişer dize sağlayıcıya gönderilir. Anahtarın istekler arasında bu tarayıcıda saklanır. Sağlayıcın ücret alabilir."
+    "message": "OpenAI uyumlu sağlayıcını bağla. Spotify’da bir AI işlemine bastığında API anahtarın ve hedef dilinle birlikte ekrandaki şarkı sözleri veya seçtiğin dize ve iki yanındaki en fazla ikişer dize sağlayıcıya gönderilir. Anahtar yalnızca bu tarayıcı oturumu boyunca bellekte tutulur. Sağlayıcın ücret alabilir."
   },
   "aiEndpoint": {
     "message": "Sağlayıcının temel API adresi"
@@ -351,7 +351,7 @@
     "message": "API anahtarı"
   },
   "aiKeySaved": {
-    "message": "Bu cihazda kayıtlı"
+    "message": "Bu oturumda kayıtlı"
   },
   "aiSave": {
     "message": "Sağlayıcıyı bağla"
@@ -445,5 +445,11 @@
   },
   "googleBlocked": {
     "message": "Google Translate’e söz gönderimi engellendi."
+  },
+  "aiReenterKey": {
+    "message": "Bağlanmak için API anahtarını yeniden gir. Sağlayıcı adresin ve modelin kayıtlı."
+  },
+  "aiSettingsChanged": {
+    "message": "Ayarlar başka bir sekmede değişti. Güncel değerleri kontrol edip tekrar dene."
   }
 }

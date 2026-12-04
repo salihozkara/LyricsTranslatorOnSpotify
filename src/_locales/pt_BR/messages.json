@@ -339,7 +339,7 @@
     "message": "Tradução e explicações com IA"
   },
   "aiSetupHint": {
-    "message": "Conecte seu provedor compatível com OpenAI. Ao escolher uma ação de IA no Spotify, ele recebe sua chave de API, o idioma de destino e a letra exibida ou o verso selecionado com até dois versos de cada lado. A chave fica neste navegador entre as solicitações. O provedor pode cobrar pelo uso."
+    "message": "Conecte seu provedor compatível com OpenAI. Ao escolher uma ação de IA no Spotify, ele recebe sua chave de API, o idioma de destino e a letra exibida ou o verso selecionado com até dois versos de cada lado. A chave fica na memória durante esta sessão do navegador. O provedor pode cobrar pelo uso."
   },
   "aiEndpoint": {
     "message": "URL base da API do provedor"
@@ -351,7 +351,7 @@
     "message": "Chave de API"
   },
   "aiKeySaved": {
-    "message": "Salva neste dispositivo"
+    "message": "Disponível nesta sessão"
   },
   "aiSave": {
     "message": "Conectar provedor"
@@ -445,5 +445,11 @@
   },
   "googleBlocked": {
     "message": "O envio de letras ao Google Tradutor está bloqueado."
+  },
+  "aiReenterKey": {
+    "message": "Digite novamente sua chave de API para conectar. O endereço do provedor e o modelo já estão preenchidos."
+  },
+  "aiSettingsChanged": {
+    "message": "As configurações mudaram em outra aba. Confira os valores e tente novamente."
   }
 }

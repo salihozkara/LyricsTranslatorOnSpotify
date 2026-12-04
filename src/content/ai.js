@@ -210,14 +210,14 @@
     if (provider) observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributeFilter: ["href"] });
     refresh();
   }
-  api.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.aiProvider) void loadProvider();
-    if (area === "sync" && (changes.defaultTargetLanguage || changes.disabledLanguages || changes.customLanguages)) reset();
-    if (area === "sync" && changes.lyricsColor && song) {
+  api.storage.sync.onChanged.addListener(changes => {
+    if (changes.defaultTargetLanguage || changes.disabledLanguages || changes.customLanguages) reset();
+    if (changes.lyricsColor && song) {
       for (const entry of song) entry.line.style.color = AppCore.normalizeSettings({ lyricsColor: changes.lyricsColor.newValue }).lyricsColor;
     }
   });
   window.addEventListener("focus", loadProvider);
   globalThis.resetLyricsAI = reset;
+  globalThis.refreshLyricsAI = loadProvider;
   void loadProvider();
 })();
