@@ -4,12 +4,16 @@ import { fileURLToPath } from "node:url";
 
 const defaultRepositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 const buildScriptPath = fileURLToPath(import.meta.url);
-const targetNames = ["chrome", "firefox"];
+export const targetNames = ["chrome", "firefox-115", "firefox"];
+// Firefox add-ons with the same ID need distinct versions across the two compatibility ranges.
+export function targetVersion(targetName, version) {
+  return targetName === "firefox" ? `${version}.1` : version;
+}
 const requiredManifestKeys = ["manifest_version", "name", "version"];
 
 export const sourceFiles = [
   ...["en", "tr", "de", "es", "fr", "pt_BR"].map((locale) => `_locales/${locale}/messages.json`),
-  "ai/background.js",
+  "ai/session-background.js",
   "ai/provider.js",
   "aiSettings.html",
   "background/firefox-consent.js",
@@ -205,11 +209,19 @@ async function preflightBuild(repositoryRoot) {
 
   await Promise.all(
     targetNames.map(async (targetName) => {
+      const browser = targetName === "firefox-115" ? "firefox" : targetName;
       const overlay = await readJsonObject(
-        path.join(sourceDirectory, "manifests", `${targetName}.json`),
+        path.join(sourceDirectory, "manifests", `${browser}.json`),
       );
       const manifest = mergeManifestObjects(rootManifest, overlay);
       validateManifest(manifest, targetName);
+      manifest.version = targetVersion(targetName, rootManifest.version);
+      if (targetName === "firefox-115") {
+        const gecko = manifest.browser_specific_settings.gecko;
+        delete gecko.data_collection_permissions;
+        gecko.strict_min_version = "115.0";
+        gecko.strict_max_version = "139.*";
+      }
       manifests[targetName] = manifest;
     }),
   );

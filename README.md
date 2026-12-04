@@ -38,8 +38,8 @@ npm run check
 The popup and settings pages live in `src/`. Their scripts and styles are in `src/popup/` and `src/settings/`. Spotify lyric detection and rendering are in `src/content/`. The AI provider client and background handler are in `src/ai/`. Shared helpers and the language catalog are in `src/shared/`.
 
 - **Chrome** — in `chrome://extensions`, enable Developer mode and load `dist/chrome` unpacked.
-- **Firefox** — in `about:debugging#/runtime/this-firefox`, load `dist/firefox/manifest.json` as a temporary add-on.
-- **Store uploads** — the Chrome and Firefox archives in `dist/packages/` each contain their manifest at the root.
+- **Firefox** — in `about:debugging#/runtime/this-firefox`, load `dist/firefox-115/manifest.json` on Firefox 115–139 or `dist/firefox/manifest.json` on Firefox 140 and later.
+- **Release packages** — `dist/packages/` contains a Chrome ZIP and two Firefox ZIPs. Both Firefox packages use the same add-on ID. The 115–139 package uses the in-extension consent screen. The 140+ package declares native data permissions and adds a fourth version component so users can upgrade from the older-browser build.
 
 ## Permissions
 

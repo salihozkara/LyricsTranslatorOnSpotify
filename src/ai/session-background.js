@@ -1,5 +1,9 @@
 "use strict";
-if (typeof importScripts === "function") importScripts("provider.js");
+if (typeof importScripts === "function") {
+  importScripts("provider.js");
+  // An open settings page can otherwise keep the previous credential handler active.
+  self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
+}
 
 const extension = globalThis.browser || globalThis.chrome;
 const pending = new Map();

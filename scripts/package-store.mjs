@@ -2,11 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildRepository, sourceFiles } from "./build.mjs";
+import { buildRepository, sourceFiles, targetNames, targetVersion } from "./build.mjs";
 
 const defaultRepositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 const packageScriptPath = fileURLToPath(import.meta.url);
-const targetNames = ["chrome", "firefox"];
 const archivePrefix = "lyrics-translator-on-spotify";
 const utf8Flag = 0x0800;
 const storedMethod = 0;
@@ -194,7 +193,7 @@ export async function packageStoreArchives(
     const manifest = JSON.parse(
       await fs.readFile(path.resolve(targetDirectory, "manifest.json"), "utf8"),
     );
-    if (manifest.version !== packageMetadata.version) {
+    if (manifest.version !== targetVersion(targetName, packageMetadata.version)) {
       throw new Error(
         `${targetName} manifest version does not match package.json: ${manifest.version}`,
       );
@@ -206,7 +205,7 @@ export async function packageStoreArchives(
     }
 
     const archiveName =
-      `${archivePrefix}-${targetName}-${packageMetadata.version}.zip`;
+      `${archivePrefix}-${targetName}-${manifest.version}.zip`;
     const archivePath = path.resolve(packagesDirectory, archiveName);
     if (
       path.dirname(archivePath) !== packagesDirectory ||

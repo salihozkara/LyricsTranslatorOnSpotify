@@ -57,7 +57,7 @@ test("reports authentication, quota and invalid provider responses without echoi
   }
 });
 
-function background({ metadata, credential, dataCollection, granted = true, query, setAccessLevel } = {}) {
+function background({ metadata, credential, dataCollection, granted = true, query, setAccessLevel, worker } = {}) {
   const calls = [], notices = [], areas = {}, origins = new Set(granted ? ["https://model.example/*"] : []);
   let listener, changed, installed, nextRevision = 0;
   function area(name, data) {
@@ -93,7 +93,8 @@ function background({ metadata, credential, dataCollection, granted = true, quer
       api.storage[name].setAccessLevel = options => setAccessLevel(name, options.accessLevel);
     }
   }
-  vm.runInNewContext(fs.readFileSync("src/ai/background.js", "utf8"), {
+  vm.runInNewContext(fs.readFileSync("src/ai/session-background.js", "utf8"), {
+    ...(worker && { self: worker, importScripts() {} }),
     browser: api, crypto: { randomUUID: () => "revision-" + ++nextRevision }, AbortController, setTimeout, clearTimeout,
     LyricsAIProvider: { ...provider, async query(cfg, msg, signal) {
       calls.push({ base: cfg.base, key: cfg.key });
@@ -111,6 +112,18 @@ function background({ metadata, credential, dataCollection, granted = true, quer
 const oldConfig = { ...config, base: "https://model.example/v1" };
 const { key: fakeKey, ...metadata } = oldConfig;
 const credential = { base: metadata.base, revision: metadata.revision, key: fakeKey };
+
+test("an updated Chrome worker activates without waiting for pages using the old worker to close", async () => {
+  let install, pending;
+  const activation = Promise.resolve();
+  background({ worker: {
+    addEventListener(type, handler) { if (type === "install") install = handler; },
+    skipWaiting() { return activation; },
+  } });
+  install({ waitUntil(task) { pending = task; } });
+  assert.equal(pending, activation);
+  await pending;
+});
 
 test("scrubs a previous candidate key on background startup before any page opens, without enabling AI", async () => {
   const bg = background({ metadata: oldConfig });

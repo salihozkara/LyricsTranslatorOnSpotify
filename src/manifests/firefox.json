@@ -2,7 +2,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "lyrics_translator@firefox",
-      "strict_min_version": "115.0",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "websiteContent"
@@ -18,7 +18,7 @@
       "shared/app-core.js",
       "background/firefox-consent.js",
       "ai/provider.js",
-      "ai/background.js"
+      "ai/session-background.js"
     ]
   },
   "optional_permissions": [

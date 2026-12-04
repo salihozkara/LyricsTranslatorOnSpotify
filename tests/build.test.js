@@ -13,8 +13,8 @@ const packageModulePromise = import(pathToFileURL(packageScriptPath).href);
 const packagedFiles = [
   "LICENSE",
   ...["de", "en", "es", "fr", "pt_BR", "tr"].map((locale) => `_locales/${locale}/messages.json`),
-  "ai/background.js",
   "ai/provider.js",
+  "ai/session-background.js",
   "aiSettings.html",
   "background/firefox-consent.js",
   "content/ai.css",
@@ -94,21 +94,35 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
   const packageMetadata = JSON.parse(fs.readFileSync("package.json", "utf8"));
   const chrome = JSON.parse(fs.readFileSync("dist/chrome/manifest.json", "utf8"));
   const firefox = JSON.parse(fs.readFileSync("dist/firefox/manifest.json", "utf8"));
+  const legacy = JSON.parse(fs.readFileSync("dist/firefox-115/manifest.json", "utf8"));
 
-  assert.equal(sourceManifest.version, "1.5.0");
-  assert.equal(packageMetadata.version, "1.5.0");
-  assert.equal(chrome.version, "1.5.0");
-  assert.equal(firefox.version, "1.5.0");
+  assert.equal(sourceManifest.version, "1.5.1");
+  assert.equal(packageMetadata.version, sourceManifest.version);
+  assert.equal(chrome.version, sourceManifest.version);
+  assert.equal(legacy.version, sourceManifest.version);
+  assert.equal(firefox.version, "1.5.1.1");
   assert.equal(chrome.manifest_version, 3);
   assert.deepEqual(chrome.optional_host_permissions, ["https://*/*"]);
   assert.deepEqual(firefox.optional_permissions, ["https://*/*"]);
-  assert.deepEqual(chrome.background, { service_worker: "ai/background.js" });
-  assert.deepEqual(firefox.background.scripts, ["shared/app-core.js", "background/firefox-consent.js", "ai/provider.js", "ai/background.js"]);
+  assert.deepEqual(chrome.background, { service_worker: "ai/session-background.js" });
+  assert.equal(fs.existsSync("dist/chrome/ai/background.js"), false);
+  assert.deepEqual(firefox.background.scripts, ["shared/app-core.js", "background/firefox-consent.js", "ai/provider.js", "ai/session-background.js"]);
   assert.equal(chrome.host_permissions, undefined);
   assert.equal(firefox.host_permissions, undefined);
   assert.equal(chrome.browser_specific_settings, undefined);
   assert.equal(firefox.browser_specific_settings.gecko.id, "lyrics_translator@firefox");
-  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "115.0");
+  assert.deepEqual(firefox.browser_specific_settings.gecko.data_collection_permissions, {
+    required: ["websiteContent"], optional: ["authenticationInfo"],
+  });
+  assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, "140.0");
+  assert.deepEqual(legacy, {
+    ...firefox,
+    version: sourceManifest.version,
+    browser_specific_settings: { gecko: {
+      id: firefox.browser_specific_settings.gecko.id,
+      strict_min_version: "115.0", strict_max_version: "139.*",
+    } },
+  });
   assert.deepEqual(chrome.content_scripts[0].js, [
     "shared/app-core.js",
     "content/translation.js",
@@ -123,7 +137,7 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
 test("packages only the exact runtime file allowlist", () => {
   runBuild();
 
-  for (const targetName of ["chrome", "firefox"]) {
+  for (const targetName of ["chrome", "firefox-115", "firefox"]) {
     const root = path.join("dist", targetName);
     const files = fs.readdirSync(root, { recursive: true })
       .filter((name) => fs.statSync(path.join(root, name)).isFile())
@@ -202,8 +216,9 @@ test("creates store ZIPs with extension files and manifest at the archive root",
   assert.deepEqual(
     archives.map((archivePath) => path.basename(archivePath)),
     [
-      "lyrics-translator-on-spotify-chrome-1.5.0.zip",
-      "lyrics-translator-on-spotify-firefox-1.5.0.zip",
+      "lyrics-translator-on-spotify-chrome-1.5.1.zip",
+      "lyrics-translator-on-spotify-firefox-115-1.5.1.zip",
+      "lyrics-translator-on-spotify-firefox-1.5.1.1.zip",
     ],
   );
 
@@ -225,7 +240,7 @@ test("creates store ZIPs with extension files and manifest at the archive root",
     readStoredZip(archives[0]).get("manifest.json").toString("utf8"),
   );
   const firefoxManifest = JSON.parse(
-    readStoredZip(archives[1]).get("manifest.json").toString("utf8"),
+    readStoredZip(archives[2]).get("manifest.json").toString("utf8"),
   );
   assert.equal(chromeManifest.browser_specific_settings, undefined);
   assert.equal(
