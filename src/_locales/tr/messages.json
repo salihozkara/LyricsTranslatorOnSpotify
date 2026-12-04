@@ -1,0 +1,455 @@
+{
+  "extensionName": {
+    "message": "Spotify'da Şarkı Sözü Çevirmeni"
+  },
+  "extensionDescription": {
+    "message": "Spotify web oynatıcısında şarkı sözlerini çevirileriyle birlikte oku. 80 dil arasından seçim yap ve çeviri rengini ayarla."
+  },
+  "brand": {
+    "message": "Şarkı Sözü Çevirmeni"
+  },
+  "target": {
+    "message": "Çeviri dili"
+  },
+  "auto": {
+    "message": "Otomatik çeviri"
+  },
+  "autoHint": {
+    "message": "Yeni sözler göründükçe çevir."
+  },
+  "translate": {
+    "message": "Şarkı sözlerini çevir"
+  },
+  "reset": {
+    "message": "Çeviriyi kaldır"
+  },
+  "manage": {
+    "message": "Dilleri düzenle"
+  },
+  "color": {
+    "message": "Çeviri rengi"
+  },
+  "customColor": {
+    "message": "Özel renk"
+  },
+  "preview": {
+    "message": "Önizleme"
+  },
+  "previewLine": {
+    "message": "Çevrilen sözler böyle görünür"
+  },
+  "violet": {
+    "message": "Mor seç"
+  },
+  "green": {
+    "message": "Yeşil seç"
+  },
+  "blue": {
+    "message": "Mavi seç"
+  },
+  "amber": {
+    "message": "Kehribar seç"
+  },
+  "resetColor": {
+    "message": "Rengi sıfırla"
+  },
+  "checking": {
+    "message": "Spotify kontrol ediliyor"
+  },
+  "connected": {
+    "message": "Spotify bağlı"
+  },
+  "unavailable": {
+    "message": "Spotify açık değil"
+  },
+  "open": {
+    "message": "Spotify'ı aç"
+  },
+  "unsupportedHint": {
+    "message": "Spotify'da şarkı sözlerini açıp buraya dön."
+  },
+  "working": {
+    "message": "Şarkı sözleri çevriliyor…"
+  },
+  "restoring": {
+    "message": "Çeviriler kaldırılıyor…"
+  },
+  "updating": {
+    "message": "Renk güncelleniyor…"
+  },
+  "translated": {
+    "message": "Şarkı sözleri çevrildi"
+  },
+  "partial": {
+    "message": "Kısmen çevrildi"
+  },
+  "failed": {
+    "message": "Çeviri başarısız"
+  },
+  "counts": {
+    "message": "Çevrilen $a$ · Atlanan $b$ · Hatalı $c$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      },
+      "c": {
+        "content": "$3"
+      }
+    }
+  },
+  "retry": {
+    "message": "Çevirmeyi tekrar dene."
+  },
+  "empty": {
+    "message": "Şarkı sözü bulunamadı"
+  },
+  "emptyHint": {
+    "message": "Spotify'da şarkı sözlerini açıp tekrar dene."
+  },
+  "unchanged": {
+    "message": "Çeviri güncel"
+  },
+  "unchangedHint": {
+    "message": "Çevrilecek yeni satır yok."
+  },
+  "restored": {
+    "message": "Orijinal sözler geri getirildi"
+  },
+  "nothing": {
+    "message": "Kaldırılacak çeviri yok"
+  },
+  "colorUpdated": {
+    "message": "Renk güncellendi"
+  },
+  "colorSaved": {
+    "message": "Renk kaydedildi"
+  },
+  "nextColor": {
+    "message": "Sonraki çeviride bu renk kullanılacak."
+  },
+  "changedLines": {
+    "message": "Güncellenen satır: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableHint": {
+    "message": "Çevirmek için bir dili etkinleştir veya ekle."
+  },
+  "notReady": {
+    "message": "Spotify hazır değil"
+  },
+  "refresh": {
+    "message": "Spotify sekmesini yenileyip tekrar dene."
+  },
+  "saveError": {
+    "message": "Değişiklikler kaydedilemedi. Tekrar dene."
+  },
+  "ready": {
+    "message": "Çeviriye hazır"
+  },
+  "readyHint": {
+    "message": "Şarkı sözlerini açıp Şarkı sözlerini çevir düğmesine bas."
+  },
+  "manageTitle": {
+    "message": "Dilleri yönet"
+  },
+  "saveHint": {
+    "message": "Değişiklikler otomatik kaydedilir. Spotify'a dönmek için bu sekmeyi kapat."
+  },
+  "enabled": {
+    "message": "Etkin"
+  },
+  "disabled": {
+    "message": "Devre dışı"
+  },
+  "custom": {
+    "message": "Özel"
+  },
+  "search": {
+    "message": "Ara"
+  },
+  "searchBy": {
+    "message": "Dil adı veya kodu"
+  },
+  "searchHint": {
+    "message": "Türkçe, tr…"
+  },
+  "addCustom": {
+    "message": "Özel dil ekle"
+  },
+  "supportedCodes": {
+    "message": "Desteklenen dil kodları"
+  },
+  "languageName": {
+    "message": "Dil adı"
+  },
+  "languageCode": {
+    "message": "Dil kodu"
+  },
+  "add": {
+    "message": "Dil ekle"
+  },
+  "noMatches": {
+    "message": "Aramayla eşleşen dil bulunamadı."
+  },
+  "customLanguages": {
+    "message": "Özel diller"
+  },
+  "noCustom": {
+    "message": "Henüz özel dil yok. Formu kullanarak ekleyebilirsin."
+  },
+  "builtIn": {
+    "message": "Hazır diller"
+  },
+  "enable": {
+    "message": "Etkinleştir"
+  },
+  "disable": {
+    "message": "Devre dışı bırak"
+  },
+  "keepOne": {
+    "message": "En az bir dil etkin kalmalı."
+  },
+  "needName": {
+    "message": "Dil adını gir."
+  },
+  "needCode": {
+    "message": "Dil kodunu gir."
+  },
+  "badCode": {
+    "message": "en veya pt-BR gibi geçerli bir dil kodu kullan."
+  },
+  "duplicate": {
+    "message": "Bu dil kodu zaten var."
+  },
+  "save": {
+    "message": "Kaydet"
+  },
+  "cancel": {
+    "message": "Vazgeç"
+  },
+  "confirm": {
+    "message": "Silmeyi onayla"
+  },
+  "edit": {
+    "message": "Düzenle"
+  },
+  "delete": {
+    "message": "Sil"
+  },
+  "saveNamed": {
+    "message": "$a$ için değişiklikleri kaydet",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelEdit": {
+    "message": "$a$ düzenlemesinden vazgeç",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelDelete": {
+    "message": "$a$ silme işleminden vazgeç",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmNamed": {
+    "message": "$a$ için silmeyi onayla",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "editNamed": {
+    "message": "$a$ dilini düzenle",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteNamed": {
+    "message": "$a$ dilini sil",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableNamed": {
+    "message": "$a$ dilini etkinleştir",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "disableNamed": {
+    "message": "$a$ dilini devre dışı bırak",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedLanguage": {
+    "message": "$a$ için değişiklikler kaydedildi.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "removedLanguage": {
+    "message": "$a$ silindi.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingPrefs": {
+    "message": "Dil tercihleri yükleniyor."
+  },
+  "prefsReady": {
+    "message": "Dil tercihleri hazır."
+  },
+  "loadError": {
+    "message": "Dil tercihleri yüklenemedi. Sayfayı yeniden açmayı dene."
+  },
+  "providerHint": {
+    "message": "Çevirdiğin şarkı sözü satırları Google Çeviri’ye gönderilir."
+  },
+  "aiSettings": {
+    "message": "AI çevirisi ve dize açıklamaları"
+  },
+  "aiSetupHint": {
+    "message": "OpenAI uyumlu sağlayıcını bağla. Spotify’da bir AI işlemine bastığında API anahtarın ve hedef dilinle birlikte ekrandaki şarkı sözleri veya seçtiğin dize ve iki yanındaki en fazla ikişer dize sağlayıcıya gönderilir. Anahtar yalnızca bu tarayıcı oturumu boyunca bellekte tutulur. Sağlayıcın ücret alabilir."
+  },
+  "aiEndpoint": {
+    "message": "Sağlayıcının temel API adresi"
+  },
+  "aiModel": {
+    "message": "Model kimliği"
+  },
+  "aiKey": {
+    "message": "API anahtarı"
+  },
+  "aiKeySaved": {
+    "message": "Bu oturumda kayıtlı"
+  },
+  "aiSave": {
+    "message": "Sağlayıcıyı bağla"
+  },
+  "aiForget": {
+    "message": "Bağlantıyı kes ve anahtarı sil"
+  },
+  "aiSaved": {
+    "message": "Ayarlar kaydedildi. Yapay zekâyı kullanmak için Spotify’da şarkı sözlerini aç."
+  },
+  "aiForgotten": {
+    "message": "Sağlayıcı bağlantısı kesildi ve anahtar silindi."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Kullanıcı bilgisi, sorgu veya bağlantı parçası içermeyen bir HTTPS API adresi gir."
+  },
+  "aiPermission": {
+    "message": "Bağlanmak için seçtiğin sağlayıcıya erişim izni ver."
+  },
+  "aiTranslate": {
+    "message": "Şarkıyı bağlamıyla çevir · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "AI çevirisini gizle · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Bir dizeyi açıkla · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Bu dize ne demek?"
+  },
+  "aiPickHint": {
+    "message": "Anlamını görmek için bir dize seç."
+  },
+  "aiWorking": {
+    "message": "AI sağlayıcısından yanıt bekleniyor…"
+  },
+  "aiSetupNeeded": {
+    "message": "Sağlayıcı ayarlarını ve erişim iznini kontrol et."
+  },
+  "aiInputError": {
+    "message": "Şarkı sözleri veya hedef dil desteklenen sınırların dışında."
+  },
+  "aiBusy": {
+    "message": "Bir AI isteği sürüyor. Biraz sonra tekrar dene."
+  },
+  "aiAuthError": {
+    "message": "Sağlayıcı erişimi reddetti. Anahtarını ve modelini kontrol et."
+  },
+  "aiLimitError": {
+    "message": "Sağlayıcının kota veya istek sınırına ulaşıldı. Daha sonra tekrar dene."
+  },
+  "aiBadReply": {
+    "message": "Model eksik veya geçersiz yanıt verdi. Tekrar dene ya da modeli değiştir."
+  },
+  "aiTimeout": {
+    "message": "AI isteği zaman aşımına uğradı. Tekrar dene."
+  },
+  "aiRequestError": {
+    "message": "AI yanıtı alınamadı. Sağlayıcı adresini ve modeli kontrol edip tekrar dene."
+  },
+  "googleConsentTitle": {
+    "message": "Google Translate veri gönderme izni"
+  },
+  "googleConsentDetail": {
+    "message": "Eklenti, çeviri için Spotify’da gösterilen her özgün dizeyi ve hedef dilini Google Translate’e (translate.googleapis.com) gönderebilir mi? Google IP adresini görür. Otomatik çeviri açıksa izin verdiğinde açık Spotify sekmelerindeki sözler ve yeni dizeler çevrilir. Kararını eklenti menüsünden değiştirebilirsin."
+  },
+  "googleAllow": {
+    "message": "Sözlerin gönderilmesine izin ver"
+  },
+  "googleDecline": {
+    "message": "Sözleri gönderme"
+  },
+  "googleAllowed": {
+    "message": "Google Translate’e söz gönderme izni açık."
+  },
+  "googleBlocked": {
+    "message": "Google Translate’e söz gönderimi engellendi."
+  },
+  "aiReenterKey": {
+    "message": "Bağlanmak için API anahtarını yeniden gir. Sağlayıcı adresin ve modelin kayıtlı."
+  },
+  "aiSettingsChanged": {
+    "message": "Ayarlar başka bir sekmede değişti. Güncel değerleri kontrol edip tekrar dene."
+  }
+}

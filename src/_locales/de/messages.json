@@ -1,0 +1,455 @@
+{
+  "extensionName": {
+    "message": "Songtext-Übersetzer für Spotify"
+  },
+  "extensionDescription": {
+    "message": "Lies Songtexte und Übersetzungen im Spotify-Webplayer. Wähle aus 80 Sprachen und passe die Textfarbe an."
+  },
+  "brand": {
+    "message": "Songtext-Übersetzer"
+  },
+  "target": {
+    "message": "Zielsprache"
+  },
+  "auto": {
+    "message": "Automatisch übersetzen"
+  },
+  "autoHint": {
+    "message": "Neue Zeilen beim Erscheinen übersetzen."
+  },
+  "translate": {
+    "message": "Songtext übersetzen"
+  },
+  "reset": {
+    "message": "Übersetzung entfernen"
+  },
+  "manage": {
+    "message": "Sprachen bearbeiten"
+  },
+  "color": {
+    "message": "Übersetzungsfarbe"
+  },
+  "customColor": {
+    "message": "Eigene Farbe"
+  },
+  "preview": {
+    "message": "Vorschau"
+  },
+  "previewLine": {
+    "message": "So sieht der übersetzte Text aus"
+  },
+  "violet": {
+    "message": "Violett wählen"
+  },
+  "green": {
+    "message": "Grün wählen"
+  },
+  "blue": {
+    "message": "Blau wählen"
+  },
+  "amber": {
+    "message": "Bernstein wählen"
+  },
+  "resetColor": {
+    "message": "Farbe zurücksetzen"
+  },
+  "checking": {
+    "message": "Spotify wird geprüft"
+  },
+  "connected": {
+    "message": "Mit Spotify verbunden"
+  },
+  "unavailable": {
+    "message": "Spotify nicht verfügbar"
+  },
+  "open": {
+    "message": "Spotify öffnen"
+  },
+  "unsupportedHint": {
+    "message": "Öffne den Songtext in Spotify und kehre hierher zurück."
+  },
+  "working": {
+    "message": "Songtext wird übersetzt…"
+  },
+  "restoring": {
+    "message": "Übersetzung wird entfernt…"
+  },
+  "updating": {
+    "message": "Farbe wird aktualisiert…"
+  },
+  "translated": {
+    "message": "Songtext übersetzt"
+  },
+  "partial": {
+    "message": "Teilweise übersetzt"
+  },
+  "failed": {
+    "message": "Übersetzung fehlgeschlagen"
+  },
+  "counts": {
+    "message": "Übersetzt $a$ · Übersprungen $b$ · Fehlgeschlagen $c$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      },
+      "c": {
+        "content": "$3"
+      }
+    }
+  },
+  "retry": {
+    "message": "Versuche es erneut."
+  },
+  "empty": {
+    "message": "Kein Songtext gefunden"
+  },
+  "emptyHint": {
+    "message": "Öffne die Songtextansicht in Spotify und versuche es erneut."
+  },
+  "unchanged": {
+    "message": "Bereits aktuell"
+  },
+  "unchangedHint": {
+    "message": "Keine weiteren Zeilen zu übersetzen."
+  },
+  "restored": {
+    "message": "Originaltext wiederhergestellt"
+  },
+  "nothing": {
+    "message": "Keine Übersetzung zu entfernen"
+  },
+  "colorUpdated": {
+    "message": "Farbe aktualisiert"
+  },
+  "colorSaved": {
+    "message": "Farbe gespeichert"
+  },
+  "nextColor": {
+    "message": "Wird bei der nächsten Übersetzung verwendet."
+  },
+  "changedLines": {
+    "message": "Aktualisierte Zeilen: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableHint": {
+    "message": "Aktiviere eine Sprache oder füge eine hinzu."
+  },
+  "notReady": {
+    "message": "Spotify ist noch nicht bereit"
+  },
+  "refresh": {
+    "message": "Lade den Spotify-Tab neu und versuche es erneut."
+  },
+  "saveError": {
+    "message": "Änderungen konnten nicht gespeichert werden. Versuche es erneut."
+  },
+  "ready": {
+    "message": "Bereit zum Übersetzen"
+  },
+  "readyHint": {
+    "message": "Öffne den Songtext und wähle Songtext übersetzen."
+  },
+  "manageTitle": {
+    "message": "Sprachen verwalten"
+  },
+  "saveHint": {
+    "message": "Änderungen werden automatisch gespeichert. Schließe diesen Tab, um zu Spotify zurückzukehren."
+  },
+  "enabled": {
+    "message": "Aktiv"
+  },
+  "disabled": {
+    "message": "Inaktiv"
+  },
+  "custom": {
+    "message": "Eigene"
+  },
+  "search": {
+    "message": "Suchen"
+  },
+  "searchBy": {
+    "message": "Name oder Sprachcode"
+  },
+  "searchHint": {
+    "message": "Deutsch, de…"
+  },
+  "addCustom": {
+    "message": "Eigene Sprache hinzufügen"
+  },
+  "supportedCodes": {
+    "message": "Unterstützte Sprachcodes"
+  },
+  "languageName": {
+    "message": "Sprachname"
+  },
+  "languageCode": {
+    "message": "Sprachcode"
+  },
+  "add": {
+    "message": "Sprache hinzufügen"
+  },
+  "noMatches": {
+    "message": "Keine passenden Sprachen gefunden."
+  },
+  "customLanguages": {
+    "message": "Eigene Sprachen"
+  },
+  "noCustom": {
+    "message": "Noch keine eigenen Sprachen. Füge eine über das Formular hinzu."
+  },
+  "builtIn": {
+    "message": "Mitgelieferte Sprachen"
+  },
+  "enable": {
+    "message": "Aktivieren"
+  },
+  "disable": {
+    "message": "Deaktivieren"
+  },
+  "keepOne": {
+    "message": "Mindestens eine Sprache muss aktiv bleiben."
+  },
+  "needName": {
+    "message": "Gib einen Sprachnamen ein."
+  },
+  "needCode": {
+    "message": "Gib einen Sprachcode ein."
+  },
+  "badCode": {
+    "message": "Verwende einen gültigen Code wie en oder pt-BR."
+  },
+  "duplicate": {
+    "message": "Dieser Sprachcode ist bereits vorhanden."
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "confirm": {
+    "message": "Löschen bestätigen"
+  },
+  "edit": {
+    "message": "Bearbeiten"
+  },
+  "delete": {
+    "message": "Löschen"
+  },
+  "saveNamed": {
+    "message": "Änderungen an $a$ speichern",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelEdit": {
+    "message": "Bearbeiten von $a$ abbrechen",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelDelete": {
+    "message": "Löschen von $a$ abbrechen",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmNamed": {
+    "message": "Löschen von $a$ bestätigen",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "editNamed": {
+    "message": "$a$ bearbeiten",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteNamed": {
+    "message": "$a$ löschen",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableNamed": {
+    "message": "$a$ aktivieren",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "disableNamed": {
+    "message": "$a$ deaktivieren",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedLanguage": {
+    "message": "Änderungen für $a$ gespeichert.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "removedLanguage": {
+    "message": "$a$ entfernt.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingPrefs": {
+    "message": "Spracheinstellungen werden geladen."
+  },
+  "prefsReady": {
+    "message": "Spracheinstellungen sind bereit."
+  },
+  "loadError": {
+    "message": "Spracheinstellungen konnten nicht geladen werden. Öffne die Seite erneut."
+  },
+  "providerHint": {
+    "message": "Die übersetzten Songzeilen werden an Google Übersetzer gesendet."
+  },
+  "aiSettings": {
+    "message": "KI-Übersetzung und Zeilenerklärungen"
+  },
+  "aiSetupHint": {
+    "message": "Verbinde deinen eigenen OpenAI-kompatiblen Anbieter. Wenn du eine KI-Aktion auf Spotify auswählst, erhält er deinen API-Schlüssel, die Zielsprache und den angezeigten Liedtext oder die gewählte Zeile mit bis zu zwei Zeilen davor und danach. Dein Schlüssel bleibt für diese Browsersitzung im Arbeitsspeicher. Es können Kosten anfallen."
+  },
+  "aiEndpoint": {
+    "message": "Basis-URL der Anbieter-API"
+  },
+  "aiModel": {
+    "message": "Modell-ID"
+  },
+  "aiKey": {
+    "message": "API-Schlüssel"
+  },
+  "aiKeySaved": {
+    "message": "Für diese Sitzung gespeichert"
+  },
+  "aiSave": {
+    "message": "Anbieter verbinden"
+  },
+  "aiForget": {
+    "message": "Trennen und Schlüssel löschen"
+  },
+  "aiSaved": {
+    "message": "Einstellungen gespeichert. Öffne einen Songtext in Spotify, um KI zu verwenden."
+  },
+  "aiForgotten": {
+    "message": "Anbieter getrennt und Schlüssel gelöscht."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Gib eine HTTPS-Basis-URL ohne Zugangsdaten, Abfrage oder Fragment ein."
+  },
+  "aiPermission": {
+    "message": "Erlaube den Zugriff auf den gewählten Anbieter."
+  },
+  "aiTranslate": {
+    "message": "Lied übersetzen · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "KI-Übersetzung ausblenden · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Zeile erklären · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Diese Zeile erklären"
+  },
+  "aiPickHint": {
+    "message": "Wähle eine Zeile, um ihre Bedeutung zu sehen."
+  },
+  "aiWorking": {
+    "message": "Warten auf den KI-Anbieter…"
+  },
+  "aiSetupNeeded": {
+    "message": "Prüfe die Anbieter-Einstellungen und die Berechtigung."
+  },
+  "aiInputError": {
+    "message": "Liedtext oder Zielsprache liegen außerhalb der unterstützten Grenzen."
+  },
+  "aiBusy": {
+    "message": "Eine KI-Anfrage läuft bereits. Versuche es gleich erneut."
+  },
+  "aiAuthError": {
+    "message": "Der Anbieter verweigert den Zugriff. Prüfe Schlüssel und Modell."
+  },
+  "aiLimitError": {
+    "message": "Das Anbieterlimit ist erreicht. Versuche es später erneut."
+  },
+  "aiBadReply": {
+    "message": "Das Modell lieferte eine ungültige oder unvollständige Antwort. Erneut versuchen oder Modell wechseln."
+  },
+  "aiTimeout": {
+    "message": "Zeitüberschreitung bei der KI-Anfrage. Versuche es erneut."
+  },
+  "aiRequestError": {
+    "message": "Keine KI-Antwort. Prüfe Anbieter-URL und Modell und versuche es erneut."
+  },
+  "googleConsentTitle": {
+    "message": "Datenfreigabe für Google Übersetzer"
+  },
+  "googleConsentDetail": {
+    "message": "Darf die Erweiterung jede in Spotify angezeigte Originalzeile und deine Zielsprache zur Übersetzung an Google Übersetzer (translate.googleapis.com) senden? Google sieht deine IP-Adresse. Ist die automatische Übersetzung aktiv, beginnt sie nach der Freigabe in offenen Spotify-Tabs und bei neuen Zeilen. Du kannst die Entscheidung im Erweiterungsmenü ändern."
+  },
+  "googleAllow": {
+    "message": "Senden der Songtexte erlauben"
+  },
+  "googleDecline": {
+    "message": "Keine Songtexte senden"
+  },
+  "googleAllowed": {
+    "message": "Songtexte dürfen an Google Übersetzer gesendet werden."
+  },
+  "googleBlocked": {
+    "message": "Das Senden von Songtexten an Google Übersetzer ist gesperrt."
+  },
+  "aiReenterKey": {
+    "message": "Gib deinen API-Schlüssel erneut ein. Anbieter-URL und Modell sind bereits eingetragen."
+  },
+  "aiSettingsChanged": {
+    "message": "Die Einstellungen wurden in einem anderen Tab geändert. Prüfe die Werte und versuche es erneut."
+  }
+}

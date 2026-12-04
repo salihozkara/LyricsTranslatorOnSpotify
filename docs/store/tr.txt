@@ -1,0 +1,9 @@
+Dinlerken şarkı sözlerini iki dilde takip et. Lyrics Translator, Spotify web oynatıcısında her satırın çevirisini orijinal sözün hemen altında gösterir.
+
+open.spotify.com üzerinde bir şarkı aç ve Şarkı Sözleri görünümüne geç. Eklentiyi aç, 80 hedef dilden birini seç ve Şarkı sözlerini çevir düğmesine bas. Yeni satırlar göründükçe çevrilmeleri için Otomatik çeviri’yi açabilirsin.
+
+Çeviri rengini seçebilir, eklenen çevirileri kaldırabilir ve dil listeni düzenleyebilirsin. Arayüz Türkçe, İngilizce, İspanyolca, Almanca, Fransızca ve Brezilya Portekizcesinde kullanılabilir.
+
+Standart çeviri Google Translate kullanır. Yapay zekâ ile çevirmek için OpenAI uyumlu sağlayıcını, modelini ve API anahtarını ekle. Spotify söz ekranından şarkıyı çevir veya anlamını merak ettiğin dizeyi seç. Sağlayıcıya ekrandaki şarkı sözleri ya da seçtiğin dize ve komşu dizeler gönderilir. API anahtarı bu tarayıcı oturumu boyunca bellekte tutulur ve yapay zekâyı kullandığında sağlayıcına gönderilir. Sağlayıcı ücret alabilir.
+
+Salih Özkara tarafından geliştirilen bağımsız bir eklentidir.

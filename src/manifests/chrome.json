@@ -1,0 +1,8 @@
+{
+  "background": {
+    "service_worker": "ai/session-background.js"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
+}
