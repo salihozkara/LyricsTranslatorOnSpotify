@@ -7,6 +7,7 @@
 
   async function render() {
     try {
+      await AppCore.pageMessagesReady;
       const state = await AppCore.getGoogleConsent();
       allow.disabled = saving || !state.custom || state.allowed;
       decline.disabled = saving || !state.custom || (state.decided && !state.allowed);

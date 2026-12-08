@@ -9,7 +9,17 @@
     customLanguages: [],
   });
 
+  let pageCatalog;
+  function setPageCatalog(catalog) {
+    pageCatalog = catalog;
+  }
+
   function message(key, ...values) {
+    const entry = pageCatalog?.[key];
+    if (entry?.message) {
+      return entry.message.replace(/\$(\w+)\$/g, (_, name) =>
+        String(values[Number(entry.placeholders[name].content.slice(1)) - 1] ?? ""));
+    }
     const i18n = (global.browser || global.chrome).i18n;
     return i18n.getMessage(key, values.map(String));
   }
@@ -157,6 +167,7 @@
     DEFAULT_SETTINGS,
     getGoogleConsent,
     message,
+    setPageCatalog,
     normalizeLanguageCode,
     normalizeSettings,
     validateCustomLanguage,

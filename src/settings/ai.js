@@ -35,6 +35,7 @@
     return response.value;
   }
   async function reload() {
+    await AppCore.pageMessagesReady;
     const config = await request("ai-settings:get");
     clearChoices();
     display(config);

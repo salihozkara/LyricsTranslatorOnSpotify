@@ -674,8 +674,9 @@
   }
 
   if (typeof document !== "undefined") {
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       try {
+        await global.AppCore.pageMessagesReady;
         createLanguageManager().start();
       } catch (error) {
         console.error("Unable to initialize language management.", error);

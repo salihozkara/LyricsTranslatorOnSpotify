@@ -10,7 +10,7 @@
     "translationOnly", "translationSize", "popupLocale",
   ];
   const DEFAULT_LYRICS_COLOR = "#a78bfa";
-  let message = global.AppCore.message;
+  const { message } = global.AppCore;
 
   function getStatusPresentation(kind, summary = {}) {
     const { translated = 0, skipped = 0, failed = 0 } = summary;
@@ -410,22 +410,13 @@
       state.platform.getSettings(SETTINGS_KEYS),
       state.platform.getActiveTab(),
       global.AppCore.getGoogleConsent().catch(() => ({ allowed: false })),
+      global.AppCore.pageMessagesReady,
     ])
       .then(async ([storedSettings, tab, consent]) => {
         const language = storedSettings.popupLocale;
         if (language && Array.from(locale.options).some(option => option.value === language)) {
-          const response = await fetch(`_locales/${language}/messages.json`);
-          if (response.ok) {
-            const catalog = await response.json();
-            message = (key, ...values) => {
-              const entry = catalog[key];
-              if (!entry) return global.AppCore.message(key, ...values);
-              return entry.message.replace(/\$(\w+)\$/g, (_, name) =>
-                String(values[Number(entry.placeholders?.[name]?.content.slice(1)) - 1] ?? ""));
-            };
-            global.AppCore.localizePage(message, language.replace("_", "-"), "ltr");
-            locale.value = language;
-          }
+          await global.AppCore.localizePage(language);
+          locale.value = language;
         }
         state.googleAllowed = consent.allowed;
         document.getElementById("googleConsentLink").hidden = !consent.custom;
