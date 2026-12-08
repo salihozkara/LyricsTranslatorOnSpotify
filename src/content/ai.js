@@ -3,6 +3,8 @@
   const api = globalThis.browser || chrome;
   const { message } = AppCore;
   const marker = "data-lt-ai-ui";
+  for (const item of document.querySelectorAll("[data-lt-ai-ui]")) item.remove();
+  for (const row of document.querySelectorAll("[data-lt-ai-translated]")) row.removeAttribute("data-lt-ai-translated");
   const buttons = new Map();
   let requestNumber = 0;
   let lastTranslation;

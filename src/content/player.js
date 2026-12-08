@@ -3,28 +3,39 @@
   const api = globalThis.browser || chrome;
   const keys = ["translationOnly", "translationSize"];
   const root = document.documentElement;
+  for (const row of getSongLyrics()) {
+    if (getTranslationLines(row).length) row.setAttribute("data-lt-google-translated", "");
+  }
   let displayVersion = 0;
+  function setSize(value) {
+    root.style.setProperty("--lt-line-scale", String(value / 100));
+  }
+  globalThis.previewLyricsSize = size => setSize(AppCore.normalizeSettings({ translationSize: size }).translationSize);
   async function readDisplay() {
     const version = ++displayVersion;
     const settings = AppCore.normalizeSettings(await api.storage.sync.get(keys));
     if (version !== displayVersion) return;
     root.toggleAttribute("data-lt-translation-only", settings.translationOnly);
-    root.style.setProperty("--lt-line-scale", String(settings.translationSize / 100));
+    setSize(settings.translationSize);
   }
   api.storage.sync.onChanged.addListener(changes => {
     if (keys.some(key => key in changes)) void readDisplay();
   });
   void readDisplay();
 
-  const button = document.createElement("button");
+  // An older content script may still observe and reinsert its player controls.
+  const button = document.querySelector(".lyrics-translator-player-button") || document.createElement("button");
   button.type = "button";
   button.className = "lyrics-translator-player-button";
   button.textContent = "文";
-  const status = document.createElement("span");
+  const status = document.querySelector(".lyrics-translator-player-status") || document.createElement("span");
+  button.disabled = false;
+  status.textContent = "";
   status.setAttribute("role", "status");
   status.className = "lyrics-translator-player-status";
   button.addEventListener("click", async event => {
-    if (!event.isTrusted || button.disabled) return;
+    if (!api.runtime.id || !event.isTrusted || button.disabled) return;
+    event.stopImmediatePropagation();
     button.disabled = true;
     try {
       if (document.querySelector("[data-lt-google-translated]")) {
@@ -42,8 +53,9 @@
       }
     } catch { status.textContent = AppCore.message("retry"); }
     finally { button.disabled = false; refresh(); }
-  });
+  }, true);
   function refresh() {
+    if (!api.runtime.id) return;
     if (!button.isConnected) {
       const anchor = document.querySelector('button[data-testid="control-button-repeat"]') ||
         document.querySelector('[data-testid="player-controls"] button');

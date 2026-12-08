@@ -494,6 +494,9 @@
   "clearAllCache": {
     "message": "Clear translation cache in all tabs"
   },
+  "spotifyAccess": {
+    "message": "Allow the extension to access open.spotify.com in your browser’s site settings, then open the extension again."
+  },
   "cacheCleared": {
     "message": "Translation cache cleared."
   },

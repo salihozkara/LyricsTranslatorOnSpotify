@@ -17,6 +17,7 @@
     "scripts": [
       "shared/app-core.js",
       "background/firefox-consent.js",
+      "background/spotify-tabs.js",
       "ai/provider.js",
       "ai/session-background.js"
     ]

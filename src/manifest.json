@@ -11,7 +11,12 @@
   },
   "permissions": [
     "activeTab",
-    "storage"
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://open.spotify.com/*",
+    "https://open.spotify.com/*"
   ],
   "action": {
     "default_popup": "popup.html"
@@ -23,12 +28,7 @@
         "https://open.spotify.com/*"
       ],
       "js": [
-        "shared/app-core.js",
-        "content/translation.js",
-        "content/spotify.js",
-        "shared/languages.js",
-        "content/player.js",
-        "content/ai.js"
+        "content/runtime.js"
       ],
       "css": [
         "content/lyrics.css",

@@ -494,6 +494,9 @@
   "clearAllCache": {
     "message": "Übersetzungscache in allen Tabs leeren"
   },
+  "spotifyAccess": {
+    "message": "Erlaube der Erweiterung in den Website-Einstellungen Zugriff auf open.spotify.com und öffne sie erneut."
+  },
   "cacheCleared": {
     "message": "Übersetzungscache geleert."
   },

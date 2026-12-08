@@ -622,6 +622,7 @@ input:disabled {
 [hidden] { display: none !important; }
 summary { cursor: pointer; color: var(--text); font-weight: 650; }
 details[open] .color-panel { margin-top: 14px; }
+#cacheFeedback:empty { display: none; }
 .color-picker-label { display: flex; justify-content: space-between; align-items: center; }
 a.button { text-decoration: none; }
 .provider-note { margin: -4px 0 0; color: var(--muted); font-size: 11px; }

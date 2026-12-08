@@ -7,6 +7,7 @@ const {
 globalThis.chrome = { runtime: { getURL: () => "chrome-extension://test/" } };
 global.AppCore = require("../src/shared/app-core.js");
 const {
+  clearTranslationCache,
   resetSongLyrics,
   stopGoogleTranslation,
   translateLyrics,
@@ -284,6 +285,19 @@ test("reuses a chorus translation across rows but keeps target languages separat
   assert.equal((await translateSongLyrics("tr", "#abcdef", document)).translated, 2);
   assert.equal((await translateSongLyrics("de", "#abcdef", document)).translated, 2);
   assert.deepEqual(calls, ["tr", "de"]);
+});
+
+test("clearing the song cache keeps rendered lyrics and fetches a fresh translation on demand", async (t) => {
+  const { document, row } = connectLyrics(t, "Cache test lyric");
+  let count = 0;
+  t.mock.method(globalThis, "fetch", async () => ({ ok: true, json: async () => [[[`Version ${++count}`]]] }));
+  const translate = () => translateSongLyrics("tr", "#abcdef", document);
+  await translate();
+  await translate();
+  clearTranslationCache(false, document);
+  assert.equal(row.querySelector(".lyrics-translator-line").textContent, "Version 1");
+  await translate();
+  assert.equal(row.querySelector(".lyrics-translator-line").textContent, "Version 2");
 });
 
 test("translates only the source when Spotify supplies its own translation", async (t) => {

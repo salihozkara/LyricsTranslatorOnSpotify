@@ -17,12 +17,10 @@ const packagedFiles = [
   "ai/session-background.js",
   "aiSettings.html",
   "background/firefox-consent.js",
+  "background/spotify-tabs.js",
   "content/ai.css",
-  "content/ai.js",
   "content/lyrics.css",
-  "content/player.js",
-  "content/spotify.js",
-  "content/translation.js",
+  "content/runtime.js",
   "editLanguages.html",
   "googleConsent.html",
   "icons/icon-128.png",
@@ -108,9 +106,12 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
   assert.deepEqual(firefox.optional_permissions, providerOrigins);
   assert.deepEqual(chrome.background, { service_worker: "ai/session-background.js" });
   assert.equal(fs.existsSync("dist/chrome/ai/background.js"), false);
-  assert.deepEqual(firefox.background.scripts, ["shared/app-core.js", "background/firefox-consent.js", "ai/provider.js", "ai/session-background.js"]);
-  assert.equal(chrome.host_permissions, undefined);
-  assert.equal(firefox.host_permissions, undefined);
+  assert.deepEqual(firefox.background.scripts, ["shared/app-core.js", "background/firefox-consent.js", "background/spotify-tabs.js", "ai/provider.js", "ai/session-background.js"]);
+  for (const manifest of [chrome, firefox]) {
+    assert.deepEqual(manifest.host_permissions, ["http://open.spotify.com/*", "https://open.spotify.com/*"]);
+    assert.deepEqual(manifest.host_permissions, manifest.content_scripts[0].matches);
+    assert.ok(manifest.permissions.includes("scripting"));
+  }
   assert.equal(chrome.browser_specific_settings, undefined);
   assert.equal(firefox.browser_specific_settings.gecko.id, "lyrics_translator@firefox");
   assert.deepEqual(firefox.browser_specific_settings.gecko.data_collection_permissions, {
@@ -125,14 +126,7 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
       strict_min_version: "115.0", strict_max_version: "139.*",
     } },
   });
-  assert.deepEqual(chrome.content_scripts[0].js, [
-    "shared/app-core.js",
-    "content/translation.js",
-    "content/spotify.js",
-    "shared/languages.js",
-    "content/player.js",
-    "content/ai.js",
-  ]);
+  assert.deepEqual(chrome.content_scripts[0].js, ["content/runtime.js"]);
   assert.equal(fs.existsSync(path.join("dist/chrome", "popup.html")), true);
   assert.equal(fs.existsSync(path.join("dist/firefox", "editLanguages.html")), true);
 });

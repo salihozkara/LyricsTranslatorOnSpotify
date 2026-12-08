@@ -494,6 +494,9 @@
   "clearAllCache": {
     "message": "Limpar cache de tradução em todas as abas"
   },
+  "spotifyAccess": {
+    "message": "Permita que a extensão acesse open.spotify.com nas configurações de sites do navegador e abra a extensão novamente."
+  },
   "cacheCleared": {
     "message": "Cache de tradução limpo."
   },

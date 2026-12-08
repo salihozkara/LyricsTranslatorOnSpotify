@@ -115,6 +115,10 @@ void translateWhenEnabled(document.querySelectorAll(SongLyricsSelector));
 extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
   const run = async () => {
     switch (message?.type) {
+      case "lyrics:ready":
+        return "ready";
+      case "lyrics:preview-size":
+        return globalThis.previewLyricsSize(message.size);
       case "ai:changed":
         return globalThis.refreshLyricsAI?.();
       case "lyrics:google-consent-changed":
@@ -128,11 +132,9 @@ extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
         globalThis.resetLyricsAI?.();
         return resetSongLyrics();
       case "lyrics:clear-song-cache":
-        globalThis.clearLyricsAICache?.();
-        return clearSongCache();
       case "lyrics:clear-cache":
         globalThis.clearLyricsAICache?.();
-        return recentTranslations.clear();
+        return clearTranslationCache(message.type === "lyrics:clear-cache");
       case "lyrics:color":
         return changeColor(message.lyricsColor);
       default:

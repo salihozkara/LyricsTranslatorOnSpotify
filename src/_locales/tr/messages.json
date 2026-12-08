@@ -494,6 +494,9 @@
   "clearAllCache": {
     "message": "Tüm sekmelerin çeviri önbelleğini temizle"
   },
+  "spotifyAccess": {
+    "message": "Tarayıcının site ayarlarından uzantıya open.spotify.com erişimi verip uzantıyı tekrar açın."
+  },
   "cacheCleared": {
     "message": "Çeviri önbelleği temizlendi."
   },

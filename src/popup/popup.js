@@ -161,15 +161,17 @@
     const only = document.getElementById("translationOnly");
     const songCache = document.getElementById("clearSongCache");
     const allCache = document.getElementById("clearAllCache");
+    const cacheFeedback = document.getElementById("cacheFeedback");
     const locale = document.getElementById("popupLocale");
     locale.addEventListener("change", async () => {
       if (await persistSettings({ popupLocale: locale.value })) location.reload();
     });
 
     function renderStatus(presentation) {
+      cacheFeedback.textContent = "";
       elements.actionStatus.dataset.tone = presentation.tone;
       elements.statusLabel.textContent = presentation.label;
-      elements.statusDetail.textContent = presentation.detail;
+      elements.statusDetail.textContent = presentation.detail || "";
     }
 
     function renderConnection(isSupported) {
@@ -350,25 +352,34 @@
     }
 
     const intentRunner = createLatestIntentRunner(setBusy);
+    size.addEventListener("input", () => {
+      if (state.viewModel?.isSupported) {
+        void state.platform.sendTabMessage(state.viewModel.tabId, {
+          type: "lyrics:preview-size", size: Number(size.value),
+        }).catch(() => {});
+      }
+    });
     for (const [input, setting, read] of [[only, "translationOnly", () => only.checked], [size, "translationSize", () => Number(size.value)]]) {
       input.addEventListener("change", () => {
         const value = read();
         void intentRunner.enqueue(setting, { persist: () => persistSettings({ [setting]: value }) });
       });
     }
-    songCache.addEventListener("click", async () => {
+    async function clearCache(all) {
+      let ok = false;
       try {
-        const result = await state.platform.sendTabMessage(state.viewModel.tabId, { type: "lyrics:clear-song-cache" });
-        if (!result?.ok) throw new Error();
-        renderStatus({ tone: "success", label: message("cacheCleared") });
-      } catch { renderStatus(getStatusPresentation("error")); }
-    });
-    allCache.addEventListener("click", async () => {
-      try {
-        const response = await (globalThis.browser || chrome).runtime.sendMessage({ type: "lyrics:clear-all-caches" });
-        renderStatus(response?.ok ? { tone: "success", label: message("cacheCleared") } : getStatusPresentation("error"));
-      } catch { renderStatus(getStatusPresentation("error")); }
-    });
+        const tabId = state.viewModel.canReset ? state.viewModel.tabId : undefined;
+        const result = all
+          ? await (globalThis.browser || chrome).runtime.sendMessage({ type: "lyrics:clear-all-caches", tabId })
+          : await state.platform.sendTabMessage(tabId, { type: "lyrics:clear-song-cache" });
+        ok = result?.ok === true;
+      } catch { /* Spotify tab access may have been revoked. */ }
+      const label = message(ok ? "cacheCleared" : "spotifyAccess");
+      renderStatus({ tone: ok ? "success" : "warning", label });
+      cacheFeedback.textContent = label;
+    }
+    songCache.addEventListener("click", () => clearCache(false));
+    allCache.addEventListener("click", () => clearCache(true));
 
     elements.lyricsColor.addEventListener("input", () => {
       updateColorPreview(elements.lyricsColor.value);
@@ -426,6 +437,11 @@
           tab
         );
         state.viewModel = model;
+        let attached = true;
+        if (model.canReset) {
+          const api = globalThis.browser || chrome;
+          attached = (await api.runtime.sendMessage({ type: "lyrics:connect-tab", tabId: model.tabId }).catch(() => null))?.ok === true;
+        }
 
         if (model.targetLanguageChanged) {
           model.settings.defaultTargetLanguage = model.targetLanguage;
@@ -435,6 +451,7 @@
         }
 
         renderControls(model);
+        if (!attached) renderStatus({ tone: "warning", label: message("spotifyAccess") });
       })
       .catch((error) => {
         console.error("Popup initialization failed:", error);

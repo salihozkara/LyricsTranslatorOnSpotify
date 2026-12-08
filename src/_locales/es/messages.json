@@ -494,6 +494,9 @@
   "clearAllCache": {
     "message": "Borrar la caché en todas las pestañas"
   },
+  "spotifyAccess": {
+    "message": "Permite que la extensión acceda a open.spotify.com en los ajustes de sitios del navegador y vuelve a abrirla."
+  },
   "cacheCleared": {
     "message": "Caché de traducciones borrada."
   },

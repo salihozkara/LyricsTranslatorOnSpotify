@@ -16,7 +16,7 @@ On Firefox versions without built-in data consent, choose **Allow sending lyrics
 
 The extension provides 80 built-in target languages. The popup and language settings are available in English, Turkish, Spanish, German, French, and Brazilian Portuguese. Under **Lyrics appearance and cache**, you can select the popup language independently of the browser and the translation target. In **Edit languages**, search by native name or code, hide languages, or add a code supported by Google Translate.
 
-The extension needs visible lyric lines in the web player and a connection to the selected translation service. If a song has no lyrics in Spotify, try a song that does. After updating the extension, refresh any Spotify tabs that were already open.
+The extension needs visible lyric lines in the web player and a connection to the selected translation service. If a song has no lyrics in Spotify, try a song that does. After an extension update, the controls reconnect to open Spotify tabs. Clearing the cache keeps the displayed lyrics in place and fetches a fresh result the next time you translate them.
 
 ## Translate with AI or explain a line
 
@@ -41,6 +41,8 @@ npm run check
 
 To check native popup sizing with Chrome and Python Playwright installed, run `python scripts/check-chrome-popup.py "<path to Chrome>"` after building. The check opens the toolbar action in a fresh profile and uses a synthetic Spotify page.
 
+Run `python scripts/check-open-tabs.py "<path to Chrome>"` to check appearance changes and cache clearing across two open Spotify test tabs after reloading the extension. Pass `--previous "<unpacked previous build>"` to exercise an upgrade.
+
 The popup and settings pages live in `src/`. Their scripts and styles are in `src/popup/` and `src/settings/`. Spotify lyric detection and rendering are in `src/content/`. The AI provider client and background handler are in `src/ai/`. Shared helpers and the language catalog are in `src/shared/`.
 
 - **Chrome** — in `chrome://extensions`, enable Developer mode and load `dist/chrome` unpacked.
@@ -49,6 +51,6 @@ The popup and settings pages live in `src/`. Their scripts and styles are in `sr
 
 ## Permissions
 
-`activeTab` identifies the selected Spotify tab when you open the extension. `storage` saves preferences. The content script runs on the Spotify web player. Standard translation sends lyrics directly to Google Translate. AI features request optional access to the provider host you choose. See the [privacy policy](PRIVACY.md) for the data flow.
+`activeTab` identifies the selected Spotify tab when you open the extension. `storage` saves preferences. The extension uses `scripting` and access to `open.spotify.com` to reconnect its lyrics controls to open player tabs after an update. Standard translation sends lyrics directly to Google Translate. AI features request optional access to the provider host you choose. See the [privacy policy](PRIVACY.md) for the data flow.
 
 Independent project by Salih Özkara. Licensed under the [MIT License](LICENSE).

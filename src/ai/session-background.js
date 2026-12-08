@@ -1,6 +1,6 @@
 "use strict";
 if (typeof importScripts === "function") {
-  importScripts("provider.js");
+  importScripts("provider.js", "../background/spotify-tabs.js");
   // An open settings page can otherwise keep the previous credential handler active.
   self.addEventListener("install", event => event.waitUntil(self.skipWaiting()));
 }
@@ -177,9 +177,7 @@ async function handle(message, tabId) {
 extension.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== extension.runtime.id) return false;
   let result;
-  if (message?.type === "lyrics:clear-all-caches" && sender.url === extension.runtime.getURL("popup.html")) {
-    result = notifyLyricsTabs({ type: "lyrics:clear-cache" });
-  } else if (["ai-settings:models", "ai-settings:test"].includes(message?.type)) {
+  if (["ai-settings:models", "ai-settings:test"].includes(message?.type)) {
     if (sender.url !== extension.runtime.getURL("aiSettings.html")) return false;
     result = checkProvider(message);
   } else if (["ai-settings:get", "ai-settings:save", "ai-settings:disconnect"].includes(message?.type)) {

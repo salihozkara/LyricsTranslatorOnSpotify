@@ -190,10 +190,22 @@ function releaseOwnedRequest(lyrics, request) {
 
 // Keep repeated choruses in this tab only. Failed requests can be retried.
 const recentTranslations = new Map();
-function clearSongCache(root = document) {
-  const source = new Set(getSongLyrics(root).map(getLyricsSourceText));
-  for (const key of recentTranslations.keys()) {
-    if (source.has(JSON.parse(key)[1])) recentTranslations.delete(key);
+function clearTranslationCache(all, root = document) {
+  translationRun++;
+  const rows = getSongLyrics(root);
+  if (all) {
+    recentTranslations.clear();
+  } else {
+    const source = new Set(rows.map(getLyricsSourceText));
+    for (const key of recentTranslations.keys()) {
+      if (source.has(JSON.parse(key)[1])) recentTranslations.delete(key);
+    }
+  }
+  // Keep the displayed text until the next translation replaces it.
+  for (const row of rows) {
+    invalidateTranslationRequest(row);
+    row.removeAttribute(LyricsLoaded);
+    row.removeAttribute(LyricsSourceFingerprint);
   }
 }
 function translateCached(text, language) {
@@ -348,6 +360,7 @@ async function changeColor(color, root = document) {
 }
 
 const translationApi = {
+  clearTranslationCache,
   translateText,
   translateLyrics,
   translateSongLyrics,

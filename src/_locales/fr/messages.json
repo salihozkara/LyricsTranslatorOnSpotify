@@ -494,6 +494,9 @@
   "clearAllCache": {
     "message": "Effacer le cache dans tous les onglets"
   },
+  "spotifyAccess": {
+    "message": "Autorisez l’extension à accéder à open.spotify.com dans les paramètres du navigateur, puis rouvrez-la."
+  },
   "cacheCleared": {
     "message": "Cache de traduction effacé."
   },

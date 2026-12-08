@@ -18,6 +18,6 @@ button[data-lt-ai-ui="line"] { display: inline-block; margin: 6px 0; padding: 3p
   display: block; margin: .18em 0 .45em; font-size: .72em; font-weight: 550; line-height: 1.35; overflow-wrap: anywhere;
 }
 [data-lt-ai-ui="note"] { background: #19221e; color: #f5f3e6; padding: .45em .7em; border-inline-start: 3px solid #daed78; }
-[data-lt-ai-ui="translation"] { font-size: calc(var(--lt-line-scale, .72) * 1em); }
+[data-lt-ai-ui="translation"] { font-size: calc(var(--lt-line-scale, .72) * 1em) !important; }
 [data-lt-ai-translated] .lyrics-translator-line { display: none; }
 [data-lt-ai-ui="preview"] { color: #ddd; font-size: calc(var(--lt-line-scale, .72) * 1em); line-height: 1.35; }

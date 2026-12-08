@@ -11,18 +11,19 @@ export function targetVersion(targetName, version) {
 }
 const requiredManifestKeys = ["manifest_version", "name", "version"];
 
-export const sourceFiles = [
+const contentSources = [
+  "shared/app-core.js", "content/translation.js", "content/spotify.js",
+  "shared/languages.js", "content/player.js", "content/ai.js",
+];
+const sourceFiles = [
   ...["en", "tr", "de", "es", "fr", "pt_BR"].map((locale) => `_locales/${locale}/messages.json`),
   "ai/session-background.js",
   "ai/provider.js",
   "aiSettings.html",
   "background/firefox-consent.js",
+  "background/spotify-tabs.js",
   "content/ai.css",
-  "content/ai.js",
-  "content/player.js",
   "content/lyrics.css",
-  "content/spotify.js",
-  "content/translation.js",
   "editLanguages.html",
   "googleConsent.html",
   "icons/icon-16.png",
@@ -42,6 +43,7 @@ export const sourceFiles = [
   "shared/platform.js",
   "LICENSE",
 ];
+export const packagedFiles = [...sourceFiles, "content/runtime.js", "manifest.json"];
 
 function isPlainObject(value) {
   if (value === null || typeof value !== "object") {
@@ -229,7 +231,15 @@ async function preflightBuild(repositoryRoot) {
   await validateSourceFiles(resolvedRepositoryRoot);
   const paths = await validateBuildPaths(resolvedRepositoryRoot);
 
-  return { ...paths, manifests };
+  const scripts = await Promise.all(contentSources.map(name =>
+    fs.readFile(resolveSourceFile(resolvedRepositoryRoot, name), "utf8")));
+  // Both declarative loading and recovery can reach the same document.
+  const runtime = `(() => {
+if (globalThis.lyricsTranslatorAttached || !["https://open.spotify.com", "http://open.spotify.com"].includes(location.origin)) return;
+${scripts.join("\n")}
+globalThis.lyricsTranslatorAttached = true;
+})();\n`;
+  return { ...paths, manifests, runtime };
 }
 
 async function recreateTargetDirectory(buildPlan, targetName) {
@@ -252,6 +262,9 @@ async function writeTarget(buildPlan, targetName, log) {
       await fs.mkdir(path.dirname(destination), { recursive: true });
       await fs.copyFile(resolveSourceFile(buildPlan.repositoryRoot, fileName), destination);
     }),
+  );
+  await fs.writeFile(
+    path.join(targetDirectory, "content/runtime.js"), buildPlan.runtime, "utf8",
   );
   await fs.writeFile(
     path.resolve(targetDirectory, "manifest.json"),
