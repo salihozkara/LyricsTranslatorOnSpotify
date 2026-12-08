@@ -20,9 +20,9 @@ The extension needs visible lyric lines in the web player and a connection to th
 
 ## Translate with AI or explain a line
 
-Open **AI translation and explanations** in the popup. Enter your OpenAI-compatible provider’s API base URL and key. Use HTTPS for remote services. Local proxies also support HTTP at `localhost` or `127.0.0.1`. Include the API prefix expected by your proxy, for example `/v1`.
+Open **AI translation and explanations** in the popup. Enter your OpenAI-compatible provider’s API base URL, including its API prefix (for example `/v1`). For a local proxy on `localhost` or `127.0.0.1`, you can use HTTP and leave the key empty if the proxy accepts unauthenticated requests. Remote services require HTTPS and an API key.
 
-Choose **List models** to fetch the provider’s model IDs, then select a model. You can enter an ID manually if the service does not provide a catalog. **Test model** sends a short sample chat message to the selected model. Choose **Connect provider** to save your selection. The browser remembers the URL and model. Re-enter your key after a restart or disconnect. The provider may charge for chat requests.
+Choose **List models** to fetch the provider’s model IDs, then select a model. You can enter an ID manually if the service does not provide a catalog. **Test model** sends a short sample chat message to the selected model. Choose **Connect provider** to save your selection. The browser remembers the URL and model. After a restart or disconnect, choose **Connect provider** again, entering your key if your service requires one. The provider may charge for chat requests.
 
 Choose your target language in the popup and open Spotify’s lyrics view. **Translate song** sends the displayed original lines together so the model can use the surrounding lyrics. **Explain a line** lets you select a lyric to read a short explanation in your target language. Both controls show the provider’s hostname. AI runs only when you use these controls. Auto-translate uses Google.
 

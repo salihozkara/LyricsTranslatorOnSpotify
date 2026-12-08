@@ -9,7 +9,7 @@ const request = { action: "translate", lines: ["Home at last", "Under the stars"
 
 test("scopes provider access to the configured HTTPS host and never follows credential redirects", async () => {
   assert.deepEqual(provider.endpoint(config.base), {
-    base: "https://model.example/v1", host: "model.example", permission: "https://model.example/*",
+    base: "https://model.example/v1", host: "model.example", loopback: false, permission: "https://model.example/*",
   });
   for (const url of ["http://model.example", "https://user:password@model.example", "https://model.example/?key=secret", "https://model.example/#token"]) {
     assert.throws(() => provider.endpoint(url), /aiInvalidEndpoint/);
@@ -69,6 +69,20 @@ test("model checks use a fixed prompt and only disable reasoning when requested"
       return Response.json({ choices: [{ message: { content: "OK" } }] });
     });
   }
+});
+
+test("keyless loopback discovery, model checks and translations omit the authorization header", async () => {
+  const local = { base: "http://localhost:12121/v1", model: "demo", key: "" };
+  const fetch = async (url, options) => {
+    assert.equal(new Headers(options.headers).has("Authorization"), false);
+    if (url.endsWith("/models")) return Response.json({ data: [{ id: "demo" }] });
+    assert.equal(url, local.base + "/chat/completions");
+    return Response.json({ choices: [{ message: { content: '{"lines":[{"id":0,"text":"A"},{"id":1,"text":"B"}]}' } }] });
+  };
+  assert.deepEqual(await provider.listModels(local, undefined, fetch), ["demo"]);
+  await provider.testModel(local, undefined, fetch);
+  assert.deepEqual(await provider.query(local, request, undefined, fetch), ["A", "B"]);
+  await assert.rejects(provider.listModels({ ...config, key: "" }, undefined, () => assert.fail("unexpected network request")), /aiSetupNeeded/);
 });
 
 test("bounds lyric context and identifies the selected line in an explanation", () => {
@@ -144,6 +158,38 @@ function background({ metadata, credential, dataCollection, granted = true, quer
 const oldConfig = { ...config, base: "https://model.example/v1" };
 const { key: fakeKey, ...metadata } = oldConfig;
 const credential = { base: metadata.base, revision: metadata.revision, key: fakeKey };
+
+test("a keyless local connection needs a live session and host access, without Firefox authentication data consent", async () => {
+  const base = "http://127.0.0.1:12121/v1", origin = "http://127.0.0.1/*";
+  const bg = background({ granted: false, dataCollection: [], listModels: async cfg => {
+    assert.equal(cfg.key, "");
+    return ["demo"];
+  } });
+  const settings = { base, model: "demo", key: "", revision: null };
+  const send = (type, changes = {}) => bg.send({ ...settings, type, ...changes }, bg.settings);
+  assert.equal((await send("ai-settings:models")).error, "aiPermission");
+  bg.origins.add(origin);
+  assert.deepEqual((await send("ai-settings:models")).value, ["demo"]);
+  assert.equal(bg.origins.has(origin), false);
+  bg.origins.add(origin);
+  assert.equal((await send("ai-settings:save", { key: fakeKey })).error, "aiPermission");
+  const saved = (await send("ai-settings:save")).value;
+  assert.equal(saved.hasKey, false);
+  assert.equal(saved.connected, true);
+  settings.revision = saved.revision;
+  assert.equal((await send("ai-settings:models")).ok, true);
+  assert.equal(bg.origins.has(origin), true);
+  const info = (await bg.send({ type: "ai:info" })).value;
+  assert.deepEqual({ ...info }, { host: "127.0.0.1:12121", revision: saved.revision });
+  assert.equal((await bg.send({ ...request, type: "ai:request", id: "1", revision: saved.revision })).ok, true);
+  assert.equal(bg.calls[0].key, "");
+  const restarted = background({ metadata: bg.areas.local.aiProvider });
+  restarted.origins.add(origin);
+  assert.equal((await restarted.send({ type: "ai:info" })).value, null);
+  assert.equal((await send("ai-settings:disconnect")).value.connected, false);
+  assert.equal(bg.origins.has(origin), false);
+  assert.equal(bg.areas.session.aiCredential, undefined);
+});
 
 test("discovery releases temporary access and never persists draft credentials", async () => {
   const bg = background({ listModels: async cfg => {

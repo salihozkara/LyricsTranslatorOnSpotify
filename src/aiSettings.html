@@ -24,7 +24,8 @@
           <option value="https://generativelanguage.googleapis.com/v1beta/openai">Google Gemini</option>
         </datalist>
         <label for="apiKey" data-i18n="aiKey"></label>
-        <input id="apiKey" type="password" maxlength="4096" autocomplete="off" spellcheck="false">
+        <input id="apiKey" type="password" maxlength="4096" autocomplete="off" spellcheck="false" aria-describedby="localKeyHint">
+        <small id="localKeyHint" data-i18n="aiLocalKeyHint" hidden></small>
         <small data-i18n="aiProbeHint"></small>
         <button id="listModels" type="button" class="button button-secondary" data-i18n="aiListModels"></button>
         <label id="modelLabel" for="model" data-i18n="aiModel"></label>

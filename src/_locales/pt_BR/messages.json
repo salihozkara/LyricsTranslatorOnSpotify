@@ -339,7 +339,7 @@
     "message": "Tradução e explicações com IA"
   },
   "aiSetupHint": {
-    "message": "Conecte seu provedor compatível com OpenAI. Ao escolher uma ação de IA no Spotify, ele recebe sua chave de API, o idioma de destino e a letra exibida ou o verso selecionado com até dois versos de cada lado. A chave fica na memória durante esta sessão do navegador. O provedor pode cobrar pelo uso."
+    "message": "Conecte seu provedor compatível com OpenAI. Ao escolher uma ação de IA no Spotify, ele recebe o idioma de destino e a letra exibida ou o verso selecionado com até dois versos de cada lado. Se você digitar uma chave, ela ficará na memória durante esta sessão e será enviada ao provedor. O provedor pode cobrar pelo uso."
   },
   "aiEndpoint": {
     "message": "URL base da API do provedor"
@@ -350,11 +350,20 @@
   "aiKey": {
     "message": "Chave de API"
   },
+  "aiLocalKeyHint": {
+    "message": "Deixe em branco se o proxy local não exigir uma chave"
+  },
+  "aiLocalReconnect": {
+    "message": "Reconecte seu proxy local para usá-lo nesta sessão. Digite uma chave somente se o proxy exigir."
+  },
   "aiKeySaved": {
     "message": "Disponível nesta sessão"
   },
   "aiSave": {
     "message": "Conectar provedor"
+  },
+  "aiDisconnect": {
+    "message": "Desconectar"
   },
   "aiForget": {
     "message": "Desconectar e apagar a chave"
@@ -504,7 +513,7 @@
     "message": "Traduzir a letra com o Google Tradutor"
   },
   "aiProbeHint": {
-    "message": "Ao listar modelos, a chave é enviada ao provedor. O teste envia uma mensagem curta e pode ter custo."
+    "message": "Ao listar modelos, a extensão contata o provedor e envia a chave, caso você tenha informado uma. O teste envia uma mensagem curta e pode ter custo."
   },
   "aiSettingsChanged": {
     "message": "As configurações mudaram em outra aba. Confira os valores e tente novamente."

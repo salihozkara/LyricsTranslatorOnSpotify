@@ -339,7 +339,7 @@
     "message": "AI çevirisi ve dize açıklamaları"
   },
   "aiSetupHint": {
-    "message": "OpenAI uyumlu sağlayıcını bağla. Spotify’da bir AI işlemine bastığında API anahtarın ve hedef dilinle birlikte ekrandaki şarkı sözleri veya seçtiğin dize ve iki yanındaki en fazla ikişer dize sağlayıcıya gönderilir. Anahtar yalnızca bu tarayıcı oturumu boyunca bellekte tutulur. Sağlayıcın ücret alabilir."
+    "message": "OpenAI uyumlu sağlayıcını bağla. Spotify’da bir yapay zekâ işlemi seçtiğinde hedef dil ve ekrandaki şarkı sözleri veya seçtiğin dizeyle birlikte iki yanındaki en fazla ikişer dize sağlayıcıya gönderilir. Anahtar girersen bu tarayıcı oturumu boyunca bellekte tutulur ve sağlayıcıya gönderilir. Sağlayıcın ücret alabilir."
   },
   "aiEndpoint": {
     "message": "Sağlayıcının temel API adresi"
@@ -350,11 +350,20 @@
   "aiKey": {
     "message": "API anahtarı"
   },
+  "aiLocalKeyHint": {
+    "message": "Yerel proxy anahtar istemiyorsa boş bırak"
+  },
+  "aiLocalReconnect": {
+    "message": "Bu oturumda kullanmak için yerel proxy’yi yeniden bağla. Yalnızca proxy istiyorsa anahtar gir."
+  },
   "aiKeySaved": {
     "message": "Bu oturumda kayıtlı"
   },
   "aiSave": {
     "message": "Sağlayıcıyı bağla"
+  },
+  "aiDisconnect": {
+    "message": "Bağlantıyı kes"
   },
   "aiForget": {
     "message": "Bağlantıyı kes ve anahtarı sil"
@@ -504,7 +513,7 @@
     "message": "Şarkı sözlerini Google Çeviri ile çevir"
   },
   "aiProbeHint": {
-    "message": "Model listesi için anahtarınız sağlayıcıya gönderilir. Model testi kısa bir deneme mesajı gönderir ve ücretli olabilir."
+    "message": "Modeller listelenirken sağlayıcıya bağlanılır. Anahtar girdiysen o da gönderilir. Model testi kısa bir deneme mesajı gönderir ve ücretli olabilir."
   },
   "aiSettingsChanged": {
     "message": "Ayarlar başka bir sekmede değişti. Güncel değerleri kontrol edip tekrar dene."

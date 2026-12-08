@@ -4,13 +4,14 @@
 
   function endpoint(value) {
     const url = new URL(value);
-    const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
-    if ((!localHttp && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) {
+    const loopback = ["localhost", "127.0.0.1"].includes(url.hostname);
+    if ((url.protocol !== "https:" && !(loopback && url.protocol === "http:")) || url.username || url.password || url.search || url.hash) {
       throw new Error("aiInvalidEndpoint");
     }
     return {
       base: url.href.replace(/\/+$/, ""),
       host: url.host,
+      loopback,
       permission: url.protocol + "//" + url.hostname + "/*",
     };
   }
@@ -65,9 +66,11 @@
 
   async function providerRequest(config, path, body, signal, fetchImpl) {
     if (body && config.fastMode === true) body.reasoning_effort = "none";
-    const response = await fetchImpl(endpoint(config.base).base + path, {
+    const url = endpoint(config.base);
+    if (!config.key && !url.loopback) throw new Error("aiSetupNeeded");
+    const response = await fetchImpl(url.base + path, {
       credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store", signal,
-      headers: { Authorization: "Bearer " + config.key, ...(body && { "Content-Type": "application/json" }) },
+      headers: { ...(config.key && { Authorization: "Bearer " + config.key }), ...(body && { "Content-Type": "application/json" }) },
       ...(body && { method: "POST", body: JSON.stringify(body) }),
     });
     if (response.status === 401 || response.status === 403) throw new Error("aiAuthError");

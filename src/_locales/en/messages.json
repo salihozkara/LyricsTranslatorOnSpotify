@@ -339,7 +339,7 @@
     "message": "AI translation and explanations"
   },
   "aiSetupHint": {
-    "message": "Connect your own OpenAI-compatible provider. When you choose an AI action on Spotify, it receives your API key, target language, and the displayed lyrics or the selected line with up to two lines on either side. The key is held in memory for this browser session. Provider charges may apply."
+    "message": "Connect your own OpenAI-compatible provider. An AI action sends the target language and the displayed lyrics or the selected line with up to two lines on either side. If you enter a key, it stays in memory for this browser session and is sent to the provider. Provider charges may apply."
   },
   "aiEndpoint": {
     "message": "Provider API base URL"
@@ -350,11 +350,20 @@
   "aiKey": {
     "message": "API key"
   },
+  "aiLocalKeyHint": {
+    "message": "If your local proxy does not require a key, leave this blank"
+  },
+  "aiLocalReconnect": {
+    "message": "Reconnect your local proxy to use it in this session. Enter a key only if the proxy requires one."
+  },
   "aiKeySaved": {
     "message": "Available for this session"
   },
   "aiSave": {
     "message": "Connect provider"
+  },
+  "aiDisconnect": {
+    "message": "Disconnect"
   },
   "aiForget": {
     "message": "Disconnect and forget key"
@@ -504,7 +513,7 @@
     "message": "Translate lyrics with Google Translate"
   },
   "aiProbeHint": {
-    "message": "Listing models sends your key to the provider. Testing sends a short sample message and may incur a charge."
+    "message": "Listing models contacts the provider and sends a key if supplied. Testing sends a short sample message and may incur a charge."
   },
   "aiSettingsChanged": {
     "message": "Settings changed in another tab. Check the current values and try again."

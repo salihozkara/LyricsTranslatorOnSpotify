@@ -55,20 +55,22 @@ extension.runtime.onInstalled.addListener(() => { void prepareStorage().catch(()
 async function readProvider() {
   await prepareStorage();
   const config = await readMetadata();
-  if (!config) return { config: null, key: "", granted: false };
+  if (!config) return { config: null, key: null, granted: false };
   const url = LyricsAIProvider.endpoint(config.base);
   const { aiCredential } = await extension.storage.session.get("aiCredential");
-  const key = aiCredential && aiCredential.revision === config.revision && aiCredential.base === url.base ? aiCredential.key : "";
+  // An empty string is an explicitly connected keyless proxy. Null means no active session.
+  const key = aiCredential?.revision === config.revision && aiCredential?.base === url.base &&
+    typeof aiCredential.key === "string" && (aiCredential.key || url.loopback) ? aiCredential.key : null;
   const grants = await extension.permissions.getAll();
-  const dataAllowed = !Array.isArray(grants.data_collection) || grants.data_collection.includes("authenticationInfo");
+  const dataAllowed = !key || !Array.isArray(grants.data_collection) || grants.data_collection.includes("authenticationInfo");
   const granted = await extension.permissions.contains({ origins: [url.permission] });
-  return { config, key, granted, dataAllowed, url };
+  return { config, key, granted, connected: key !== null && granted && dataAllowed, url };
 }
 
 function settingsView(state) {
   if (!state.config) return null;
   const { base, model, revision } = state.config;
-  return { base, model, revision, hasKey: Boolean(state.key), canDisconnect: Boolean(state.key || state.granted) };
+  return { base, model, revision, hasKey: Boolean(state.key), connected: state.connected, canDisconnect: state.key !== null || state.granted };
 }
 
 async function updateSettings(message) {
@@ -80,7 +82,7 @@ async function updateSettings(message) {
     abortRequests(state.config.revision);
     await extension.storage.session.remove("aiCredential");
     const grant = { origins: [state.url.permission] };
-    if (Array.isArray((await extension.permissions.getAll()).data_collection)) grant.data_collection = ["authenticationInfo"];
+    if ((await extension.permissions.getAll()).data_collection?.includes("authenticationInfo")) grant.data_collection = ["authenticationInfo"];
     await extension.permissions.remove(grant);
     return settingsView(await readProvider());
   }
@@ -99,11 +101,13 @@ async function updateSettings(message) {
 async function authorizedSettings(message, state) {
   const url = LyricsAIProvider.endpoint(message.base);
   const model = typeof message.model === "string" && message.model.trim();
-  const key = message.key || (url.base === state.url?.base && state.key);
+  const inputKey = message.key ?? "";
+  if (typeof inputKey !== "string") throw new Error("aiSetupNeeded");
+  const key = inputKey.trim() || (url.base === state.url?.base ? state.key : "") || "";
   if ((message.type !== "ai-settings:models" && (!model || model.length > 180)) ||
-      typeof key !== "string" || !key.trim() || key.length > 4096) throw new Error("aiSetupNeeded");
+      (!key && !url.loopback) || key.length > 4096) throw new Error("aiSetupNeeded");
   const grants = await extension.permissions.getAll();
-  if (Array.isArray(grants.data_collection) && !grants.data_collection.includes("authenticationInfo") ||
+  if (key && Array.isArray(grants.data_collection) && !grants.data_collection.includes("authenticationInfo") ||
       !await extension.permissions.contains({ origins: [url.permission] })) throw new Error("aiPermission");
   return { url, model, key };
 }
@@ -130,7 +134,7 @@ async function checkProvider(message) {
     providerChecks.delete(check);
     await serialize(async () => {
       const current = await readProvider();
-      if (current.key && current.url.permission === url.permission) return;
+      if (current.key !== null && current.url.permission === url.permission) return;
       if ([...providerChecks].some(other => other.permission === url.permission)) return;
       await extension.permissions.remove({ origins: [url.permission] });
     });
@@ -139,7 +143,7 @@ async function checkProvider(message) {
 
 async function getProvider() {
   const state = await serialize(readProvider);
-  if (!state.key || !state.granted || !state.dataAllowed) return null;
+  if (!state.connected) return null;
   return { config: { ...state.config, key: state.key }, host: state.url.host };
 }
 

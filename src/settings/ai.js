@@ -15,11 +15,12 @@
   let nativeConsent = false;
 
   function refreshKey() {
-    let base;
-    try { base = LyricsAIProvider.endpoint(urlInput.value).base; } catch { /* incomplete URL */ }
-    const reuse = Boolean(saved?.hasKey && saved.base === base);
-    key.required = !reuse;
+    let url;
+    try { url = LyricsAIProvider.endpoint(urlInput.value); } catch { /* incomplete URL */ }
+    const reuse = saved?.hasKey && saved.base === url?.base;
+    key.required = !url?.loopback && !reuse;
     key.placeholder = reuse ? AppCore.message("aiKeySaved") : "";
+    document.getElementById("localKeyHint").hidden = !url?.loopback || Boolean(reuse);
   }
   function display(config) {
     saved = config;
@@ -27,6 +28,7 @@
     model.value = config?.model || "";
     key.value = "";
     forget.hidden = !config?.canDisconnect;
+    forget.textContent = AppCore.message(config?.hasKey ? "aiForget" : "aiDisconnect");
     refreshKey();
   }
   async function request(type, values = {}) {
@@ -39,7 +41,9 @@
     const config = await request("ai-settings:get");
     clearChoices();
     display(config);
-    if (config && !config.hasKey) say("aiReenterKey");
+    if (config && !config.connected && !config.hasKey) {
+      say(LyricsAIProvider.endpoint(config.base).loopback ? "aiLocalReconnect" : "aiReenterKey");
+    }
   }
   async function showError(error) {
     try { await reload(); } catch { say("loadError"); return; }
@@ -73,13 +77,14 @@
     try { url = LyricsAIProvider.endpoint(urlInput.value.trim()); }
     catch { say("aiInvalidEndpoint"); return; }
     const token = key.value.trim();
-    if ((!token && !(saved?.hasKey && saved.base === url.base)) ||
+    const sendsKey = Boolean(token || (saved?.hasKey && saved.base === url.base));
+    if ((!sendsKey && !url.loopback) ||
         (type !== "ai-settings:models" && !model.value.trim())) { say("aiSetupNeeded"); return; }
     fields.disabled = true;
     try {
       // Firefox requires the permission request to start inside the click gesture.
       const grant = { origins: [url.permission] };
-      if (nativeConsent) grant.data_collection = ["authenticationInfo"];
+      if (nativeConsent && sendsKey) grant.data_collection = ["authenticationInfo"];
       if (!await api.permissions.request(grant)) { say("aiPermission"); return; }
       say("aiWorking");
       const result = await request(type, { base: url.base, model: model.value.trim(), key: token });

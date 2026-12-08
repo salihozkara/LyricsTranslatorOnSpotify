@@ -339,7 +339,7 @@
     "message": "Traducción y explicación con IA"
   },
   "aiSetupHint": {
-    "message": "Conecta tu proveedor compatible con OpenAI. Al elegir una acción de IA en Spotify, el proveedor recibe tu clave API, el idioma de destino y la letra visible o la línea seleccionada con hasta dos líneas a cada lado. La clave se guarda en memoria durante esta sesión del navegador. El proveedor puede cobrar por el uso."
+    "message": "Conecta tu proveedor compatible con OpenAI. Al elegir una acción de IA en Spotify, el proveedor recibe el idioma de destino y la letra visible o la línea seleccionada con hasta dos líneas a cada lado. Si introduces una clave, se guarda en memoria durante esta sesión y se envía al proveedor. El proveedor puede cobrar por el uso."
   },
   "aiEndpoint": {
     "message": "URL base de la API del proveedor"
@@ -350,11 +350,20 @@
   "aiKey": {
     "message": "Clave API"
   },
+  "aiLocalKeyHint": {
+    "message": "Déjalo en blanco si tu proxy local no requiere una clave"
+  },
+  "aiLocalReconnect": {
+    "message": "Vuelve a conectar tu proxy local para usarlo en esta sesión. Introduce una clave solo si el proxy la requiere."
+  },
   "aiKeySaved": {
     "message": "Disponible en esta sesión"
   },
   "aiSave": {
     "message": "Conectar proveedor"
+  },
+  "aiDisconnect": {
+    "message": "Desconectar"
   },
   "aiForget": {
     "message": "Desconectar y borrar la clave"
@@ -504,7 +513,7 @@
     "message": "Traducir la letra con Google Translate"
   },
   "aiProbeHint": {
-    "message": "Al listar modelos se envía tu clave al proveedor. La prueba envía un mensaje breve y puede tener un coste."
+    "message": "Al listar los modelos se contacta con el proveedor y se envía la clave si la has introducido. La prueba envía un mensaje breve y puede tener un coste."
   },
   "aiSettingsChanged": {
     "message": "Los ajustes cambiaron en otra pestaña. Revisa los valores e inténtalo de nuevo."
