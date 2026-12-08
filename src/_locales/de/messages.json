@@ -366,7 +366,7 @@
     "message": "Anbieter getrennt und Schlüssel gelöscht."
   },
   "aiInvalidEndpoint": {
-    "message": "Gib eine HTTPS-Basis-URL ohne Zugangsdaten, Abfrage oder Fragment ein."
+    "message": "HTTPS verwenden. Auf localhost und 127.0.0.1 ist auch HTTP möglich. Keine Zugangsdaten, Abfrage oder Fragment in der URL angeben."
   },
   "aiPermission": {
     "message": "Erlaube den Zugriff auf den gewählten Anbieter."
@@ -448,6 +448,60 @@
   },
   "aiReenterKey": {
     "message": "Gib deinen API-Schlüssel erneut ein. Anbieter-URL und Modell sind bereits eingetragen."
+  },
+  "aiListModels": {
+    "message": "Modelle abrufen"
+  },
+  "aiManualModel": {
+    "message": "Modell-ID eingeben…"
+  },
+  "aiTestModel": {
+    "message": "Modell testen"
+  },
+  "aiTestPassed": {
+    "message": "Das gewählte Modell hat geantwortet."
+  },
+  "aiModelsLoaded": {
+    "message": "Modelle geladen. Zum Verbinden ein Modell auswählen."
+  },
+  "aiModelsUnavailable": {
+    "message": "Modelle konnten nicht geladen werden. URL und Unterstützung für /models prüfen oder die Modell-ID eingeben."
+  },
+  "aiFastMode": {
+    "message": "Schlussfolgern deaktivieren (bei unterstützten Modellen)"
+  },
+  "aiGooglePreview": {
+    "message": "Während der KI-Übersetzung den Liedtext für eine Vorschau an Google Übersetzer senden"
+  },
+  "popupLanguage": {
+    "message": "Sprache des Popups"
+  },
+  "browserLanguage": {
+    "message": "Browsersprache"
+  },
+  "lyricsDisplay": {
+    "message": "Liedtextanzeige und Cache"
+  },
+  "translationSize": {
+    "message": "Schriftgröße der Übersetzung"
+  },
+  "translationOnly": {
+    "message": "Nur die Übersetzung anzeigen"
+  },
+  "clearSongCache": {
+    "message": "Übersetzungscache für diesen Song leeren"
+  },
+  "clearAllCache": {
+    "message": "Übersetzungscache in allen Tabs leeren"
+  },
+  "cacheCleared": {
+    "message": "Übersetzungscache geleert."
+  },
+  "playerTranslate": {
+    "message": "Liedtext mit Google Übersetzer übersetzen"
+  },
+  "aiProbeHint": {
+    "message": "Beim Abrufen der Modelle wird der Schlüssel an den Anbieter gesendet. Der Test sendet eine kurze Nachricht und kann Kosten verursachen."
   },
   "aiSettingsChanged": {
     "message": "Die Einstellungen wurden in einem anderen Tab geändert. Prüfe die Werte und versuche es erneut."

@@ -41,6 +41,9 @@
           ? raw.lyricsColor
           : DEFAULT_SETTINGS.lyricsColor,
       autoTranslate: raw.autoTranslate === true,
+      translationOnly: raw.translationOnly === true,
+      translationSize: Number.isInteger(raw.translationSize) && raw.translationSize >= 50 && raw.translationSize <= 150
+        ? raw.translationSize : 72,
       disabledLanguages: Array.isArray(raw.disabledLanguages)
         ? [...raw.disabledLanguages]
         : [],

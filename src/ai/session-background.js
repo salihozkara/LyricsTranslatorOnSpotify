@@ -7,8 +7,9 @@ if (typeof importScripts === "function") {
 
 const extension = globalThis.browser || globalThis.chrome;
 const pending = new Map();
+const providerChecks = new Set();
 const publicErrors = new Set(["aiSetupNeeded", "aiInputError", "aiBusy", "aiAuthError",
-  "aiPermission", "aiSettingsChanged", "aiLimitError", "aiBadReply", "aiRequestError", "aiTimeout"]);
+  "aiPermission", "aiSettingsChanged", "aiLimitError", "aiBadReply", "aiRequestError", "aiTimeout", "aiModelsUnavailable"]);
 
 // All credential writes, including upgrade cleanup, run in this background context.
 let operations = Promise.resolve();
@@ -84,13 +85,7 @@ async function updateSettings(message) {
     return settingsView(await readProvider());
   }
 
-  const url = LyricsAIProvider.endpoint(message.base);
-  const model = typeof message.model === "string" && message.model.trim();
-  const key = message.key || (url.base === state.url?.base && state.key);
-  if (!model || model.length > 180 || typeof key !== "string" || !key.trim() || key.length > 4096) throw new Error("aiSetupNeeded");
-  const grants = await extension.permissions.getAll();
-  if (Array.isArray(grants.data_collection) && !grants.data_collection.includes("authenticationInfo") ||
-      !await extension.permissions.contains({ origins: [url.permission] })) throw new Error("aiPermission");
+  const { url, model, key } = await authorizedSettings(message, state);
 
   const revision = crypto.randomUUID();
   if (state.config) abortRequests(state.config.revision);
@@ -99,6 +94,47 @@ async function updateSettings(message) {
   await extension.storage.session.set({ aiCredential: { base: url.base, revision, key } });
   if (state.url && state.url.permission !== url.permission) await extension.permissions.remove({ origins: [state.url.permission] });
   return settingsView(await readProvider());
+}
+
+async function authorizedSettings(message, state) {
+  const url = LyricsAIProvider.endpoint(message.base);
+  const model = typeof message.model === "string" && message.model.trim();
+  const key = message.key || (url.base === state.url?.base && state.key);
+  if ((message.type !== "ai-settings:models" && (!model || model.length > 180)) ||
+      typeof key !== "string" || !key.trim() || key.length > 4096) throw new Error("aiSetupNeeded");
+  const grants = await extension.permissions.getAll();
+  if (Array.isArray(grants.data_collection) && !grants.data_collection.includes("authenticationInfo") ||
+      !await extension.permissions.contains({ origins: [url.permission] })) throw new Error("aiPermission");
+  return { url, model, key };
+}
+
+async function checkProvider(message) {
+  const url = LyricsAIProvider.endpoint(message.base);
+  const check = { controller: new AbortController(), permission: url.permission, revision: message.revision };
+  providerChecks.add(check);
+  const timer = setTimeout(() => check.controller.abort(), 15000);
+  try {
+    const state = await serialize(readProvider);
+    if (message.revision !== (state.config?.revision ?? null)) throw new Error("aiSettingsChanged");
+    const { model, key } = await authorizedSettings(message, state);
+    const config = { base: url.base, model, key };
+    if (message.type === "ai-settings:models") return await LyricsAIProvider.listModels(config, check.controller.signal);
+    config.fastMode = (await extension.storage.sync.get("aiFastMode")).aiFastMode === true;
+    await LyricsAIProvider.testModel(config, check.controller.signal);
+    return true;
+  } catch (error) {
+    if (check.controller.signal.aborted) throw new Error("aiTimeout");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    providerChecks.delete(check);
+    await serialize(async () => {
+      const current = await readProvider();
+      if (current.key && current.url.permission === url.permission) return;
+      if ([...providerChecks].some(other => other.permission === url.permission)) return;
+      await extension.permissions.remove({ origins: [url.permission] });
+    });
+  }
 }
 
 async function getProvider() {
@@ -127,6 +163,7 @@ async function handle(message, tabId) {
     const provider = await getProvider();
     if (controller.signal.aborted) throw new Error("aiTimeout");
     if (!provider || message.revision !== provider.config.revision) throw new Error("aiSetupNeeded");
+    provider.config.fastMode = (await extension.storage.sync.get("aiFastMode")).aiFastMode === true;
     return await LyricsAIProvider.query(provider.config, message, controller.signal);
   } catch (error) {
     if (controller.signal.aborted) throw new Error("aiTimeout");
@@ -140,7 +177,12 @@ async function handle(message, tabId) {
 extension.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== extension.runtime.id) return false;
   let result;
-  if (["ai-settings:get", "ai-settings:save", "ai-settings:disconnect"].includes(message?.type)) {
+  if (message?.type === "lyrics:clear-all-caches" && sender.url === extension.runtime.getURL("popup.html")) {
+    result = notifyLyricsTabs({ type: "lyrics:clear-cache" });
+  } else if (["ai-settings:models", "ai-settings:test"].includes(message?.type)) {
+    if (sender.url !== extension.runtime.getURL("aiSettings.html")) return false;
+    result = checkProvider(message);
+  } else if (["ai-settings:get", "ai-settings:save", "ai-settings:disconnect"].includes(message?.type)) {
     if (sender.url !== extension.runtime.getURL("aiSettings.html")) return false;
     result = serialize(() => updateSettings(message));
   } else {
@@ -156,7 +198,7 @@ extension.runtime.onMessage.addListener((message, sender, respond) => {
 });
 
 function abortRequests(revision) {
-  for (const task of pending.values()) {
+  for (const task of [...pending.values(), ...providerChecks]) {
     if (task.revision === revision) task.controller.abort();
   }
 }

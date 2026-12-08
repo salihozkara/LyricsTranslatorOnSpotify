@@ -27,6 +27,7 @@
         "content/translation.js",
         "content/spotify.js",
         "shared/languages.js",
+        "content/player.js",
         "content/ai.js"
       ],
       "css": [

@@ -366,7 +366,7 @@
     "message": "Provider disconnected and key removed."
   },
   "aiInvalidEndpoint": {
-    "message": "Enter an HTTPS API base URL without credentials, query, or fragment."
+    "message": "Use HTTPS, or HTTP on localhost or 127.0.0.1. Leave credentials, query and fragment out of the URL."
   },
   "aiPermission": {
     "message": "Allow access to the selected provider to connect it."
@@ -448,6 +448,60 @@
   },
   "aiReenterKey": {
     "message": "Enter your API key again to connect. Your provider URL and model are already filled in."
+  },
+  "aiListModels": {
+    "message": "List models"
+  },
+  "aiManualModel": {
+    "message": "Enter a model ID manually…"
+  },
+  "aiTestModel": {
+    "message": "Test model"
+  },
+  "aiTestPassed": {
+    "message": "The selected model responded."
+  },
+  "aiModelsLoaded": {
+    "message": "Models loaded. Choose one to connect."
+  },
+  "aiModelsUnavailable": {
+    "message": "Could not list models. Check the URL and whether the provider supports /models, or enter a model ID manually."
+  },
+  "aiFastMode": {
+    "message": "Disable reasoning (supported models only)"
+  },
+  "aiGooglePreview": {
+    "message": "Send lyrics to Google Translate for a preview while AI translates the song"
+  },
+  "popupLanguage": {
+    "message": "Popup language"
+  },
+  "browserLanguage": {
+    "message": "Browser language"
+  },
+  "lyricsDisplay": {
+    "message": "Lyrics appearance and cache"
+  },
+  "translationSize": {
+    "message": "Translation text size"
+  },
+  "translationOnly": {
+    "message": "Show only the translation"
+  },
+  "clearSongCache": {
+    "message": "Clear this song’s translation cache"
+  },
+  "clearAllCache": {
+    "message": "Clear translation cache in all tabs"
+  },
+  "cacheCleared": {
+    "message": "Translation cache cleared."
+  },
+  "playerTranslate": {
+    "message": "Translate lyrics with Google Translate"
+  },
+  "aiProbeHint": {
+    "message": "Listing models sends your key to the provider. Testing sends a short sample message and may incur a charge."
   },
   "aiSettingsChanged": {
     "message": "Settings changed in another tab. Check the current values and try again."

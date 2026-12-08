@@ -41,8 +41,11 @@
     <a id="openSpotify" class="button button-secondary" href="https://open.spotify.com/" target="_blank" rel="noopener" data-i18n="open" hidden></a>
 
     <details class="panel">
-      <summary data-i18n="color"></summary>
+      <summary data-i18n="lyricsDisplay"></summary>
       <div class="color-panel">
+        <label for="translationSize" data-i18n="translationSize"></label>
+        <input type="range" id="translationSize" min="50" max="150" step="1" value="72" disabled>
+        <label><input type="checkbox" id="translationOnly" disabled> <span data-i18n="translationOnly"></span></label>
         <label class="color-picker-label" for="lyricsColor">
           <span data-i18n="customColor"></span><input id="lyricsColor" type="color" value="#a78bfa" disabled>
         </label>
@@ -56,6 +59,20 @@
           <button class="color-swatch" type="button" data-color="#60a5fa" data-i18n-label="blue" disabled></button>
           <button class="color-swatch" type="button" data-color="#f59e0b" data-i18n-label="amber" disabled></button>
           <button id="resetColorButton" class="text-button" type="button" data-i18n="resetColor" disabled></button>
+        </div>
+        <button type="button" class="button button-secondary" id="clearSongCache" data-i18n="clearSongCache" disabled></button>
+        <button type="button" class="button button-secondary" id="clearAllCache" data-i18n="clearAllCache" disabled></button>
+        <label for="popupLocale" data-i18n="popupLanguage"></label>
+        <div class="select-wrap">
+          <select id="popupLocale" disabled>
+            <option value="" data-i18n="browserLanguage"></option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="en" lang="en">English</option>
+            <option value="es" lang="es">Español</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="pt_BR" lang="pt-BR">Português (Brasil)</option>
+            <option value="tr" lang="tr">Türkçe</option>
+          </select>
         </div>
       </div>
     </details>

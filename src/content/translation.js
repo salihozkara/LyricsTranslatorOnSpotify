@@ -22,12 +22,16 @@ async function translateText(
   text,
   targetLanguage,
   fetchImpl = globalThis.fetch,
-  timeoutMs = TranslationRequestTimeoutMs
+  timeoutMs = TranslationRequestTimeoutMs,
+  signal
 ) {
   const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLanguage)}&dt=t&q=${encodeURIComponent(
     text
   )}`;
   const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) throw new Error("Translation cancelled");
+  signal?.addEventListener("abort", cancel, { once: true });
   googleRequests.add(controller);
   const boundedTimeout =
     Number.isFinite(timeoutMs) && timeoutMs > 0
@@ -75,6 +79,7 @@ async function translateText(
     throw error;
   } finally {
     clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", cancel);
     googleRequests.delete(controller);
   }
 }
@@ -88,6 +93,7 @@ function getTranslationLines(lyrics) {
 }
 
 function removeTranslationLines(lyrics) {
+  lyrics.removeAttribute("data-lt-google-translated");
   getTranslationLines(lyrics).forEach((line) => line.remove());
 }
 
@@ -184,6 +190,12 @@ function releaseOwnedRequest(lyrics, request) {
 
 // Keep repeated choruses in this tab only. Failed requests can be retried.
 const recentTranslations = new Map();
+function clearSongCache(root = document) {
+  const source = new Set(getSongLyrics(root).map(getLyricsSourceText));
+  for (const key of recentTranslations.keys()) {
+    if (source.has(JSON.parse(key)[1])) recentTranslations.delete(key);
+  }
+}
 function translateCached(text, language) {
   const key = JSON.stringify([language, text]);
   if (recentTranslations.has(key)) {
@@ -264,6 +276,7 @@ async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImp
       return "skipped";
     }
     lyrics.append(translatedLine);
+    lyrics.setAttribute("data-lt-google-translated", "");
     activeTranslationRequests.delete(lyrics);
     return "translated";
   } catch (error) {

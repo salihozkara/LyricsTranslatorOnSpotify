@@ -119,6 +119,7 @@ extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
         return globalThis.refreshLyricsAI?.();
       case "lyrics:google-consent-changed":
         if (message.allowed === true) return translateWhenEnabled(document.querySelectorAll(SongLyricsSelector));
+        globalThis.clearLyricsPreview?.();
         return stopGoogleTranslation();
       case "lyrics:translate":
         globalThis.resetLyricsAI?.();
@@ -126,6 +127,12 @@ extensionRuntime?.onMessage.addListener((message, _sender, sendResponse) => {
       case "lyrics:reset":
         globalThis.resetLyricsAI?.();
         return resetSongLyrics();
+      case "lyrics:clear-song-cache":
+        globalThis.clearLyricsAICache?.();
+        return clearSongCache();
+      case "lyrics:clear-cache":
+        globalThis.clearLyricsAICache?.();
+        return recentTranslations.clear();
       case "lyrics:color":
         return changeColor(message.lyricsColor);
       default:

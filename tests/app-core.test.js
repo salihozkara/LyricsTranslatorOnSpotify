@@ -105,3 +105,15 @@ test("Firefox checks actual website consent when present, otherwise only a local
   api.permissions.getAll = async () => { throw new Error("unavailable"); };
   await assert.rejects(getGoogleConsent(api), /unavailable/);
 });
+test("keeps lyric display preferences in range and requires an explicit translation-only choice", () => {
+  for (const size of [49, 151, "100", NaN]) {
+    const settings = normalizeSettings({ translationOnly: "true", translationSize: size });
+    assert.equal(settings.translationOnly, false);
+    assert.equal(settings.translationSize, 72);
+  }
+  for (const size of [50, 100, 150]) {
+    const settings = normalizeSettings({ translationOnly: true, translationSize: size });
+    assert.equal(settings.translationOnly, true);
+    assert.equal(settings.translationSize, size);
+  }
+});

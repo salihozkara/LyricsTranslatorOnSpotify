@@ -19,6 +19,7 @@ export const sourceFiles = [
   "background/firefox-consent.js",
   "content/ai.css",
   "content/ai.js",
+  "content/player.js",
   "content/lyrics.css",
   "content/spotify.js",
   "content/translation.js",

@@ -366,7 +366,7 @@
     "message": "Sağlayıcı bağlantısı kesildi ve anahtar silindi."
   },
   "aiInvalidEndpoint": {
-    "message": "Kullanıcı bilgisi, sorgu veya bağlantı parçası içermeyen bir HTTPS API adresi gir."
+    "message": "HTTPS kullanın. localhost ve 127.0.0.1 için HTTP de kullanabilirsiniz. Adrese kimlik bilgisi, sorgu veya parça eklemeyin."
   },
   "aiPermission": {
     "message": "Bağlanmak için seçtiğin sağlayıcıya erişim izni ver."
@@ -448,6 +448,60 @@
   },
   "aiReenterKey": {
     "message": "Bağlanmak için API anahtarını yeniden gir. Sağlayıcı adresin ve modelin kayıtlı."
+  },
+  "aiListModels": {
+    "message": "Modelleri listele"
+  },
+  "aiManualModel": {
+    "message": "Model kimliğini elle gir…"
+  },
+  "aiTestModel": {
+    "message": "Modeli test et"
+  },
+  "aiTestPassed": {
+    "message": "Seçilen model yanıt verdi."
+  },
+  "aiModelsLoaded": {
+    "message": "Modeller yüklendi. Bağlanmak için birini seçin."
+  },
+  "aiModelsUnavailable": {
+    "message": "Modeller listelenemedi. Adresi ve sağlayıcının /models desteğini kontrol edin veya model kimliğini elle girin."
+  },
+  "aiFastMode": {
+    "message": "Akıl yürütmeyi kapat (destekleyen modellerde)"
+  },
+  "aiGooglePreview": {
+    "message": "Yapay zekâ şarkıyı çevirirken önizleme için sözleri Google Çeviri’ye gönder"
+  },
+  "popupLanguage": {
+    "message": "Açılır pencere dili"
+  },
+  "browserLanguage": {
+    "message": "Tarayıcı dili"
+  },
+  "lyricsDisplay": {
+    "message": "Söz görünümü ve önbellek"
+  },
+  "translationSize": {
+    "message": "Çeviri yazı boyutu"
+  },
+  "translationOnly": {
+    "message": "Yalnızca çeviriyi göster"
+  },
+  "clearSongCache": {
+    "message": "Bu şarkının çeviri önbelleğini temizle"
+  },
+  "clearAllCache": {
+    "message": "Tüm sekmelerin çeviri önbelleğini temizle"
+  },
+  "cacheCleared": {
+    "message": "Çeviri önbelleği temizlendi."
+  },
+  "playerTranslate": {
+    "message": "Şarkı sözlerini Google Çeviri ile çevir"
+  },
+  "aiProbeHint": {
+    "message": "Model listesi için anahtarınız sağlayıcıya gönderilir. Model testi kısa bir deneme mesajı gönderir ve ücretli olabilir."
   },
   "aiSettingsChanged": {
     "message": "Ayarlar başka bir sekmede değişti. Güncel değerleri kontrol edip tekrar dene."

@@ -20,6 +20,7 @@ const packagedFiles = [
   "content/ai.css",
   "content/ai.js",
   "content/lyrics.css",
+  "content/player.js",
   "content/spotify.js",
   "content/translation.js",
   "editLanguages.html",
@@ -102,8 +103,9 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
   assert.equal(legacy.version, sourceManifest.version);
   assert.equal(firefox.version, "1.5.1.1");
   assert.equal(chrome.manifest_version, 3);
-  assert.deepEqual(chrome.optional_host_permissions, ["https://*/*"]);
-  assert.deepEqual(firefox.optional_permissions, ["https://*/*"]);
+  const providerOrigins = ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"];
+  assert.deepEqual(chrome.optional_host_permissions, providerOrigins);
+  assert.deepEqual(firefox.optional_permissions, providerOrigins);
   assert.deepEqual(chrome.background, { service_worker: "ai/session-background.js" });
   assert.equal(fs.existsSync("dist/chrome/ai/background.js"), false);
   assert.deepEqual(firefox.background.scripts, ["shared/app-core.js", "background/firefox-consent.js", "ai/provider.js", "ai/session-background.js"]);
@@ -128,6 +130,7 @@ test("builds loadable Chrome and Firefox manifests from one source", () => {
     "content/translation.js",
     "content/spotify.js",
     "shared/languages.js",
+    "content/player.js",
     "content/ai.js",
   ]);
   assert.equal(fs.existsSync(path.join("dist/chrome", "popup.html")), true);

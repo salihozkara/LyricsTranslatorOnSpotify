@@ -366,7 +366,7 @@
     "message": "Provedor desconectado e chave apagada."
   },
   "aiInvalidEndpoint": {
-    "message": "Insira uma URL base HTTPS sem credenciais, parâmetros ou fragmento."
+    "message": "Use HTTPS ou, em localhost e 127.0.0.1, HTTP. Omita credenciais, consulta e fragmento da URL."
   },
   "aiPermission": {
     "message": "Permita o acesso ao provedor selecionado."
@@ -448,6 +448,60 @@
   },
   "aiReenterKey": {
     "message": "Digite novamente sua chave de API para conectar. O endereço do provedor e o modelo já estão preenchidos."
+  },
+  "aiListModels": {
+    "message": "Listar modelos"
+  },
+  "aiManualModel": {
+    "message": "Inserir um ID de modelo…"
+  },
+  "aiTestModel": {
+    "message": "Testar modelo"
+  },
+  "aiTestPassed": {
+    "message": "O modelo selecionado respondeu."
+  },
+  "aiModelsLoaded": {
+    "message": "Modelos carregados. Escolha um para conectar."
+  },
+  "aiModelsUnavailable": {
+    "message": "Não foi possível listar os modelos. Verifique a URL e o suporte a /models ou insira o ID."
+  },
+  "aiFastMode": {
+    "message": "Desativar raciocínio (modelos compatíveis)"
+  },
+  "aiGooglePreview": {
+    "message": "Enviar a letra ao Google Tradutor para uma prévia enquanto a IA traduz"
+  },
+  "popupLanguage": {
+    "message": "Idioma do menu da extensão"
+  },
+  "browserLanguage": {
+    "message": "Idioma do navegador"
+  },
+  "lyricsDisplay": {
+    "message": "Aparência das letras e cache"
+  },
+  "translationSize": {
+    "message": "Tamanho da tradução"
+  },
+  "translationOnly": {
+    "message": "Mostrar apenas a tradução"
+  },
+  "clearSongCache": {
+    "message": "Limpar cache desta música"
+  },
+  "clearAllCache": {
+    "message": "Limpar cache de tradução em todas as abas"
+  },
+  "cacheCleared": {
+    "message": "Cache de tradução limpo."
+  },
+  "playerTranslate": {
+    "message": "Traduzir a letra com o Google Tradutor"
+  },
+  "aiProbeHint": {
+    "message": "Ao listar modelos, a chave é enviada ao provedor. O teste envia uma mensagem curta e pode ter custo."
   },
   "aiSettingsChanged": {
     "message": "As configurações mudaram em outra aba. Confira os valores e tente novamente."

@@ -5,6 +5,8 @@
   const marker = "data-lt-ai-ui";
   const buttons = new Map();
   let requestNumber = 0;
+  let lastTranslation;
+  let cacheGeneration = 0;
   let provider, active, song, note, track, picker = false, queued = false, revisionCheck = 0;
   const ui = (tag, role) => {
     const element = document.createElement(tag);
@@ -23,7 +25,7 @@
     return getSongLyrics().filter(row => row.getClientRects().length && getLyricsSourceText(row).trim());
   }
   function trackId() {
-    const widget = document.querySelector('[data-testid="now-playing-widget"]');
+    const widget = document.querySelector('[data-testid^="now-playing-widget"]');
     return widget?.querySelector('a[href*="/track/"],a[href*="/episode/"]')?.getAttribute("href")
       || [location.pathname, widget?.textContent || document.title].join("|");
   }
@@ -39,7 +41,13 @@
     note?.line.remove();
     note = null;
   }
+  function clearCache() {
+    lastTranslation = null;
+    cacheGeneration++;
+  }
   function reset() {
+    clearCache();
+    clearPreview();
     if (active) {
       void api.runtime.sendMessage({ type: "ai:cancel", id: active.id }).catch(() => {});
       active = null;
@@ -49,6 +57,33 @@
     picker = false;
     status.textContent = "";
     schedule();
+  }
+  function clearPreview() {
+    active?.preview?.abort();
+    for (const line of document.querySelectorAll('[data-lt-ai-ui="preview"]')) line.remove();
+  }
+  async function previewGoogle(task, snapshot, target) {
+    const signal = task.preview.signal;
+    let next = 0;
+    async function worker() {
+      while (!signal.aborted && next < snapshot.length) {
+        const entry = snapshot[next++];
+        if (!unchanged(entry) || task.track !== trackId()) return;
+        if (entry.node.querySelector(".lyrics-translator-line")) continue;
+        try {
+          const text = await translateText(entry.text, target, fetch, undefined, signal);
+          if (signal.aborted || active !== task || !unchanged(entry) || task.track !== trackId()) return;
+          if (entry.node.querySelector(".lyrics-translator-line")) continue;
+          const line = ui("p", "preview");
+          line.lang = target;
+          line.dir = "auto";
+          line.textContent = text;
+          line.title = "Google Translate";
+          entry.node.append(line);
+        } catch { return; }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, snapshot.length) }, worker));
   }
   function updateControls() {
     if (!provider) return;
@@ -117,15 +152,24 @@
     status.textContent = message("aiWorking");
     updateControls();
     try {
-      const stored = await api.storage.sync.get(["defaultTargetLanguage", "lyricsColor", "customLanguages", "disabledLanguages"]);
+      const stored = await api.storage.sync.get(["defaultTargetLanguage", "lyricsColor", "customLanguages", "disabledLanguages", "aiGooglePreview", "aiFastMode"]);
       const settings = AppCore.normalizeSettings(stored, navigator.language);
       const available = AppCore.getAvailableLanguages(languages, settings.customLanguages, settings.disabledLanguages);
       if (!available.length) throw new Error("enableHint");
       const target = AppCore.getTargetLanguage(available, settings.defaultTargetLanguage, Boolean(stored.defaultTargetLanguage));
       if (task !== active || task.track !== trackId() || !snapshot.every(unchanged)) return;
-      const result = await api.runtime.sendMessage({
+      const lines = snapshot.map(entry => entry.text);
+      const cacheKey = selected ? null : JSON.stringify([task.track, task.revision, target, stored.aiFastMode === true, lines]);
+      const cached = cacheKey && lastTranslation?.key === cacheKey ? lastTranslation.value : null;
+      const generation = cacheGeneration;
+      if (!cached && !selected && stored.aiGooglePreview === true && await canSendGoogleLyrics() && task === active) {
+        task.preview = new AbortController();
+        void previewGoogle(task, snapshot, target);
+      }
+      if (task !== active) return;
+      const result = cached ? { ok: true, value: cached } : await api.runtime.sendMessage({
         type: "ai:request", id: task.id, revision: task.revision,
-        action: selected ? "explain" : "translate", lines: snapshot.map(entry => entry.text), target, index: index - start,
+        action: selected ? "explain" : "translate", lines, target, index: index - start,
       });
       if (task !== active || task.track !== trackId() || !snapshot.every(unchanged)) return;
       if (!result?.ok) throw new Error(result?.error || "aiRequestError");
@@ -140,6 +184,7 @@
       } else {
         const current = rows();
         if (current.length !== snapshot.length || snapshot.some((entry, i) => current[i] !== entry.node)) return;
+        if (generation === cacheGeneration) lastTranslation = { key: cacheKey, value: result.value };
         song = snapshot.map((entry, i) => {
           const line = ui("p", "translation");
           line.lang = target;
@@ -156,6 +201,7 @@
       if (task === active) status.textContent = message(/^(ai[A-Z]\w+|enableHint)$/.test(error.message) ? error.message : "aiRequestError");
     } finally {
       if (task === active) {
+        clearPreview();
         active = null;
         if (status.textContent === message("aiWorking")) status.textContent = "";
         schedule();
@@ -185,7 +231,7 @@
   }, true);
 
   const observer = new MutationObserver(records => {
-    const watched = SongLyricsSelector + ',[data-testid="now-playing-widget"],title';
+    const watched = SongLyricsSelector + ',[data-testid^="now-playing-widget"],title';
     for (const record of records) {
       const el = record.target.nodeType === 1 ? record.target : record.target.parentElement;
       if (el?.closest("[data-lt-ai-ui],.lyrics-translator-line")) continue;
@@ -211,6 +257,7 @@
     refresh();
   }
   api.storage.sync.onChanged.addListener(changes => {
+    if (changes.aiGooglePreview && changes.aiGooglePreview.newValue !== true) clearPreview();
     if (changes.defaultTargetLanguage || changes.disabledLanguages || changes.customLanguages) reset();
     if (changes.lyricsColor && song) {
       for (const entry of song) entry.line.style.color = AppCore.normalizeSettings({ lyricsColor: changes.lyricsColor.newValue }).lyricsColor;
@@ -218,6 +265,8 @@
   });
   window.addEventListener("focus", loadProvider);
   globalThis.resetLyricsAI = reset;
+  globalThis.clearLyricsAICache = clearCache;
+  globalThis.clearLyricsPreview = clearPreview;
   globalThis.refreshLyricsAI = loadProvider;
   void loadProvider();
 })();

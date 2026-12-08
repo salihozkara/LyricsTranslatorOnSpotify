@@ -366,7 +366,7 @@
     "message": "Proveedor desconectado y clave eliminada."
   },
   "aiInvalidEndpoint": {
-    "message": "Introduce una URL base HTTPS sin credenciales, consulta ni fragmento."
+    "message": "Usa HTTPS, o HTTP en localhost o 127.0.0.1. Omite credenciales, consulta y fragmento."
   },
   "aiPermission": {
     "message": "Permite el acceso al proveedor seleccionado."
@@ -448,6 +448,60 @@
   },
   "aiReenterKey": {
     "message": "Vuelve a introducir tu clave API para conectarte. La dirección del proveedor y el modelo ya están guardados."
+  },
+  "aiListModels": {
+    "message": "Listar modelos"
+  },
+  "aiManualModel": {
+    "message": "Escribir un ID de modelo…"
+  },
+  "aiTestModel": {
+    "message": "Probar modelo"
+  },
+  "aiTestPassed": {
+    "message": "El modelo seleccionado respondió."
+  },
+  "aiModelsLoaded": {
+    "message": "Modelos cargados. Elige uno para conectarte."
+  },
+  "aiModelsUnavailable": {
+    "message": "No se pudieron listar los modelos. Comprueba la URL y la compatibilidad con /models, o escribe el ID."
+  },
+  "aiFastMode": {
+    "message": "Desactivar razonamiento (modelos compatibles)"
+  },
+  "aiGooglePreview": {
+    "message": "Enviar la letra a Google Translate para una vista previa mientras la IA traduce"
+  },
+  "popupLanguage": {
+    "message": "Idioma del menú emergente"
+  },
+  "browserLanguage": {
+    "message": "Idioma del navegador"
+  },
+  "lyricsDisplay": {
+    "message": "Apariencia y caché de letras"
+  },
+  "translationSize": {
+    "message": "Tamaño de la traducción"
+  },
+  "translationOnly": {
+    "message": "Mostrar solo la traducción"
+  },
+  "clearSongCache": {
+    "message": "Borrar la caché de esta canción"
+  },
+  "clearAllCache": {
+    "message": "Borrar la caché en todas las pestañas"
+  },
+  "cacheCleared": {
+    "message": "Caché de traducciones borrada."
+  },
+  "playerTranslate": {
+    "message": "Traducir la letra con Google Translate"
+  },
+  "aiProbeHint": {
+    "message": "Al listar modelos se envía tu clave al proveedor. La prueba envía un mensaje breve y puede tener un coste."
   },
   "aiSettingsChanged": {
     "message": "Los ajustes cambiaron en otra pestaña. Revisa los valores e inténtalo de nuevo."

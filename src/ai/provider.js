@@ -4,13 +4,14 @@
 
   function endpoint(value) {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
+    const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
+    if ((!localHttp && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) {
       throw new Error("aiInvalidEndpoint");
     }
     return {
       base: url.href.replace(/\/+$/, ""),
       host: url.host,
-      permission: "https://" + url.hostname + "/*",
+      permission: url.protocol + "//" + url.hostname + "/*",
     };
   }
 
@@ -62,23 +63,42 @@
     return result;
   }
 
-  async function query(config, request, signal, fetchImpl = fetch) {
-    const messages = buildMessages(request);
-    const response = await fetchImpl(endpoint(config.base).base + "/chat/completions", {
-      method: "POST", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + config.key },
-      body: JSON.stringify({ model: config.model, messages, stream: false }),
-      signal,
+  async function providerRequest(config, path, body, signal, fetchImpl) {
+    if (body && config.fastMode === true) body.reasoning_effort = "none";
+    const response = await fetchImpl(endpoint(config.base).base + path, {
+      credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store", signal,
+      headers: { Authorization: "Bearer " + config.key, ...(body && { "Content-Type": "application/json" }) },
+      ...(body && { method: "POST", body: JSON.stringify(body) }),
     });
     if (response.status === 401 || response.status === 403) throw new Error("aiAuthError");
     if (response.status === 429) throw new Error("aiLimitError");
     if (!response.ok) throw new Error("aiRequestError");
-    let data;
-    try { data = await response.json(); } catch { throw new Error("aiBadReply"); }
+    try { return await response.json(); } catch { throw new Error("aiBadReply"); }
+  }
+
+  async function listModels(config, signal, fetchImpl = fetch) {
+    const result = await providerRequest(config, "/models", null, signal, fetchImpl);
+    if (!Array.isArray(result?.data)) throw new Error("aiModelsUnavailable");
+    const ids = result.data.map(model => model?.id)
+      .filter(id => typeof id === "string" && id.trim() && id.length <= 180);
+    if (!ids.length) throw new Error("aiModelsUnavailable");
+    return [...new Set(ids)].sort();
+  }
+
+  async function testModel(config, signal, fetchImpl = fetch) {
+    const body = { model: config.model, messages: [{ role: "user", content: "Reply with OK." }], stream: false };
+    const result = await providerRequest(config, "/chat/completions", body, signal, fetchImpl);
+    const content = result?.choices?.[0]?.message?.content;
+    if (typeof content !== "string" || !content.trim()) throw new Error("aiBadReply");
+  }
+
+  async function query(config, request, signal, fetchImpl = fetch) {
+    const body = { model: config.model, messages: buildMessages(request), stream: false };
+    const data = await providerRequest(config, "/chat/completions", body, signal, fetchImpl);
     return parseAnswer(data?.choices?.[0]?.message?.content, request);
   }
 
-  const api = { endpoint, buildMessages, parseAnswer, query };
+  const api = { endpoint, buildMessages, parseAnswer, listModels, testModel, query };
   global.LyricsAIProvider = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);

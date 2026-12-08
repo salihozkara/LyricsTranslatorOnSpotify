@@ -39,6 +39,38 @@ test("rejects incomplete, duplicated and malformed line translations", () => {
   ]) assert.throws(() => provider.parseAnswer(content, request), /aiBadReply/);
 });
 
+test("accepts local HTTP proxies and sends discovery only to the selected base", async () => {
+  for (const host of ["localhost", "127.0.0.1"]) {
+    const base = "http://" + host + ":10100/v1";
+    assert.equal(provider.endpoint(base).permission, "http://" + host + "/*");
+    const models = await provider.listModels({ ...config, base }, undefined, (url, options) => {
+      assert.equal(url, base + "/models");
+      assert.equal(options.redirect, "error");
+      assert.equal(options.body, undefined);
+      assert.equal(options.headers.Authorization, "Bearer test-only");
+      return Response.json({ data: [{ id: "b" }, {}, { id: "a" }, { id: "a" }] });
+    });
+    assert.deepEqual(models, ["a", "b"]);
+  }
+  for (const base of ["http://localhost.example/v1", "http://local.example/v1", "http://192.168.1.1", "http://localhost@outside.example"]) {
+    assert.throws(() => provider.endpoint(base), /aiInvalidEndpoint/);
+  }
+  await assert.rejects(provider.listModels(config, undefined, () => Response.json({ data: [] })), /aiModelsUnavailable/);
+});
+
+test("model checks use a fixed prompt and only disable reasoning when requested", async () => {
+  for (const fastMode of [false, true]) {
+    await provider.testModel({ ...config, fastMode }, undefined, (url, options) => {
+      assert.equal(url, "https://model.example/v1/chat/completions");
+      const body = JSON.parse(options.body);
+      assert.equal(body.model, config.model);
+      assert.equal(body.reasoning_effort, fastMode ? "none" : undefined);
+      assert.deepEqual(body.messages, [{ role: "user", content: "Reply with OK." }]);
+      return Response.json({ choices: [{ message: { content: "OK" } }] });
+    });
+  }
+});
+
 test("bounds lyric context and identifies the selected line in an explanation", () => {
   const explain = { ...request, action: "explain", index: 1 };
   assert.equal(JSON.parse(provider.buildMessages(explain)[1].content).selectedId, 1);
@@ -57,7 +89,7 @@ test("reports authentication, quota and invalid provider responses without echoi
   }
 });
 
-function background({ metadata, credential, dataCollection, granted = true, query, setAccessLevel, worker } = {}) {
+function background({ metadata, credential, dataCollection, granted = true, query, listModels, setAccessLevel, worker } = {}) {
   const calls = [], notices = [], areas = {}, origins = new Set(granted ? ["https://model.example/*"] : []);
   let listener, changed, installed, nextRevision = 0;
   function area(name, data) {
@@ -78,7 +110,7 @@ function background({ metadata, credential, dataCollection, granted = true, quer
   const api = {
     runtime: { id: "extension", getURL: path => root + path,
       onInstalled: { addListener(fn) { installed = fn; } }, onMessage: { addListener(fn) { listener = fn; } } },
-    storage: { local: area("local", { aiProvider: metadata }), session: area("session", { aiCredential: credential }),
+    storage: { sync: area("sync", {}), local: area("local", { aiProvider: metadata }), session: area("session", { aiCredential: credential }),
       onChanged: { addListener(fn) { changed = fn; } } },
     tabs: { onRemoved: event, async query() { return [{ id: 1 }, { id: 2, url: "https://open.spotify.com/lyrics" }]; },
       async sendMessage(id, msg) { notices.push([id, msg]); } },
@@ -96,7 +128,7 @@ function background({ metadata, credential, dataCollection, granted = true, quer
   vm.runInNewContext(fs.readFileSync("src/ai/session-background.js", "utf8"), {
     ...(worker && { self: worker, importScripts() {} }),
     browser: api, crypto: { randomUUID: () => "revision-" + ++nextRevision }, AbortController, setTimeout, clearTimeout,
-    LyricsAIProvider: { ...provider, async query(cfg, msg, signal) {
+    LyricsAIProvider: { ...provider, ...(listModels && { listModels }), async query(cfg, msg, signal) {
       calls.push({ base: cfg.base, key: cfg.key });
       return query ? query(signal) : ["A", "B"];
     } },
@@ -112,6 +144,26 @@ function background({ metadata, credential, dataCollection, granted = true, quer
 const oldConfig = { ...config, base: "https://model.example/v1" };
 const { key: fakeKey, ...metadata } = oldConfig;
 const credential = { base: metadata.base, revision: metadata.revision, key: fakeKey };
+
+test("discovery releases temporary access and never persists draft credentials", async () => {
+  const bg = background({ listModels: async cfg => {
+    assert.equal(cfg.key, fakeKey);
+    return ["demo"];
+  } });
+  const msg = { type: "ai-settings:models", base: metadata.base, key: fakeKey, revision: null };
+  assert.deepEqual((await bg.send(msg, bg.settings)).value, ["demo"]);
+  assert.equal(bg.origins.size, 0);
+  assert.equal(bg.areas.local.aiProvider, undefined);
+  assert.equal(bg.areas.session.aiCredential, undefined);
+  assert.equal((await bg.send(msg, bg.settings)).error, "aiPermission");
+  const remembered = background({ metadata, listModels: async () => ["demo"] });
+  assert.equal((await remembered.send({ ...msg, revision: metadata.revision }, remembered.settings)).ok, true);
+  assert.equal(remembered.origins.size, 0);
+  const connected = background({ metadata, credential, listModels: async () => ["demo"] });
+  assert.equal((await connected.send({ ...msg, key: "", revision: metadata.revision }, connected.settings)).ok, true);
+  assert.equal(connected.origins.size, 1);
+  assert.equal((await connected.send({ ...msg, key: "", base: "https://other.example/v1", revision: metadata.revision }, connected.settings)).error, "aiSetupNeeded");
+});
 
 test("an updated Chrome worker activates without waiting for pages using the old worker to close", async () => {
   let install, pending;
@@ -182,7 +234,7 @@ test("stores a new key only in the trusted session and keeps the remembered endp
 
 test("only the settings page can change credentials, and Spotify receives public state for a permitted active provider", async () => {
   const bg = background({ metadata, credential });
-  const controls = ["ai-settings:get", "ai-settings:save", "ai-settings:disconnect"];
+  const controls = ["ai-settings:get", "ai-settings:save", "ai-settings:disconnect", "ai-settings:models", "ai-settings:test"];
   for (const type of controls) {
     for (const sender of [bg.spotify, { ...bg.settings, id: "other" }, { ...bg.settings, url: bg.settings.url + ".html" }]) {
       assert.equal(await bg.send({ type, ...oldConfig }, sender), undefined);
@@ -235,7 +287,7 @@ test("settings after session loss show the saved URL and model and explicitly re
   }
   bg.api.runtime.sendMessage = msg => bg.send(msg, bg.settings);
   vm.runInNewContext(fs.readFileSync("src/settings/ai.js", "utf8"), {
-    browser: bg.api, document: { querySelector: element }, AppCore: { message: id => id }, LyricsAIProvider: provider,
+    browser: bg.api, document: { querySelector: element, getElementById: element }, AppCore: { message: id => id }, LyricsAIProvider: provider,
   });
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(element("#endpoint").value, metadata.base);

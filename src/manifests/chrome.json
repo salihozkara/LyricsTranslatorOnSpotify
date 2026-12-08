@@ -3,6 +3,8 @@
     "service_worker": "ai/session-background.js"
   },
   "optional_host_permissions": [
-    "https://*/*"
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ]
 }

@@ -7,9 +7,10 @@
     "autoTranslate",
     "disabledLanguages",
     "customLanguages",
+    "translationOnly", "translationSize", "popupLocale",
   ];
   const DEFAULT_LYRICS_COLOR = "#a78bfa";
-  const { message } = global.AppCore;
+  let message = global.AppCore.message;
 
   function getStatusPresentation(kind, summary = {}) {
     const { translated = 0, skipped = 0, failed = 0 } = summary;
@@ -156,6 +157,14 @@
       actionInFlight: false,
       googleAllowed: false,
     };
+    const size = document.getElementById("translationSize");
+    const only = document.getElementById("translationOnly");
+    const songCache = document.getElementById("clearSongCache");
+    const allCache = document.getElementById("clearAllCache");
+    const locale = document.getElementById("popupLocale");
+    locale.addEventListener("change", async () => {
+      if (await persistSettings({ popupLocale: locale.value })) location.reload();
+    });
 
     function renderStatus(presentation) {
       elements.actionStatus.dataset.tone = presentation.tone;
@@ -194,6 +203,8 @@
       }
       elements.translateButton.disabled = disabled.translate || !state.googleAllowed;
       elements.resetButton.disabled = disabled.reset;
+      songCache.disabled = disabled.reset;
+      allCache.disabled = size.disabled = only.disabled = locale.disabled = disabled.lyricsColor;
       elements.actionStatus.setAttribute(
         "aria-busy",
         String(state.actionInFlight)
@@ -210,6 +221,8 @@
       }
       elements.languageSelect.value = model.targetLanguage;
       elements.autoTranslateCheckbox.checked = model.autoTranslate;
+      only.checked = model.settings.translationOnly;
+      size.value = model.settings.translationSize;
       updateColorPreview(model.lyricsColor);
       renderConnection(model.isSupported);
       renderStatus(
@@ -337,6 +350,25 @@
     }
 
     const intentRunner = createLatestIntentRunner(setBusy);
+    for (const [input, setting, read] of [[only, "translationOnly", () => only.checked], [size, "translationSize", () => Number(size.value)]]) {
+      input.addEventListener("change", () => {
+        const value = read();
+        void intentRunner.enqueue(setting, { persist: () => persistSettings({ [setting]: value }) });
+      });
+    }
+    songCache.addEventListener("click", async () => {
+      try {
+        const result = await state.platform.sendTabMessage(state.viewModel.tabId, { type: "lyrics:clear-song-cache" });
+        if (!result?.ok) throw new Error();
+        renderStatus({ tone: "success", label: message("cacheCleared") });
+      } catch { renderStatus(getStatusPresentation("error")); }
+    });
+    allCache.addEventListener("click", async () => {
+      try {
+        const response = await (globalThis.browser || chrome).runtime.sendMessage({ type: "lyrics:clear-all-caches" });
+        renderStatus(response?.ok ? { tone: "success", label: message("cacheCleared") } : getStatusPresentation("error"));
+      } catch { renderStatus(getStatusPresentation("error")); }
+    });
 
     elements.lyricsColor.addEventListener("input", () => {
       updateColorPreview(elements.lyricsColor.value);
@@ -380,6 +412,21 @@
       global.AppCore.getGoogleConsent().catch(() => ({ allowed: false })),
     ])
       .then(async ([storedSettings, tab, consent]) => {
+        const language = storedSettings.popupLocale;
+        if (language && Array.from(locale.options).some(option => option.value === language)) {
+          const response = await fetch(`_locales/${language}/messages.json`);
+          if (response.ok) {
+            const catalog = await response.json();
+            message = (key, ...values) => {
+              const entry = catalog[key];
+              if (!entry) return global.AppCore.message(key, ...values);
+              return entry.message.replace(/\$(\w+)\$/g, (_, name) =>
+                String(values[Number(entry.placeholders?.[name]?.content.slice(1)) - 1] ?? ""));
+            };
+            global.AppCore.localizePage(message, language.replace("_", "-"), "ltr");
+            locale.value = language;
+          }
+        }
         state.googleAllowed = consent.allowed;
         document.getElementById("googleConsentLink").hidden = !consent.custom;
         const model = getPopupViewModel(

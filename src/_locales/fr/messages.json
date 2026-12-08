@@ -366,7 +366,7 @@
     "message": "Fournisseur déconnecté et clé effacée."
   },
   "aiInvalidEndpoint": {
-    "message": "Saisissez une URL de base HTTPS sans identifiants, paramètres ni fragment."
+    "message": "Utilisez HTTPS, ou HTTP sur localhost ou 127.0.0.1. Omettez les identifiants, la requête et le fragment de l’URL."
   },
   "aiPermission": {
     "message": "Autorisez l’accès au fournisseur sélectionné."
@@ -448,6 +448,60 @@
   },
   "aiReenterKey": {
     "message": "Saisissez à nouveau votre clé API pour vous connecter. L’adresse du fournisseur et le modèle sont déjà renseignés."
+  },
+  "aiListModels": {
+    "message": "Lister les modèles"
+  },
+  "aiManualModel": {
+    "message": "Saisir un identifiant de modèle…"
+  },
+  "aiTestModel": {
+    "message": "Tester le modèle"
+  },
+  "aiTestPassed": {
+    "message": "Le modèle sélectionné a répondu."
+  },
+  "aiModelsLoaded": {
+    "message": "Modèles chargés. Sélectionnez-en un pour vous connecter."
+  },
+  "aiModelsUnavailable": {
+    "message": "Impossible de lister les modèles. Vérifiez l’URL et la prise en charge de /models, ou saisissez un identifiant."
+  },
+  "aiFastMode": {
+    "message": "Désactiver le raisonnement (modèles compatibles)"
+  },
+  "aiGooglePreview": {
+    "message": "Envoyer les paroles à Google Traduction pour un aperçu pendant la traduction par IA"
+  },
+  "popupLanguage": {
+    "message": "Langue du menu de l’extension"
+  },
+  "browserLanguage": {
+    "message": "Langue du navigateur"
+  },
+  "lyricsDisplay": {
+    "message": "Affichage des paroles et cache"
+  },
+  "translationSize": {
+    "message": "Taille de la traduction"
+  },
+  "translationOnly": {
+    "message": "Afficher uniquement la traduction"
+  },
+  "clearSongCache": {
+    "message": "Effacer le cache de ce morceau"
+  },
+  "clearAllCache": {
+    "message": "Effacer le cache dans tous les onglets"
+  },
+  "cacheCleared": {
+    "message": "Cache de traduction effacé."
+  },
+  "playerTranslate": {
+    "message": "Traduire les paroles avec Google Traduction"
+  },
+  "aiProbeHint": {
+    "message": "La liste des modèles envoie votre clé au fournisseur. Le test envoie un court message et peut être facturé."
   },
   "aiSettingsChanged": {
     "message": "Les paramètres ont changé dans un autre onglet. Vérifiez les valeurs et réessayez."

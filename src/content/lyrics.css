@@ -1,9 +1,27 @@
 [data-testid="lyrics-line"] .lyrics-translator-line {
   display: block;
   margin: 0.18em 0 0.45em;
-  font-size: 0.72em;
+  font-size: calc(var(--lt-line-scale, .72) * 1em);
   font-weight: 550;
   line-height: 1.35;
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+html[data-lt-translation-only] [data-testid="lyrics-line"]:is([data-lt-google-translated], [data-lt-ai-translated]) {
+  font-size: 0 !important;
+  line-height: 0;
+}
+html[data-lt-translation-only] [data-testid="lyrics-line"]:is([data-lt-google-translated], [data-lt-ai-translated]) > :not(.lyrics-translator-line, [data-lt-ai-ui]) {
+  display: none;
+}
+html[data-lt-translation-only] [data-testid="lyrics-line"] > :is(.lyrics-translator-line, [data-lt-ai-ui="translation"]) {
+  font-size: calc(var(--lt-line-scale, .72) * clamp(1.5rem, 2.4vw, 2.5rem));
+}
+html[data-lt-translation-only] [data-lt-ai-ui="note"] { font-size: 1rem; }
+.lyrics-translator-player-button {
+  background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 6px;
+  cursor: pointer; padding: 2px 6px; font: 650 14px/1.3 system-ui, sans-serif;
+}
+.lyrics-translator-player-button[aria-pressed="true"] { color: #daed78; }
+.lyrics-translator-player-status:not(:empty) { max-width: 18em; font: 12px/1.3 system-ui, sans-serif; }

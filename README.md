@@ -10,19 +10,23 @@ Read the translation under each original lyric while listening in the Spotify we
 
 1. Play a song at [open.spotify.com](https://open.spotify.com/) and open its lyrics view.
 2. Open the extension, choose a target language, and select **Translate lyrics**.
-3. Enable **Auto-translate** to translate new lyrics as Spotify displays them. Use **Translation color** to adjust the text or **Reset lyrics** to remove the translations.
+3. Enable **Auto-translate** to translate new lyrics as Spotify displays them. You can also toggle Google translation for the displayed song from the player controls. **Lyrics appearance and cache** lets you change the text size and color, show just the translation, or clear cached translations for the displayed song or all open tabs. **Reset lyrics** restores the originals.
 
 On Firefox versions without built-in data consent, choose **Allow sending lyrics** to enable Google translation. To change your choice later, open **Google Translate data permission** in the extension popup.
 
-The extension provides 80 built-in target languages. The popup and language settings are available in English, Turkish, Spanish, German, French, and Brazilian Portuguese. In **Edit languages**, search by native name or code, hide languages, or add a code supported by Google Translate.
+The extension provides 80 built-in target languages. The popup and language settings are available in English, Turkish, Spanish, German, French, and Brazilian Portuguese. Under **Lyrics appearance and cache**, you can select the popup language independently of the browser and the translation target. In **Edit languages**, search by native name or code, hide languages, or add a code supported by Google Translate.
 
 The extension needs visible lyric lines in the web player and a connection to the selected translation service. If a song has no lyrics in Spotify, try a song that does. After updating the extension, refresh any Spotify tabs that were already open.
 
 ## Translate with AI or explain a line
 
-Open **AI translation and explanations** in the popup. Enter the HTTPS base URL of an OpenAI-compatible Chat Completions provider, the model ID from your account and your API key. Save the settings and grant access to that provider. The browser remembers the provider URL and model. Enter the key again after restarting the browser or disconnecting the provider. The provider may charge for requests.
+Open **AI translation and explanations** in the popup. Enter your OpenAI-compatible provider’s API base URL and key. Use HTTPS for remote services. Local proxies also support HTTP at `localhost` or `127.0.0.1`. Include the API prefix expected by your proxy, for example `/v1`.
+
+Choose **List models** to fetch the provider’s model IDs, then select a model. You can enter an ID manually if the service does not provide a catalog. **Test model** sends a short sample chat message to the selected model. Choose **Connect provider** to save your selection. The browser remembers the URL and model. Re-enter your key after a restart or disconnect. The provider may charge for chat requests.
 
 Choose your target language in the popup and open Spotify’s lyrics view. **Translate song** sends the displayed original lines together so the model can use the surrounding lyrics. **Explain a line** lets you select a lyric to read a short explanation in your target language. Both controls show the provider’s hostname. AI runs only when you use these controls. Auto-translate uses Google.
+
+In AI settings, you can disable reasoning for models that accept `reasoning_effort: "none"`. You can also opt into sending lyrics to Google Translate for a temporary preview while waiting for an AI song translation. Firefox applies your Google translation consent to previews as well.
 
 ## Develop
 
@@ -35,6 +39,8 @@ npm run check
 
 `npm run check` runs the test suite and packages both browsers. For a build without packaging, run `npm run build`. Both builds share `src/manifest.json` and apply their browser-specific settings from `src/manifests/`.
 
+To check native popup sizing with Chrome and Python Playwright installed, run `python scripts/check-chrome-popup.py "<path to Chrome>"` after building. The check opens the toolbar action in a fresh profile and uses a synthetic Spotify page.
+
 The popup and settings pages live in `src/`. Their scripts and styles are in `src/popup/` and `src/settings/`. Spotify lyric detection and rendering are in `src/content/`. The AI provider client and background handler are in `src/ai/`. Shared helpers and the language catalog are in `src/shared/`.
 
 - **Chrome** — in `chrome://extensions`, enable Developer mode and load `dist/chrome` unpacked.
@@ -43,6 +49,6 @@ The popup and settings pages live in `src/`. Their scripts and styles are in `sr
 
 ## Permissions
 
-`activeTab` identifies the selected Spotify tab when you open the extension. `storage` saves preferences. The content script runs on the Spotify web player. Standard translation sends lyrics directly to Google Translate. AI features request optional access to the HTTPS host you choose. See the [privacy policy](PRIVACY.md) for the data flow.
+`activeTab` identifies the selected Spotify tab when you open the extension. `storage` saves preferences. The content script runs on the Spotify web player. Standard translation sends lyrics directly to Google Translate. AI features request optional access to the provider host you choose. See the [privacy policy](PRIVACY.md) for the data flow.
 
 Independent project by Salih Özkara. Licensed under the [MIT License](LICENSE).

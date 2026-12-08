@@ -22,6 +22,8 @@
     ]
   },
   "optional_permissions": [
-    "https://*/*"
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ]
 }
