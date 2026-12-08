@@ -515,6 +515,21 @@
   "cacheCleared": {
     "message": "Çeviri önbelleği temizlendi."
   },
+  "playerRetry": {
+    "message": "Google Çeviri ile yeniden dene"
+  },
+  "googleUnreachable": {
+    "message": "Google Çeviri’ye ulaşılamadı. Bağlantını kontrol edip tekrar dene."
+  },
+  "googleRateLimited": {
+    "message": "Google Çeviri istekleri sınırlandırdı. Tekrar denemeden önce biraz bekle."
+  },
+  "googleTimedOut": {
+    "message": "Google Çeviri zamanında yanıt vermedi. Tekrar dene."
+  },
+  "googleServiceError": {
+    "message": "Google Çeviri çeviriyi tamamlayamadı. Daha sonra tekrar dene."
+  },
   "playerTranslate": {
     "message": "Şarkı sözlerini Google Çeviri ile çevir"
   },

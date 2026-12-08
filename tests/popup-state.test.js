@@ -17,6 +17,12 @@ test("describes unsupported pages with an actionable message", () => {
   });
 });
 
+test("identifies a Google rate limit in the popup", () => {
+  const status = getStatusPresentation("failed", { failed: 2, failureReason: "googleRateLimited" });
+  assert.match(status.detail, /Failed 2/);
+  assert.match(status.detail, /Google Translate is limiting requests/);
+});
+
 test("describes partial translation without claiming full success", () => {
   const result = getStatusPresentation("partial", { translated: 4, failed: 1 });
   assert.equal(result.tone, "warning");

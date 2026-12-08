@@ -18,6 +18,8 @@ The extension provides 80 built-in target languages. The popup and language sett
 
 The extension needs visible lyric lines in the web player and a connection to the selected translation service. If a song has no lyrics in Spotify, try a song that does. After an extension update, the controls reconnect to open Spotify tabs. Clearing the cache keeps the displayed lyrics in place and fetches a fresh result the next time you translate them.
 
+If some lines fail, the player button retries the missing translations and keeps the successful ones on screen. If Google Translate limits requests, wait before trying again. Once translation finishes, the button restores the original lyrics.
+
 ## Translate with AI or explain a line
 
 Open **AI translation and explanations** in the popup. Enter your OpenAI-compatible provider’s API base URL, including its API prefix (for example `/v1`). For a local proxy on `localhost` or `127.0.0.1`, you can use HTTP and leave the key empty if the proxy accepts unauthenticated requests. Remote services require HTTPS and an API key.

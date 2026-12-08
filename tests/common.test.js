@@ -238,6 +238,7 @@ test("times out a stalled request, releases ownership, and allows a retry", { ti
     console.error = originalConsoleError;
   });
   let requestSignal;
+  let failureReason;
   const hangingFetch = (_url, options) => {
     requestSignal = options?.signal;
     return new Promise(() => {});
@@ -249,7 +250,8 @@ test("times out a stalled request, releases ownership, and allows a retry", { ti
       "tr",
       "#a78bfa",
       (text, targetLanguage) =>
-        translateText(text, targetLanguage, hangingFetch, 10)
+        translateText(text, targetLanguage, hangingFetch, 10),
+      reason => { failureReason = reason; }
     ).then((value) => ({ settled: true, value })),
     new Promise((resolve) =>
       setTimeout(() => resolve({ settled: false }), 100)
@@ -258,6 +260,7 @@ test("times out a stalled request, releases ownership, and allows a retry", { ti
 
   assert.deepEqual(timedResult, { settled: true, value: "failed" });
   assert.equal(requestSignal.aborted, true);
+  assert.equal(failureReason, "googleTimedOut");
   assert.equal(
     await translateLyrics(
       lyrics,
@@ -298,6 +301,30 @@ test("clearing the song cache keeps rendered lyrics and fetches a fresh translat
   assert.equal(row.querySelector(".lyrics-translator-line").textContent, "Version 1");
   await translate();
   assert.equal(row.querySelector(".lyrics-translator-line").textContent, "Version 2");
+});
+
+test("a rate-limited batch stops starting requests and the next attempt reuses translated rows", async (t) => {
+  const { document, row } = connectLyrics(t, "Already translated test line");
+  for (let n = 1; n <= 6; n++) document.body.append(createLyricsLine(document, "Rate limit test " + n).row);
+  let blocked = true;
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async url => {
+    const line = new URL(url).searchParams.get("q");
+    requests.push(line);
+    if (blocked && line.startsWith("Rate limit")) return { ok: false, status: 429 };
+    return { ok: true, json: async () => [[["Translated " + line]]] };
+  });
+  const first = await translateSongLyrics("tr", "#abcdef", document);
+  assert.equal(first.failureReason, "googleRateLimited");
+  assert.equal(first.translated, 1);
+  assert.ok(requests.length < 7);
+  const displayed = row.querySelector(".lyrics-translator-line");
+  blocked = false;
+  const retry = await translateSongLyrics("tr", "#abcdef", document);
+  assert.equal(retry.state, "translated");
+  assert.equal(retry.translated, 6);
+  assert.equal(row.querySelector(".lyrics-translator-line"), displayed);
+  assert.equal(requests.filter(line => line === "Already translated test line").length, 1);
 });
 
 test("translates only the source when Spotify supplies its own translation", async (t) => {

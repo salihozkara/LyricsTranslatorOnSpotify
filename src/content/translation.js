@@ -1,5 +1,6 @@
 const LyricsLoaded = "data-lyrics-translator-language";
 const LyricsSourceFingerprint = "data-lyrics-translator-source";
+const LyricsFailed = "data-lt-google-failed";
 const TranslationLineClass = "lyrics-translator-line";
 const SongLyricsSelector = '[data-testid="lyrics-line"]';
 const TranslationRequestTimeoutMs = 15000;
@@ -47,11 +48,19 @@ async function translateText(
     }, boundedTimeout);
   });
   const request = Promise.resolve().then(async () => {
-    if (!await canSendGoogleLyrics() || controller.signal.aborted) throw new Error("Google translation is blocked");
-    const response = await fetchImpl(url, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!await canSendGoogleLyrics() || controller.signal.aborted) throw new Error("Google translation is blocked", { cause: "googleBlocked" });
+    let response;
+    try {
+      response = await fetchImpl(url, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      throw new Error("Google Translate is unreachable", { cause: "googleUnreachable" });
+    }
 
     if (!response.ok) {
-      throw new Error(`Translation service returned ${response.status}`);
+      throw new Error(`Translation service returned ${response.status}`, {
+        cause: response.status === 429 ? "googleRateLimited" : "googleServiceError",
+      });
     }
 
     const data = await response.json();
@@ -74,7 +83,7 @@ async function translateText(
     return await Promise.race([request, timeout]);
   } catch (error) {
     if (timedOut || error?.name === "AbortError") {
-      throw new Error("Translation request timed out");
+      throw new Error("Translation request timed out", { cause: "googleTimedOut" });
     }
     throw error;
   } finally {
@@ -150,6 +159,7 @@ function nextGeneration(lyrics) {
 function invalidateTranslationRequest(lyrics) {
   nextGeneration(lyrics);
   activeTranslationRequests.delete(lyrics);
+  lyrics.removeAttribute(LyricsFailed);
 }
 
 function hasTranslationRequestOwnership(lyrics, request) {
@@ -224,13 +234,14 @@ function translateCached(text, language) {
   return pending;
 }
 
-async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImpl = translateCached) {
+async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImpl = translateCached, onFailure) {
   if (!lyrics || !targetLanguage || !isConnected(lyrics)) {
     return "skipped";
   }
 
   const lyricsText = getLyricsSourceText(lyrics);
   if (!lyricsText.trim()) {
+    lyrics.removeAttribute(LyricsFailed);
     return "skipped";
   }
   const sourceFingerprint = getSourceFingerprint(lyricsText);
@@ -250,6 +261,7 @@ async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImp
   }
 
   const generation = nextGeneration(lyrics);
+  lyrics.removeAttribute(LyricsFailed);
   activeTranslationRequests.delete(lyrics);
   removeTranslationLines(lyrics);
   const request = {
@@ -295,7 +307,8 @@ async function translateLyrics(lyrics, targetLanguage, lyricsColor, translateImp
     if (!releaseOwnedRequest(lyrics, request)) {
       return "skipped";
     }
-    console.error("Translation error:", error);
+    lyrics.setAttribute(LyricsFailed, "");
+    onFailure?.(error?.cause || "googleServiceError");
     return "failed";
   }
 }
@@ -309,14 +322,23 @@ async function translateRows(rows, targetLanguage, color, run) {
     return { ...globalThis.AppCore.summarizeTranslationResults(results), state: "google-blocked" };
   }
   let next = 0;
+  let failureReason;
+  let stopBatch = false;
+  function failed(reason) {
+    if (!stopBatch) failureReason = reason;
+    if (reason === "googleRateLimited" || reason === "googleUnreachable" || reason === "googleBlocked") stopBatch = true;
+  }
   async function worker() {
-    while (run === translationRun && next < remaining.length) {
+    while (run === translationRun && !stopBatch && next < remaining.length) {
       const index = next++;
-      results[index] = await translateLyrics(remaining[index], targetLanguage, color);
+      results[index] = await translateLyrics(remaining[index], targetLanguage, color, translateCached, failed);
     }
   }
   await Promise.all(Array.from({ length: Math.min(3, remaining.length) }, worker));
-  return globalThis.AppCore.summarizeTranslationResults(results);
+  const summary = globalThis.AppCore.summarizeTranslationResults(results);
+  if (failureReason) summary.failureReason = failureReason;
+  if (stopBatch && next < remaining.length && summary.translated === 0) summary.state = "failed";
+  return summary;
 }
 
 function currentTranslationRun() {

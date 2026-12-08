@@ -75,6 +75,7 @@ test("summarizes translated, skipped, and failed lyric lines", () => {
   );
   assert.equal(summarizeTranslationResults([]).state, "empty");
   assert.equal(summarizeTranslationResults(["skipped"]).state, "unchanged");
+  assert.equal(summarizeTranslationResults(["translated", "skipped"]).state, "translated");
 });
 
 test("Firefox checks actual website consent when present, otherwise only a local affirmative decision", async () => {

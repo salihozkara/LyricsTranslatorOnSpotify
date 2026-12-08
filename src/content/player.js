@@ -30,29 +30,56 @@
   button.textContent = "文";
   const status = document.querySelector(".lyrics-translator-player-status") || document.createElement("span");
   button.disabled = false;
+  button.removeAttribute("aria-busy");
   status.textContent = "";
   status.setAttribute("role", "status");
   status.className = "lyrics-translator-player-status";
+  status.id = "lyrics-translator-player-status";
+  button.setAttribute("aria-describedby", status.id);
+  let noticeTimer, noticeRow;
+  function positionNotice() {
+    const rect = button.getBoundingClientRect();
+    status.style.bottom = rect.top > 90 ? (window.innerHeight - rect.top + 8) + "px" : "";
+    status.style.top = rect.top > 90 ? "" : (rect.bottom + 8) + "px";
+  }
+  function notice(key) {
+    clearTimeout(noticeTimer);
+    status.textContent = key ? AppCore.message(key) : "";
+    noticeRow = key ? document.querySelector(SongLyricsSelector) : null;
+    if (!key) return;
+    positionNotice();
+    if (key !== "working") noticeTimer = setTimeout(() => notice(), 8000);
+  }
+  window.addEventListener("resize", () => { if (status.textContent) positionNotice(); });
+  const failedRow = `${SongLyricsSelector}[${LyricsFailed}]`;
   button.addEventListener("click", async event => {
     if (!api.runtime.id || !event.isTrusted || button.disabled) return;
     event.stopImmediatePropagation();
     button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    notice();
     try {
-      if (document.querySelector("[data-lt-google-translated]")) {
+      if (!document.querySelector(SongLyricsSelector)) {
+        notice("emptyHint");
+      } else if (document.querySelector("[data-lt-google-translated]") && !document.querySelector(failedRow)) {
         await resetSongLyrics();
-        status.textContent = "";
       } else {
-        const raw = await api.storage.sync.get(["defaultTargetLanguage", "customLanguages", "disabledLanguages", "lyricsColor"]);
+        let raw;
+        try { raw = await api.storage.sync.get(["defaultTargetLanguage", "customLanguages", "disabledLanguages", "lyricsColor"]); }
+        catch { notice("loadError"); return; }
         const settings = AppCore.normalizeSettings(raw, navigator.language);
         const available = AppCore.getAvailableLanguages(languages, settings.customLanguages, settings.disabledLanguages);
-        if (!available.length) { status.textContent = AppCore.message("enableHint"); return; }
+        if (!available.length) { notice("enableHint"); return; }
         const target = AppCore.getTargetLanguage(available, settings.defaultTargetLanguage, Boolean(raw.defaultTargetLanguage));
+        const firstRow = document.querySelector(SongLyricsSelector);
+        notice("working");
         const result = await translateSongLyrics(target, settings.lyricsColor);
-        const notices = { empty: "emptyHint", failed: "retry", partial: "retry", "google-blocked": "googleBlocked" };
-        status.textContent = notices[result.state] ? AppCore.message(notices[result.state]) : "";
+        if (firstRow !== document.querySelector(SongLyricsSelector)) { notice(); return; }
+        const notices = { empty: "emptyHint", unchanged: "unchangedHint", "google-blocked": "googleBlocked" };
+        notice(result.failureReason || notices[result.state]);
       }
-    } catch { status.textContent = AppCore.message("retry"); }
-    finally { button.disabled = false; refresh(); }
+    } catch { notice("googleServiceError"); }
+    finally { button.disabled = false; button.removeAttribute("aria-busy"); refresh(); }
   }, true);
   function refresh() {
     if (!api.runtime.id) return;
@@ -60,19 +87,24 @@
       const anchor = document.querySelector('button[data-testid="control-button-repeat"]') ||
         document.querySelector('[data-testid="player-controls"] button');
       if (!anchor) return;
-      anchor.after(button, status);
+      anchor.after(button);
     }
+    const noticeHost = document.fullscreenElement || document.body;
+    if (noticeHost && status.parentElement !== noticeHost) noticeHost.append(status);
+    if (status.textContent && noticeRow !== document.querySelector(SongLyricsSelector)) notice();
     const translated = Boolean(document.querySelector("[data-lt-google-translated]"));
-    const label = AppCore.message(translated ? "reset" : "playerTranslate");
-    button.setAttribute("aria-pressed", String(translated));
+    const retry = Boolean(document.querySelector(failedRow));
+    const label = AppCore.message(retry ? "playerRetry" : translated ? "reset" : "playerTranslate");
+    button.setAttribute("aria-pressed", String(translated && !retry));
     button.setAttribute("aria-label", label);
     button.title = label;
   }
   let queued = false;
+  document.addEventListener("fullscreenchange", refresh);
   new MutationObserver(() => {
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => { queued = false; refresh(); });
-  }).observe(root, { childList: true, subtree: true });
+  }).observe(root, { childList: true, subtree: true, attributeFilter: [LyricsFailed, "data-lt-google-translated"] });
   refresh();
 })();

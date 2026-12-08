@@ -515,6 +515,21 @@
   "cacheCleared": {
     "message": "Caché de traducciones borrada."
   },
+  "playerRetry": {
+    "message": "Reintentar la traducción con Google"
+  },
+  "googleUnreachable": {
+    "message": "No se pudo conectar con el Traductor de Google. Comprueba la conexión e inténtalo de nuevo."
+  },
+  "googleRateLimited": {
+    "message": "El Traductor de Google está limitando las solicitudes. Espera un poco antes de volver a intentarlo."
+  },
+  "googleTimedOut": {
+    "message": "El Traductor de Google tardó demasiado en responder. Vuelve a intentarlo."
+  },
+  "googleServiceError": {
+    "message": "El Traductor de Google no pudo completar la traducción. Inténtalo más tarde."
+  },
   "playerTranslate": {
     "message": "Traducir la letra con Google Translate"
   },

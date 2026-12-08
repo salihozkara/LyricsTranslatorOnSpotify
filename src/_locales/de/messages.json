@@ -515,6 +515,21 @@
   "cacheCleared": {
     "message": "Übersetzungscache geleert."
   },
+  "playerRetry": {
+    "message": "Google-Übersetzung erneut versuchen"
+  },
+  "googleUnreachable": {
+    "message": "Google Übersetzer ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "googleRateLimited": {
+    "message": "Google Übersetzer begrenzt die Anfragen. Warte etwas, bevor du es erneut versuchst."
+  },
+  "googleTimedOut": {
+    "message": "Google Übersetzer hat nicht rechtzeitig geantwortet. Versuche es erneut."
+  },
+  "googleServiceError": {
+    "message": "Google Übersetzer konnte die Übersetzung nicht abschließen. Versuche es später erneut."
+  },
   "playerTranslate": {
     "message": "Liedtext mit Google Übersetzer übersetzen"
   },

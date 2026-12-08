@@ -27,7 +27,7 @@
       case "failed": {
         const counts = message("counts", translated, skipped, failed);
         return status(kind === "failed" ? "danger" : "warning", kind,
-          failed ? counts + ". " + message("retry") : counts);
+          failed ? counts + ". " + message(summary.failureReason || "retry") : counts);
       }
       case "empty": return status("neutral", "empty", message("emptyHint"));
       case "unchanged": return status("neutral", "unchanged", message("unchangedHint"));

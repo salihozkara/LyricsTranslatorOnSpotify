@@ -515,6 +515,21 @@
   "cacheCleared": {
     "message": "Cache de traduction effacé."
   },
+  "playerRetry": {
+    "message": "Réessayer avec Google Traduction"
+  },
+  "googleUnreachable": {
+    "message": "Impossible de joindre Google Traduction. Vérifiez votre connexion et réessayez."
+  },
+  "googleRateLimited": {
+    "message": "Google Traduction limite les requêtes. Patientez un peu avant de réessayer."
+  },
+  "googleTimedOut": {
+    "message": "Google Traduction a mis trop de temps à répondre. Réessayez."
+  },
+  "googleServiceError": {
+    "message": "Google Traduction n’a pas pu terminer la traduction. Réessayez plus tard."
+  },
   "playerTranslate": {
     "message": "Traduire les paroles avec Google Traduction"
   },

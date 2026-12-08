@@ -154,7 +154,7 @@
       state = "empty";
     } else if (failed === total) {
       state = "failed";
-    } else if (failed > 0 || (translated > 0 && skipped > 0)) {
+    } else if (failed > 0) {
       state = "partial";
     } else if (translated > 0) {
       state = "translated";

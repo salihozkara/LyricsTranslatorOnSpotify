@@ -34,6 +34,9 @@ def check(chrome, extension, previous):
             def translate(route):
                 line = parse_qs(urlsplit(route.request.url).query)["q"][0]
                 calls.append(line)
+                if line == "Retry sample" and calls.count(line) == 1:
+                    route.fulfill(status=429, headers={"Access-Control-Allow-Origin": "*"})
+                    return
                 route.fulfill(json=[[["Translated " + line, line]]],
                               headers={"Access-Control-Allow-Origin": "*"})
 
@@ -126,6 +129,17 @@ def check(chrome, extension, previous):
             expect(tab.locator(".lyrics-translator-line")).to_have_count(0)
             player_button.click()
             expect(tab.locator(".lyrics-translator-line")).to_have_count(1)
+            tab.evaluate("""() => {
+                const row = document.createElement('div');
+                row.dataset.testid = 'lyrics-line';
+                row.textContent = 'Retry sample';
+                document.querySelector('main').append(row);
+            }""")
+            expect(player_button).to_have_accessible_name("Retry Google translation")
+            player_button.click()
+            expect(tab.locator(".lyrics-translator-line")).to_have_count(2)
+            assert calls.count("Retry sample") == 2
+            expect(tab.locator(".lyrics-translator-player-status")).to_be_empty()
             print(f"Chrome {context.browser.version}: live appearance and cache controls on open Spotify documents")
         finally:
             context.close()

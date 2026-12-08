@@ -515,6 +515,21 @@
   "cacheCleared": {
     "message": "Translation cache cleared."
   },
+  "playerRetry": {
+    "message": "Retry Google translation"
+  },
+  "googleUnreachable": {
+    "message": "Couldn’t reach Google Translate. Check your connection, then try again."
+  },
+  "googleRateLimited": {
+    "message": "Google Translate is limiting requests. Wait a while before retrying."
+  },
+  "googleTimedOut": {
+    "message": "Google Translate took too long to respond. Try again."
+  },
+  "googleServiceError": {
+    "message": "Google Translate couldn’t complete the translation. Try again later."
+  },
   "playerTranslate": {
     "message": "Translate lyrics with Google Translate"
   },
