@@ -1,0 +1,542 @@
+{
+  "extensionName": {
+    "message": "Lyrics Translator on Spotify"
+  },
+  "extensionDescription": {
+    "message": "Read original lyrics and translations together on the Spotify web player. Choose from 80 languages and set your translation color."
+  },
+  "brand": {
+    "message": "Lyrics Translator"
+  },
+  "target": {
+    "message": "Translate lyrics to"
+  },
+  "auto": {
+    "message": "Auto-translate"
+  },
+  "autoHint": {
+    "message": "Translate new lyrics as they appear."
+  },
+  "translate": {
+    "message": "Translate lyrics"
+  },
+  "reset": {
+    "message": "Reset lyrics"
+  },
+  "manage": {
+    "message": "Edit languages"
+  },
+  "color": {
+    "message": "Translation color"
+  },
+  "customColor": {
+    "message": "Custom color"
+  },
+  "preview": {
+    "message": "Preview"
+  },
+  "previewLine": {
+    "message": "Translated lyrics appear like this"
+  },
+  "violet": {
+    "message": "Use violet"
+  },
+  "green": {
+    "message": "Use green"
+  },
+  "blue": {
+    "message": "Use blue"
+  },
+  "amber": {
+    "message": "Use amber"
+  },
+  "resetColor": {
+    "message": "Reset color"
+  },
+  "checking": {
+    "message": "Checking Spotify"
+  },
+  "connected": {
+    "message": "Spotify connected"
+  },
+  "unavailable": {
+    "message": "Spotify unavailable"
+  },
+  "open": {
+    "message": "Open Spotify"
+  },
+  "unsupportedHint": {
+    "message": "Open lyrics on Spotify, then come back here."
+  },
+  "working": {
+    "message": "Translating lyrics…"
+  },
+  "restoring": {
+    "message": "Restoring lyrics…"
+  },
+  "updating": {
+    "message": "Updating color…"
+  },
+  "translated": {
+    "message": "Lyrics translated"
+  },
+  "partial": {
+    "message": "Partly translated"
+  },
+  "failed": {
+    "message": "Translation failed"
+  },
+  "counts": {
+    "message": "Translated $a$ · Skipped $b$ · Failed $c$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      },
+      "c": {
+        "content": "$3"
+      }
+    }
+  },
+  "retry": {
+    "message": "Try translating again."
+  },
+  "empty": {
+    "message": "No lyrics found"
+  },
+  "emptyHint": {
+    "message": "Open the lyrics view in Spotify and try again."
+  },
+  "unchanged": {
+    "message": "Already up to date"
+  },
+  "unchangedHint": {
+    "message": "No lyric lines needed translation."
+  },
+  "restored": {
+    "message": "Original lyrics restored"
+  },
+  "nothing": {
+    "message": "Nothing to reset"
+  },
+  "colorUpdated": {
+    "message": "Color updated"
+  },
+  "colorSaved": {
+    "message": "Color saved"
+  },
+  "nextColor": {
+    "message": "It will be used for the next translation."
+  },
+  "changedLines": {
+    "message": "Lines updated: $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableHint": {
+    "message": "Enable or add a language before translating."
+  },
+  "notReady": {
+    "message": "Spotify is not ready"
+  },
+  "refresh": {
+    "message": "Refresh the Spotify tab and try again."
+  },
+  "saveError": {
+    "message": "Could not save your changes. Try again."
+  },
+  "ready": {
+    "message": "Ready to translate"
+  },
+  "readyHint": {
+    "message": "Open a song’s lyrics, then choose Translate lyrics."
+  },
+  "manageTitle": {
+    "message": "Manage languages"
+  },
+  "saveHint": {
+    "message": "Changes save automatically. Close this tab to return to Spotify."
+  },
+  "enabled": {
+    "message": "Enabled"
+  },
+  "disabled": {
+    "message": "Disabled"
+  },
+  "custom": {
+    "message": "Custom"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "searchBy": {
+    "message": "Name or language code"
+  },
+  "searchHint": {
+    "message": "Türkçe, tr…"
+  },
+  "addCustom": {
+    "message": "Add custom language"
+  },
+  "supportedCodes": {
+    "message": "Supported language codes"
+  },
+  "languageName": {
+    "message": "Language name"
+  },
+  "languageCode": {
+    "message": "Language code"
+  },
+  "add": {
+    "message": "Add language"
+  },
+  "noMatches": {
+    "message": "No languages match this search."
+  },
+  "customLanguages": {
+    "message": "Custom languages"
+  },
+  "noCustom": {
+    "message": "No custom languages yet. Add one using the form."
+  },
+  "builtIn": {
+    "message": "Built-in languages"
+  },
+  "enable": {
+    "message": "Enable"
+  },
+  "disable": {
+    "message": "Disable"
+  },
+  "keepOne": {
+    "message": "Keep at least one language enabled."
+  },
+  "needName": {
+    "message": "Enter a language name."
+  },
+  "needCode": {
+    "message": "Enter a language code."
+  },
+  "badCode": {
+    "message": "Use a valid language code, such as en or pt-BR."
+  },
+  "duplicate": {
+    "message": "That language code already exists."
+  },
+  "save": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "confirm": {
+    "message": "Confirm delete"
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "saveNamed": {
+    "message": "Save changes to $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelEdit": {
+    "message": "Cancel editing $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelDelete": {
+    "message": "Cancel deleting $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmNamed": {
+    "message": "Confirm delete $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "editNamed": {
+    "message": "Edit $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteNamed": {
+    "message": "Delete $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableNamed": {
+    "message": "Enable $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "disableNamed": {
+    "message": "Disable $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedLanguage": {
+    "message": "Saved changes for $a$.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "removedLanguage": {
+    "message": "Removed $a$.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingPrefs": {
+    "message": "Loading language preferences."
+  },
+  "prefsReady": {
+    "message": "Language preferences are ready."
+  },
+  "loadError": {
+    "message": "Could not load language preferences. Try reopening this page."
+  },
+  "providerHint": {
+    "message": "Google Translate receives the lyric lines you translate."
+  },
+  "aiSettings": {
+    "message": "AI translation and explanations"
+  },
+  "aiSetupHint": {
+    "message": "Connect your own OpenAI-compatible provider. An AI action sends the target language and the displayed lyrics or the selected line with up to two lines on either side. If you enter a key, it stays in memory for this browser session and is sent to the provider. Provider charges may apply."
+  },
+  "aiEndpoint": {
+    "message": "Provider API base URL"
+  },
+  "aiModel": {
+    "message": "Model ID"
+  },
+  "aiKey": {
+    "message": "API key"
+  },
+  "aiLocalKeyHint": {
+    "message": "If your local proxy does not require a key, leave this blank"
+  },
+  "aiLocalReconnect": {
+    "message": "Reconnect your local proxy to use it in this session. Enter a key only if the proxy requires one."
+  },
+  "aiKeySaved": {
+    "message": "Available for this session"
+  },
+  "aiSave": {
+    "message": "Connect provider"
+  },
+  "aiDisconnect": {
+    "message": "Disconnect"
+  },
+  "aiForget": {
+    "message": "Disconnect and forget key"
+  },
+  "aiSaved": {
+    "message": "Settings saved. Open a song’s lyrics in Spotify to use AI."
+  },
+  "aiForgotten": {
+    "message": "Provider disconnected and key removed."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Use HTTPS, or HTTP on localhost or 127.0.0.1. Leave credentials, query and fragment out of the URL."
+  },
+  "aiPermission": {
+    "message": "Allow access to the selected provider to connect it."
+  },
+  "aiTranslate": {
+    "message": "Translate song · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "Hide AI translation · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Explain a line · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Explain this line"
+  },
+  "aiPickHint": {
+    "message": "Select a lyric line to see its meaning."
+  },
+  "aiWorking": {
+    "message": "Waiting for the AI provider…"
+  },
+  "aiSetupNeeded": {
+    "message": "Check your provider settings and access permission."
+  },
+  "aiInputError": {
+    "message": "The lyrics or target language exceed the supported limits."
+  },
+  "aiBusy": {
+    "message": "An AI request is already running. Try again shortly."
+  },
+  "aiProviderOrigin": {
+    "message": "Extension origin"
+  },
+  "aiOriginDenied": {
+    "message": "The provider blocked this extension’s origin. Add the origin shown in AI settings to the provider’s allowed origins."
+  },
+  "aiAuthError": {
+    "message": "The provider denied access. Check your key and model."
+  },
+  "aiLimitError": {
+    "message": "Provider quota or rate limit reached. Try again later."
+  },
+  "aiBadReply": {
+    "message": "The model returned an incomplete or invalid answer. Try again or change models."
+  },
+  "aiTimeout": {
+    "message": "The AI request timed out. Try again."
+  },
+  "aiRequestError": {
+    "message": "Could not get an AI response. Check the provider URL and model, then try again."
+  },
+  "googleConsentTitle": {
+    "message": "Google Translate data permission"
+  },
+  "googleConsentDetail": {
+    "message": "Allow this extension to send each original lyric line shown in Spotify and your target language to Google Translate (translate.googleapis.com) for translation? Google receives your IP address. If Auto-translate is on, allowing resumes it in open Spotify tabs and for new lyrics. You can change this choice in the extension popup."
+  },
+  "googleAllow": {
+    "message": "Allow sending lyrics"
+  },
+  "googleDecline": {
+    "message": "Do not send lyrics"
+  },
+  "googleAllowed": {
+    "message": "Sending lyrics to Google Translate is allowed."
+  },
+  "googleBlocked": {
+    "message": "Sending lyrics to Google Translate is blocked."
+  },
+  "aiReenterKey": {
+    "message": "Enter your API key again to connect. Your provider URL and model are already filled in."
+  },
+  "aiListModels": {
+    "message": "List models"
+  },
+  "aiManualModel": {
+    "message": "Enter a model ID manually…"
+  },
+  "aiTestModel": {
+    "message": "Test model"
+  },
+  "aiTestPassed": {
+    "message": "The selected model responded."
+  },
+  "aiModelsLoaded": {
+    "message": "Models loaded. Choose one to connect."
+  },
+  "aiModelsUnavailable": {
+    "message": "Could not list models. Check the URL and whether the provider supports /models, or enter a model ID manually."
+  },
+  "aiFastMode": {
+    "message": "Disable reasoning (supported models only)"
+  },
+  "aiGooglePreview": {
+    "message": "Send lyrics to Google Translate for a preview while AI translates the song"
+  },
+  "popupLanguage": {
+    "message": "Popup language"
+  },
+  "browserLanguage": {
+    "message": "Browser language"
+  },
+  "lyricsDisplay": {
+    "message": "Lyrics appearance and cache"
+  },
+  "translationSize": {
+    "message": "Translation text size"
+  },
+  "translationOnly": {
+    "message": "Show only the translation"
+  },
+  "clearSongCache": {
+    "message": "Clear this song’s translation cache"
+  },
+  "clearAllCache": {
+    "message": "Clear translation cache in all tabs"
+  },
+  "spotifyAccess": {
+    "message": "Allow the extension to access open.spotify.com in your browser’s site settings, then open the extension again."
+  },
+  "cacheCleared": {
+    "message": "Translation cache cleared."
+  },
+  "playerRetry": {
+    "message": "Retry Google translation"
+  },
+  "googleUnreachable": {
+    "message": "Couldn’t reach Google Translate. Check your connection, then try again."
+  },
+  "googleRateLimited": {
+    "message": "Google Translate is limiting requests. Wait a while before retrying."
+  },
+  "googleTimedOut": {
+    "message": "Google Translate took too long to respond. Try again."
+  },
+  "googleServiceError": {
+    "message": "Google Translate couldn’t complete the translation. Try again later."
+  },
+  "playerTranslate": {
+    "message": "Translate lyrics with Google Translate"
+  },
+  "aiProbeHint": {
+    "message": "Listing models contacts the provider and sends a key if supplied. Testing sends a short sample message and may incur a charge."
+  },
+  "aiSettingsChanged": {
+    "message": "Settings changed in another tab. Check the current values and try again."
+  }
+}

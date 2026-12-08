@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="aiSettings">AI translation and explanations</title>
+  <link rel="stylesheet" href="settings/languages.css">
+  <link rel="stylesheet" href="settings/ai.css">
+</head>
+<body>
+  <main class="settings-shell ai-settings">
+    <header class="page-title">
+      <img src="icons/icon-48.png" width="48" height="48" alt="">
+      <h1 data-i18n="aiSettings">AI translation and explanations</h1>
+    </header>
+    <form id="providerForm" class="panel">
+      <p data-i18n="aiSetupHint"></p>
+      <fieldset disabled>
+        <label for="endpoint" data-i18n="aiEndpoint"></label>
+        <input id="endpoint" type="url" required list="providers" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false">
+        <datalist id="providers">
+          <option value="https://api.openai.com/v1">OpenAI</option>
+          <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+          <option value="https://generativelanguage.googleapis.com/v1beta/openai">Google Gemini</option>
+        </datalist>
+        <small id="providerOrigin" hidden><span data-i18n="aiProviderOrigin"></span> <code id="originValue"></code></small>
+        <label for="apiKey" data-i18n="aiKey"></label>
+        <input id="apiKey" type="password" maxlength="4096" autocomplete="off" spellcheck="false" aria-describedby="localKeyHint">
+        <small id="localKeyHint" data-i18n="aiLocalKeyHint" hidden></small>
+        <small data-i18n="aiProbeHint"></small>
+        <button id="listModels" type="button" class="button button-secondary" data-i18n="aiListModels"></button>
+        <label id="modelLabel" for="model" data-i18n="aiModel"></label>
+        <select id="modelChoices" aria-labelledby="modelLabel" hidden></select>
+        <input id="model" type="text" required maxlength="180" autocomplete="off" spellcheck="false">
+        <label class="ai-option"><input id="fastMode" type="checkbox"> <span data-i18n="aiFastMode"></span></label>
+        <label class="ai-option"><input id="googlePreview" type="checkbox"> <span data-i18n="aiGooglePreview"></span></label>
+        <div class="ai-actions">
+          <button type="submit" class="button button-primary" data-i18n="aiSave"></button>
+          <button id="testModel" type="button" class="button button-secondary" data-i18n="aiTestModel"></button>
+          <button id="forget" type="button" class="button button-secondary" data-i18n="aiForget" hidden></button>
+        </div>
+      </fieldset>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script src="shared/app-core.js"></script>
+  <script src="shared/localize.js"></script>
+  <script src="ai/provider.js"></script>
+  <script src="settings/ai.js"></script>
+</body>
+</html>

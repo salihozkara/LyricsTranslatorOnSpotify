@@ -1,0 +1,9 @@
+Sigue cada canción en dos idiomas. En el reproductor web de Spotify, la traducción aparece justo debajo de cada línea original.
+
+Abre una canción en open.spotify.com y entra en la vista de letras. Abre la extensión, elige entre 80 idiomas y pulsa Traducir letra. Activa la traducción automática para traducir las líneas nuevas a medida que aparecen.
+
+Personaliza el color, quita las traducciones o edita tu lista de idiomas. La interfaz está disponible en español, inglés, turco, alemán, francés y portugués de Brasil.
+
+La traducción estándar usa Google Translate. Conecta tu propio proveedor compatible con OpenAI y elige un modelo para traducir la canción desde Spotify o pedir una explicación de un verso. El proveedor recibe la letra visible o el verso elegido con sus versos cercanos. La clave API se guarda en memoria durante esta sesión del navegador y se envía a tu proveedor cuando usas la IA. El proveedor puede aplicar cargos.
+
+Una extensión independiente de Salih Özkara.

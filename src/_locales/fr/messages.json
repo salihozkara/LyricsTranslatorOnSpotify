@@ -1,0 +1,542 @@
+{
+  "extensionName": {
+    "message": "Traduction de paroles pour Spotify"
+  },
+  "extensionDescription": {
+    "message": "Lisez les paroles et leur traduction dans le lecteur web Spotify. Choisissez parmi 80 langues et personnalisez la couleur."
+  },
+  "brand": {
+    "message": "Traduction de paroles"
+  },
+  "target": {
+    "message": "Langue de traduction"
+  },
+  "auto": {
+    "message": "Traduction automatique"
+  },
+  "autoHint": {
+    "message": "Traduire les nouvelles lignes dès leur apparition."
+  },
+  "translate": {
+    "message": "Traduire les paroles"
+  },
+  "reset": {
+    "message": "Retirer la traduction"
+  },
+  "manage": {
+    "message": "Modifier les langues"
+  },
+  "color": {
+    "message": "Couleur de la traduction"
+  },
+  "customColor": {
+    "message": "Couleur personnalisée"
+  },
+  "preview": {
+    "message": "Aperçu"
+  },
+  "previewLine": {
+    "message": "Les paroles traduites apparaissent ainsi"
+  },
+  "violet": {
+    "message": "Choisir le violet"
+  },
+  "green": {
+    "message": "Choisir le vert"
+  },
+  "blue": {
+    "message": "Choisir le bleu"
+  },
+  "amber": {
+    "message": "Choisir l’ambre"
+  },
+  "resetColor": {
+    "message": "Rétablir la couleur"
+  },
+  "checking": {
+    "message": "Vérification de Spotify"
+  },
+  "connected": {
+    "message": "Spotify connecté"
+  },
+  "unavailable": {
+    "message": "Spotify indisponible"
+  },
+  "open": {
+    "message": "Ouvrir Spotify"
+  },
+  "unsupportedHint": {
+    "message": "Ouvrez les paroles dans Spotify, puis revenez ici."
+  },
+  "working": {
+    "message": "Traduction des paroles…"
+  },
+  "restoring": {
+    "message": "Suppression de la traduction…"
+  },
+  "updating": {
+    "message": "Mise à jour de la couleur…"
+  },
+  "translated": {
+    "message": "Paroles traduites"
+  },
+  "partial": {
+    "message": "Traduction partielle"
+  },
+  "failed": {
+    "message": "Échec de la traduction"
+  },
+  "counts": {
+    "message": "Traduites $a$ · Ignorées $b$ · En échec $c$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      },
+      "c": {
+        "content": "$3"
+      }
+    }
+  },
+  "retry": {
+    "message": "Relancez la traduction."
+  },
+  "empty": {
+    "message": "Aucune parole trouvée"
+  },
+  "emptyHint": {
+    "message": "Ouvrez les paroles dans Spotify et réessayez."
+  },
+  "unchanged": {
+    "message": "Déjà à jour"
+  },
+  "unchangedHint": {
+    "message": "Aucune nouvelle ligne à traduire."
+  },
+  "restored": {
+    "message": "Paroles originales rétablies"
+  },
+  "nothing": {
+    "message": "Aucune traduction à retirer"
+  },
+  "colorUpdated": {
+    "message": "Couleur mise à jour"
+  },
+  "colorSaved": {
+    "message": "Couleur enregistrée"
+  },
+  "nextColor": {
+    "message": "Elle sera utilisée pour la prochaine traduction."
+  },
+  "changedLines": {
+    "message": "Lignes modifiées : $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableHint": {
+    "message": "Activez ou ajoutez une langue avant de traduire."
+  },
+  "notReady": {
+    "message": "Spotify n’est pas prêt"
+  },
+  "refresh": {
+    "message": "Actualisez l’onglet Spotify et réessayez."
+  },
+  "saveError": {
+    "message": "Impossible d’enregistrer les modifications. Réessayez."
+  },
+  "ready": {
+    "message": "Prêt à traduire"
+  },
+  "readyHint": {
+    "message": "Ouvrez les paroles, puis choisissez Traduire les paroles."
+  },
+  "manageTitle": {
+    "message": "Gérer les langues"
+  },
+  "saveHint": {
+    "message": "Les modifications sont enregistrées automatiquement. Fermez cet onglet pour revenir à Spotify."
+  },
+  "enabled": {
+    "message": "Activé"
+  },
+  "disabled": {
+    "message": "Désactivé"
+  },
+  "custom": {
+    "message": "Personnalisées"
+  },
+  "search": {
+    "message": "Rechercher"
+  },
+  "searchBy": {
+    "message": "Nom ou code de langue"
+  },
+  "searchHint": {
+    "message": "Français, fr…"
+  },
+  "addCustom": {
+    "message": "Ajouter une langue personnalisée"
+  },
+  "supportedCodes": {
+    "message": "Codes de langue pris en charge"
+  },
+  "languageName": {
+    "message": "Nom de la langue"
+  },
+  "languageCode": {
+    "message": "Code de langue"
+  },
+  "add": {
+    "message": "Ajouter une langue"
+  },
+  "noMatches": {
+    "message": "Aucune langue ne correspond à la recherche."
+  },
+  "customLanguages": {
+    "message": "Langues personnalisées"
+  },
+  "noCustom": {
+    "message": "Aucune langue personnalisée. Utilisez le formulaire pour en ajouter une."
+  },
+  "builtIn": {
+    "message": "Langues incluses"
+  },
+  "enable": {
+    "message": "Activer"
+  },
+  "disable": {
+    "message": "Désactiver"
+  },
+  "keepOne": {
+    "message": "Gardez au moins une langue activée."
+  },
+  "needName": {
+    "message": "Saisissez un nom de langue."
+  },
+  "needCode": {
+    "message": "Saisissez un code de langue."
+  },
+  "badCode": {
+    "message": "Utilisez un code valide, comme en ou pt-BR."
+  },
+  "duplicate": {
+    "message": "Ce code de langue existe déjà."
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "confirm": {
+    "message": "Confirmer la suppression"
+  },
+  "edit": {
+    "message": "Modifier"
+  },
+  "delete": {
+    "message": "Supprimer"
+  },
+  "saveNamed": {
+    "message": "Enregistrer les modifications pour $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelEdit": {
+    "message": "Annuler la modification de $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelDelete": {
+    "message": "Annuler la suppression de $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmNamed": {
+    "message": "Confirmer la suppression de $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "editNamed": {
+    "message": "Modifier $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteNamed": {
+    "message": "Supprimer $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "enableNamed": {
+    "message": "Activer $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "disableNamed": {
+    "message": "Désactiver $a$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedLanguage": {
+    "message": "Modifications enregistrées pour $a$.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "removedLanguage": {
+    "message": "$a$ supprimé.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingPrefs": {
+    "message": "Chargement des préférences de langue."
+  },
+  "prefsReady": {
+    "message": "Les préférences de langue sont prêtes."
+  },
+  "loadError": {
+    "message": "Impossible de charger les préférences. Rouvrez cette page."
+  },
+  "providerHint": {
+    "message": "Les lignes que vous traduisez sont envoyées à Google Traduction."
+  },
+  "aiSettings": {
+    "message": "Traduction et explication par IA"
+  },
+  "aiSetupHint": {
+    "message": "Connectez votre fournisseur compatible avec OpenAI. Une action IA sur Spotify lui envoie la langue cible et les paroles affichées ou la ligne choisie avec au plus deux lignes avant et après. Si vous saisissez une clé, elle reste en mémoire pendant cette session et est envoyée au fournisseur. Des frais peuvent s’appliquer."
+  },
+  "aiEndpoint": {
+    "message": "URL de base de l’API du fournisseur"
+  },
+  "aiModel": {
+    "message": "Identifiant du modèle"
+  },
+  "aiKey": {
+    "message": "Clé API"
+  },
+  "aiLocalKeyHint": {
+    "message": "Laissez ce champ vide si votre proxy local ne demande pas de clé"
+  },
+  "aiLocalReconnect": {
+    "message": "Reconnectez votre proxy local pour l’utiliser pendant cette session. Saisissez une clé uniquement si le proxy en demande une."
+  },
+  "aiKeySaved": {
+    "message": "Disponible pour cette session"
+  },
+  "aiSave": {
+    "message": "Connecter le fournisseur"
+  },
+  "aiDisconnect": {
+    "message": "Déconnecter"
+  },
+  "aiForget": {
+    "message": "Déconnecter et effacer la clé"
+  },
+  "aiSaved": {
+    "message": "Paramètres enregistrés. Ouvrez les paroles dans Spotify pour utiliser l’IA."
+  },
+  "aiForgotten": {
+    "message": "Fournisseur déconnecté et clé effacée."
+  },
+  "aiInvalidEndpoint": {
+    "message": "Utilisez HTTPS, ou HTTP sur localhost ou 127.0.0.1. Omettez les identifiants, la requête et le fragment de l’URL."
+  },
+  "aiPermission": {
+    "message": "Autorisez l’accès au fournisseur sélectionné."
+  },
+  "aiTranslate": {
+    "message": "Traduire la chanson · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiHide": {
+    "message": "Masquer la traduction IA · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplain": {
+    "message": "Expliquer une ligne · $host$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiExplainLine": {
+    "message": "Expliquer cette ligne"
+  },
+  "aiPickHint": {
+    "message": "Sélectionnez une ligne pour en comprendre le sens."
+  },
+  "aiWorking": {
+    "message": "En attente du fournisseur d’IA…"
+  },
+  "aiSetupNeeded": {
+    "message": "Vérifiez les réglages et l’autorisation du fournisseur."
+  },
+  "aiInputError": {
+    "message": "Les paroles ou la langue cible dépassent les limites prises en charge."
+  },
+  "aiBusy": {
+    "message": "Une requête IA est en cours. Réessayez dans un instant."
+  },
+  "aiProviderOrigin": {
+    "message": "Origine de l’extension"
+  },
+  "aiOriginDenied": {
+    "message": "Le fournisseur a bloqué l’origine de cette extension. Ajoutez l’origine affichée dans les paramètres IA à la liste des origines autorisées par le fournisseur."
+  },
+  "aiAuthError": {
+    "message": "Le fournisseur a refusé l’accès. Vérifiez votre clé et le modèle."
+  },
+  "aiLimitError": {
+    "message": "La limite du fournisseur est atteinte. Réessayez plus tard."
+  },
+  "aiBadReply": {
+    "message": "La réponse du modèle est incomplète ou invalide. Réessayez ou changez de modèle."
+  },
+  "aiTimeout": {
+    "message": "Le délai de la requête IA a expiré. Réessayez."
+  },
+  "aiRequestError": {
+    "message": "Réponse IA indisponible. Vérifiez l’URL et le modèle, puis réessayez."
+  },
+  "googleConsentTitle": {
+    "message": "Autorisation d’envoi à Google Traduction"
+  },
+  "googleConsentDetail": {
+    "message": "Autorisez-vous l’extension à envoyer chaque vers original affiché dans Spotify et votre langue cible à Google Traduction (translate.googleapis.com) pour le traduire ? Google reçoit votre adresse IP. Si la traduction automatique est activée, votre accord la relance dans les onglets Spotify ouverts et pour les nouveaux vers. Vous pouvez modifier ce choix dans le menu de l’extension."
+  },
+  "googleAllow": {
+    "message": "Autoriser l’envoi des paroles"
+  },
+  "googleDecline": {
+    "message": "Ne pas envoyer les paroles"
+  },
+  "googleAllowed": {
+    "message": "L’envoi des paroles à Google Traduction est autorisé."
+  },
+  "googleBlocked": {
+    "message": "L’envoi des paroles à Google Traduction est bloqué."
+  },
+  "aiReenterKey": {
+    "message": "Saisissez à nouveau votre clé API pour vous connecter. L’adresse du fournisseur et le modèle sont déjà renseignés."
+  },
+  "aiListModels": {
+    "message": "Lister les modèles"
+  },
+  "aiManualModel": {
+    "message": "Saisir un identifiant de modèle…"
+  },
+  "aiTestModel": {
+    "message": "Tester le modèle"
+  },
+  "aiTestPassed": {
+    "message": "Le modèle sélectionné a répondu."
+  },
+  "aiModelsLoaded": {
+    "message": "Modèles chargés. Sélectionnez-en un pour vous connecter."
+  },
+  "aiModelsUnavailable": {
+    "message": "Impossible de lister les modèles. Vérifiez l’URL et la prise en charge de /models, ou saisissez un identifiant."
+  },
+  "aiFastMode": {
+    "message": "Désactiver le raisonnement (modèles compatibles)"
+  },
+  "aiGooglePreview": {
+    "message": "Envoyer les paroles à Google Traduction pour un aperçu pendant la traduction par IA"
+  },
+  "popupLanguage": {
+    "message": "Langue du menu de l’extension"
+  },
+  "browserLanguage": {
+    "message": "Langue du navigateur"
+  },
+  "lyricsDisplay": {
+    "message": "Affichage des paroles et cache"
+  },
+  "translationSize": {
+    "message": "Taille de la traduction"
+  },
+  "translationOnly": {
+    "message": "Afficher uniquement la traduction"
+  },
+  "clearSongCache": {
+    "message": "Effacer le cache de ce morceau"
+  },
+  "clearAllCache": {
+    "message": "Effacer le cache dans tous les onglets"
+  },
+  "spotifyAccess": {
+    "message": "Autorisez l’extension à accéder à open.spotify.com dans les paramètres du navigateur, puis rouvrez-la."
+  },
+  "cacheCleared": {
+    "message": "Cache de traduction effacé."
+  },
+  "playerRetry": {
+    "message": "Réessayer avec Google Traduction"
+  },
+  "googleUnreachable": {
+    "message": "Impossible de joindre Google Traduction. Vérifiez votre connexion et réessayez."
+  },
+  "googleRateLimited": {
+    "message": "Google Traduction limite les requêtes. Patientez un peu avant de réessayer."
+  },
+  "googleTimedOut": {
+    "message": "Google Traduction a mis trop de temps à répondre. Réessayez."
+  },
+  "googleServiceError": {
+    "message": "Google Traduction n’a pas pu terminer la traduction. Réessayez plus tard."
+  },
+  "playerTranslate": {
+    "message": "Traduire les paroles avec Google Traduction"
+  },
+  "aiProbeHint": {
+    "message": "Afficher les modèles contacte le fournisseur et lui envoie la clé si vous en avez saisi une. Le test envoie un court message et peut être facturé."
+  },
+  "aiSettingsChanged": {
+    "message": "Les paramètres ont changé dans un autre onglet. Vérifiez les valeurs et réessayez."
+  }
+}

@@ -1,0 +1,13 @@
+.ai-settings { max-width: 700px; }
+.ai-settings form { padding: clamp(18px, 4vw, 30px); }
+.ai-settings form > p { margin: 0 0 18px; color: var(--muted); }
+.ai-settings fieldset { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.ai-settings label { font-weight: 650; margin-top: 8px; }
+.ai-settings input, .ai-settings select { width: 100%; min-height: 42px; padding: 8px 12px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; }
+.ai-settings #listModels { justify-self: start; }
+.ai-settings #originValue { overflow-wrap: anywhere; user-select: all; }
+.ai-settings .ai-option { display: flex; align-items: baseline; gap: 8px; font-weight: 500; }
+.ai-settings .ai-option input { width: auto; min-height: 0; }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.ai-settings #notice:not(:empty) { margin: 16px 0 0; color: var(--text); }
+.ai-settings #notice:empty, .ai-settings [hidden] { display: none; }
