@@ -422,6 +422,12 @@
   "aiBusy": {
     "message": "Une requête IA est en cours. Réessayez dans un instant."
   },
+  "aiProviderOrigin": {
+    "message": "Origine de l’extension"
+  },
+  "aiOriginDenied": {
+    "message": "Le fournisseur a bloqué l’origine de cette extension. Ajoutez l’origine affichée dans les paramètres IA à la liste des origines autorisées par le fournisseur."
+  },
   "aiAuthError": {
     "message": "Le fournisseur a refusé l’accès. Vérifiez votre clé et le modèle."
   },

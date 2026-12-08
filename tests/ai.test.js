@@ -98,6 +98,11 @@ test("bounds lyric context and identifies the selected line in an explanation", 
 });
 
 test("reports authentication, quota and invalid provider responses without echoing remote content", async () => {
+  const blocked = () => Response.json({ error: { code: "origin_rejected", message: "untrusted server text" } }, { status: 403 });
+  for (const run of [() => provider.listModels(config, undefined, blocked), () => provider.testModel(config, undefined, blocked),
+    () => provider.query(config, request, undefined, blocked)]) {
+    await assert.rejects(run(), { message: "aiOriginDenied" });
+  }
   for (const [status, error] of [[401, /aiAuthError/], [403, /aiAuthError/], [429, /aiLimitError/], [502, /aiRequestError/], [200, /aiBadReply/]]) {
     await assert.rejects(provider.query(config, request, undefined, () => new Response("provider details", { status })), error);
   }

@@ -8,7 +8,7 @@ if (typeof importScripts === "function") {
 const extension = globalThis.browser || globalThis.chrome;
 const pending = new Map();
 const providerChecks = new Set();
-const publicErrors = new Set(["aiSetupNeeded", "aiInputError", "aiBusy", "aiAuthError",
+const publicErrors = new Set(["aiSetupNeeded", "aiInputError", "aiBusy", "aiAuthError", "aiOriginDenied",
   "aiPermission", "aiSettingsChanged", "aiLimitError", "aiBadReply", "aiRequestError", "aiTimeout", "aiModelsUnavailable"]);
 
 // All credential writes, including upgrade cleanup, run in this background context.

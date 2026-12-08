@@ -24,6 +24,8 @@ Open **AI translation and explanations** in the popup. Enter your OpenAI-compati
 
 Choose **List models** to fetch the provider’s model IDs, then select a model. You can enter an ID manually if the service does not provide a catalog. **Test model** sends a short sample chat message to the selected model. Choose **Connect provider** to save your selection. The browser remembers the URL and model. After a restart or disconnect, choose **Connect provider** again, entering your key if your service requires one. The provider may charge for chat requests.
 
+Some local proxies list models but restrict chat requests from browsers. If the proxy reports a blocked origin, copy **Extension origin** from AI settings into the proxy’s allowed origins. OpenCodex uses `corsAllowOrigins` for this setting. Keep existing entries and add the exact origin for your installed extension. After applying the change, use **Test model** to verify chat access.
+
 Choose your target language in the popup and open Spotify’s lyrics view. **Translate song** sends the displayed original lines together so the model can use the surrounding lyrics. **Explain a line** lets you select a lyric to read a short explanation in your target language. Both controls show the provider’s hostname. AI runs only when you use these controls. Auto-translate uses Google.
 
 In AI settings, you can disable reasoning for models that accept `reasoning_effort: "none"`. You can also opt into sending lyrics to Google Translate for a temporary preview while waiting for an AI song translation. Firefox applies your Google translation consent to previews as well.

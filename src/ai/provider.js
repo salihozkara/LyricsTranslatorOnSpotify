@@ -73,7 +73,12 @@
       headers: { ...(config.key && { Authorization: "Bearer " + config.key }), ...(body && { "Content-Type": "application/json" }) },
       ...(body && { method: "POST", body: JSON.stringify(body) }),
     });
-    if (response.status === 401 || response.status === 403) throw new Error("aiAuthError");
+    if (response.status === 403) {
+      const detail = await response.json().catch(() => null);
+      if (detail?.error?.code === "origin_rejected") throw new Error("aiOriginDenied");
+      throw new Error("aiAuthError");
+    }
+    if (response.status === 401) throw new Error("aiAuthError");
     if (response.status === 429) throw new Error("aiLimitError");
     if (!response.ok) throw new Error("aiRequestError");
     try { return await response.json(); } catch { throw new Error("aiBadReply"); }

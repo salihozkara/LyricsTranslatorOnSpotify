@@ -21,6 +21,8 @@
     key.required = !url?.loopback && !reuse;
     key.placeholder = reuse ? AppCore.message("aiKeySaved") : "";
     document.getElementById("localKeyHint").hidden = !url?.loopback || Boolean(reuse);
+    document.getElementById("providerOrigin").hidden = !url?.loopback;
+    document.getElementById("originValue").textContent = api.runtime.getURL("").replace(/\/$/, "");
   }
   function display(config) {
     saved = config;
@@ -100,6 +102,10 @@
     } catch (error) {
       if (type === "ai-settings:models") clearChoices();
       if (type === "ai-settings:save" || error.message === "aiSettingsChanged") await showError(error);
+      else if (error.message === "aiOriginDenied") {
+        document.getElementById("providerOrigin").hidden = false;
+        say(error.message);
+      }
       else if (["aiAuthError", "aiTimeout", "aiLimitError", "aiPermission", "aiSetupNeeded"].includes(error.message)) say(error.message);
       else say(type === "ai-settings:models" ? "aiModelsUnavailable" : "aiRequestError");
     }

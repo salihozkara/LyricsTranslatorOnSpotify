@@ -422,6 +422,12 @@
   "aiBusy": {
     "message": "Já há uma solicitação de IA em andamento. Tente novamente em instantes."
   },
+  "aiProviderOrigin": {
+    "message": "Origem da extensão"
+  },
+  "aiOriginDenied": {
+    "message": "O provedor bloqueou a origem desta extensão. Adicione a origem exibida nas configurações de IA à lista de origens permitidas pelo provedor."
+  },
   "aiAuthError": {
     "message": "O provedor negou acesso. Confira a chave e o modelo."
   },

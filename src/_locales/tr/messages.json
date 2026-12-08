@@ -422,6 +422,12 @@
   "aiBusy": {
     "message": "Bir AI isteği sürüyor. Biraz sonra tekrar dene."
   },
+  "aiProviderOrigin": {
+    "message": "Uzantının kaynağı (Origin)"
+  },
+  "aiOriginDenied": {
+    "message": "Sağlayıcı bu uzantının kaynağını engelledi. AI ayarlarında görünen kaynağı sağlayıcının izin listesine ekle."
+  },
   "aiAuthError": {
     "message": "Sağlayıcı erişimi reddetti. Anahtarını ve modelini kontrol et."
   },

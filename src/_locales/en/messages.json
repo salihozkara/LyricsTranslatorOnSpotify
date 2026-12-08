@@ -422,6 +422,12 @@
   "aiBusy": {
     "message": "An AI request is already running. Try again shortly."
   },
+  "aiProviderOrigin": {
+    "message": "Extension origin"
+  },
+  "aiOriginDenied": {
+    "message": "The provider blocked this extension’s origin. Add the origin shown in AI settings to the provider’s allowed origins."
+  },
   "aiAuthError": {
     "message": "The provider denied access. Check your key and model."
   },

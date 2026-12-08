@@ -422,6 +422,12 @@
   "aiBusy": {
     "message": "Eine KI-Anfrage läuft bereits. Versuche es gleich erneut."
   },
+  "aiProviderOrigin": {
+    "message": "Origin der Erweiterung"
+  },
+  "aiOriginDenied": {
+    "message": "Der Anbieter blockiert die Origin dieser Erweiterung. Füge die in den KI-Einstellungen angezeigte Origin zur Liste der erlaubten Origins beim Anbieter hinzu."
+  },
   "aiAuthError": {
     "message": "Der Anbieter verweigert den Zugriff. Prüfe Schlüssel und Modell."
   },
