@@ -1,0 +1,9 @@
+Lies Songtexte beim Hören in zwei Sprachen. Im Spotify-Webplayer erscheint die Übersetzung jeweils direkt unter der Originalzeile.
+
+Öffne einen Song auf open.spotify.com und wechsle zur Songtextansicht. Öffne die Erweiterung, wähle eine von 80 Zielsprachen und klicke auf Songtext übersetzen. Mit der automatischen Übersetzung werden neue Zeilen übersetzt, sobald sie erscheinen.
+
+Passe die Textfarbe an, entferne Übersetzungen oder bearbeite deine Sprachliste. Die Oberfläche ist auf Deutsch, Englisch, Türkisch, Spanisch, Französisch und brasilianischem Portugiesisch verfügbar.
+
+Die Standardübersetzung nutzt Google Translate. Verbinde für KI-Übersetzungen deinen eigenen OpenAI-kompatiblen Anbieter und dein Modell. Übersetze den Song direkt in Spotify oder wähle eine Zeile aus, um dir ihre Bedeutung erklären zu lassen. Dein Anbieter erhält die angezeigten Songzeilen oder die ausgewählte Zeile mit ihrem Kontext. Der API-Schlüssel bleibt für diese Browsersitzung im Arbeitsspeicher und wird bei KI-Anfragen an den Anbieter gesendet. Es können Kosten entstehen.
+
+Eine unabhängige Erweiterung von Salih Özkara.
